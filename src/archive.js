@@ -1,3 +1,4 @@
+import {siteName} from './brand.js';
 import {escape as esc, arrow, fmt, iconPath} from './ui.js';
 import {archiveSources,titles,vehicles,agencies,sites,satellites,missions,sections,pretty,edition,defaultTrio,saxavordTrio,starshipTrio,trio,route,find,related,flightId,filtered,pageFor} from './archive-model.js';
 import {stageHeader,scenery} from './archive-stage.js';
@@ -432,7 +433,7 @@ export function mount(){
     root.innerHTML=renderArchive(params,open);
     resizeGallery=wireMuseum(root,reduce);
     pressed(root.querySelector('[data-light]'),root.hasAttribute('data-day'));
-    document.title=tab==='compare'?title:`${record?.name||sections[tab]} · Archive · Over the UK`;
+    document.title=tab==='compare'?title:`${record?.name||sections[tab]} · Archive · ${siteName}`;
     if(tab==='compare')arrange(old);
     else if(tab==='vehicles')move(root.querySelector('.ar-examine svg'),[{transform:'translateY(18px)',opacity:.2},{transform:'none',opacity:1}],480);
   };

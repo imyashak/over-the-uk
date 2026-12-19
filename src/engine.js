@@ -35,6 +35,7 @@ export function positions(db,city,t){
   return {buffer,light,up,uk,valid};
 }
 export function lookup(db,id,city,t,kind){
+  if(kind==='nearby')return nearby(db,id,city,t);
   const sat=db.byId.get(id),obs=observer(city);
   if(!sat||Math.abs(sat.epoch-t)>14*DAY)return {};
   if(kind==='focus'){
@@ -51,6 +52,35 @@ export function lookup(db,id,city,t,kind){
     const start=p.start-130000,end=p.finish+130000;
     return {...p,from:start,to:end,points:path(sat,obs,start,end,100)};
   }).filter(p=>p.points.length)};
+}
+// Keep the interactive forecast bounded. The full catalogue is still used for
+// positions, so choosing any of those spacecraft can request its own forecast.
+const featured=[25544,48274,20580,27424,37849,39084,39634,40697,41335,42063,43437,43619];
+export function nearby(db,selected,city,t){
+  const obs=observer(city),events=[],other=[];
+  for(const id of selected?[selected]:featured){
+    const sat=db.byId.get(id);
+    if(!sat)continue;
+    const passes=predict(sat,obs,t,{days:selected?2:1,checkLight:true,max:selected?8:18});
+    for(const p of passes){
+      if(p.continuous)return {continuous:true};
+      if(p.sighting){
+        for(const w of p.windows)if(w.finish>t)events.push({id,...w,possible:true});
+      }else{
+        const {start,finish,az1,az2}=p;
+        const date=new Date(Math.max(start,t));
+        const shadow=!!darkSun(obs,+date,gstime(date));
+        other.push({id,start,finish,az1,az2,el1:10,possible:false,shadow});
+      }
+    }
+  }
+  // When following one satellite, always explain its next crossing, even by day.
+  // Otherwise favour sunlit passes during darkness over a nearer daytime pass.
+  // Give someone time to find the object. A grazing pass can last seconds.
+  const longer=events.filter(e=>e.finish-e.start>=60000);
+  const featuredPasses=longer.length?longer:events;
+  const choices=selected?[...events,...other]:featuredPasses.length?featuredPasses:other;
+  return {events:choices.sort((a,b)=>a.start-b.start).slice(0,8)};
 }
 async function readFeed(url){
   const req=await fetch(url,{signal:AbortSignal.timeout(18000)});

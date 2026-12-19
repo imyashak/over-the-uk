@@ -29,6 +29,7 @@ export async function journeys({browser,watch,origin,shots}){
   assert.equal(calendar.suggestedFilename(),'pass-25544-london.ics');
   const ics=await readFile(await calendar.path(),'utf8');
   assert.match(ics,/DTSTART:\d{8}T\d{6}Z\r\nDTEND:\d{8}T\d{6}Z/);
+  assert.ok(ics.includes('PRODID:-//Orbit Watch//'));
   assert.match(ics,/SUMMARY:ISS pass over London/);
   await click('[data-show]');
   await click('#play');assert.match(await text('#play'),/Pause/);
@@ -157,7 +158,7 @@ export async function journeys({browser,watch,origin,shots}){
   await get('#pc-units').fill('49');await p.reload();
   assert.equal(await get('#pc-units').inputValue(),'49');assert.equal(await get('#pc-config').inputValue(),'1');
   const csv=p.waitForEvent('download');await click('#pc-export');
-  const file=await csv;assert.match(await readFile(await file.path(),'utf8'),/"Starship".*"200000"/);
+  const file=await csv;assert.match(file.suggestedFilename(),/^orbit-watch-.*\.csv$/);assert.match(await readFile(await file.path(),'utf8'),/"Starship".*"200000"/);
   await get('#pc-vehicle').selectOption('black-arrow');
   await p.reload();await get('#pc-vehicle').selectOption('starship');
   assert.equal(await get('#pc-config').inputValue(),'1');

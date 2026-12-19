@@ -78,7 +78,7 @@ export function viewingWindows(sat,obs,start,finish){
   if(open!==null)add(finish);
   return result;
 }
-export function predict(sat,obs,now,{days=2,visible=false,max=1}={}){
+export function predict(sat,obs,now,{days=2,visible=false,max=1,checkLight=false}={}){
   // Bound the look-ahead by both the observation window and the age of the elements.
   const end=Math.min(now+days*DAY,sat.epoch+14*DAY),out=[];
   if(now<sat.epoch-14*DAY||end<=now)return out;
@@ -116,7 +116,7 @@ export function predict(sat,obs,now,{days=2,visible=false,max=1}={}){
     }
     best=Math.round((a+b)/2);
     if(finish<now)continue;
-    const windows=sat.id===25544?viewingWindows(sat,obs,start,finish):[];
+    const windows=(sat.id===25544||visible||checkLight)?viewingWindows(sat,obs,start,finish):[];
     const sighting=windows.find(w=>w.finish>now);
     if(visible&&!sighting)continue;
     const p=state(sat,obs,new Date(best));

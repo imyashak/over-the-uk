@@ -1,4 +1,14 @@
-# Release checks · Over the UK 2.4.4
+# Release checks · Orbit Watch 2.4.5
+
+## Identity and local pass countdown · 19 December 2026
+
+- The static build, 75 tests and release checks passed across six HTML documents, 960 record views and 1,856 internal link targets. An isolated Vercel build also passed and put the static orbit fallback at the expected path. No deployment was run.
+- Both themes passed the Chromium browser suite at 320, 390, 768, 820, 1024 and 1440 pixels. The suite checks page titles, header and footer identity, responsive fit, accessible controls, calendar and CSV exports. Chromium reported no axe violations on the pages checked. Historical release names and the existing GitHub repository links are intentional.
+- Chromium and WebKit passed the local view checks at 320, 390, 820 and 1440 pixels. Tests covered simulated permission and denial, a late fix, a position outside UK map coverage, a pass starting, simulation and dated replay. The map returned to Earth via minus, keyboard, wheel or synthetic pinch. The test positions stayed out of the request URLs, address bar and browser storage. Both engines also passed the tracker checks.
+- Physical GPS, touch hardware, viewing conditions, actual brightness and the appearance of browser tabs and social cards in third-party apps were outside this test. The countdown describes estimated viewing windows. Its default shortlist covers 12 spacecraft. A selection can request other catalogue entries.
+
+## Previous checks · Over the UK 2.4.4
+
 
 ## Local location target · 19 December 2026
 

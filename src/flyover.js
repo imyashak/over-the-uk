@@ -1,3 +1,4 @@
+import {siteName} from './brand.js';
 import {$,day,stamp,hm,watchTime,nearestSecond,sightingLabel,words,countDown,dir} from './ui.js';
 import {bindScrub,revealPlayer} from './transport.js';
 import {icon} from './illustrations.js';
@@ -18,8 +19,8 @@ export function eventText(object,city,p,now){
   const title=station?'ISS':object.name.replace(/[^\w -]/g,'');
   const note=w?`Possible in clear skies. ${look(w)}. Ends ${words(w.az2)} at ${Math.round(w.el2)}°. Times are estimates.`:
     (station?'Unlikely to be visible. ':'May be too faint to see. ')+`Above 10 degrees from ${direction(p)}. Peak ${Math.round(p.peak)} degrees.`;
-  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Over the UK//Satellite pass//EN','BEGIN:VEVENT',
-    'UID:'+object.id+'-'+p.best+'-'+city.id+'@over-the-uk','DTSTAMP:'+stampUTC(now),'DTSTART:'+stampUTC(slot.start),
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0',`PRODID:-//${siteName}//Satellite pass//EN`,'BEGIN:VEVENT',
+    'UID:'+object.id+'-'+p.best+'-'+city.id+'@orbit-watch','DTSTAMP:'+stampUTC(now),'DTSTART:'+stampUTC(slot.start),
     'DTEND:'+stampUTC(slot.finish),'SUMMARY:'+title+' pass over '+city.name,'DESCRIPTION:'+note,
     'END:VEVENT','END:VCALENDAR',''];
   return lines.map(line=>line.replace(/(.{65})(?=.)/gu,'$1\r\n ')).join('\r\n');

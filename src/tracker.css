@@ -133,26 +133,34 @@
 #targets .no-matches a{display:flex;align-items:center;justify-content:start;gap:8px;color:var(--sky);min-height:44px}
 #selected .sat-title h3{overflow-wrap:anywhere}
 
-/* The local panels use the same viewing area as the globe. */
+/* Keep the sighting time and bearing in the same viewport as the map. */
 #local-status,#local-hint{font-size:14px;text-align:center;color:var(--pale);text-wrap:balance;line-height:1.45}
 #local-status{margin:8px 0 10px}
 #local-status:not([hidden])~#world{border-radius:16px;box-shadow:inset 0 0 0 1px var(--rule)}
 #scope-help:has(+ #local-status:not([hidden])),#world:not(.local)+#local-hint,#world.local~.map-key,
 #world.local::before,#world.local>:not(#local-view){display:none}
-#world.local{min-height:340px}
-#local-hint{margin:9px 0 0;font-size:14px;font-weight:650;color:inherit;overflow-wrap:anywhere}
-#local-view,#local-view canvas{position:absolute;inset:0;width:100%;height:100%}
-#local-view{background:#08182c}
+#world.local{min-height:425px;display:flex;flex-direction:column}
+#local-hint{margin:9px 0 0;font-size:14px;overflow-wrap:anywhere}
+#local-view{display:flex;flex:1;flex-direction:column;background:#0e2136;border:1px solid var(--rule);border-radius:inherit;overflow:hidden}
+.local-forecast{padding:14px clamp(14px,2vw,24px) 16px;line-height:1.4}
+#pass-kind,#pass-when{font-size:14px;color:var(--pale);font-weight:600}
+.pass-line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;align-items:baseline;font-size:clamp(20px,2vw,28px);letter-spacing:-.04em;font-weight:750}
+#pass-name{overflow-wrap:anywhere}
+#pass-clock{color:var(--sky);font-variant-numeric:tabular-nums;white-space:nowrap}
+#pass-when{display:block;font-variant-numeric:tabular-nums;margin-top:2px}
+@media(min-width:1100px),(min-width:650px) and (max-width:850px){
+ #pass-when{float:right;margin:7px 0 0 16px}
+ .local-forecast{display:flow-root}
+}
+#pass-look{font-size:16px;font-weight:650;margin-top:5px}
+#local-terrain{position:relative;flex:1;min-height:265px;border-top:1px solid var(--rule)}
+#local-view canvas{position:absolute;inset:0;width:100%;height:100%}
 #local-points{outline-offset:-3px;touch-action:pan-y}
-.local-actions{display:flex;align-items:center;gap:2px;position:absolute;left:10px;top:10px;background:#071629ed;border-radius:28px;padding:0 3px;box-shadow:0 1px 8px #07162929}
-.local-actions button{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 12px;min-height:44px;font-size:14px;font-weight:700;color:white;border-radius:25px}
-.local-actions button:hover{color:var(--sky)}
-.local-actions button+button{color:var(--sky)}
 #area-zoom{right:10px;bottom:10px}
 #area-zoom button:disabled{opacity:.5}
-.daylight .local-actions{background:#fffffff5}
-.daylight .local-actions button:first-child{color:#122743}
-.daylight #local-view{background:#e8f3fb}
+.daylight #local-view{background:#f7fbff}
+@media(max-width:850px){#world.local{height:auto;min-height:0}#local-terrain{min-height:clamp(282px,78vw,445px)}}
+@media(max-width:450px){.local-forecast{padding:12px 14px}#pass-look{font-size:14px}.pass-line{font-size:19px;gap:0 8px}}
 @media(prefers-reduced-motion:no-preference){
  #local-view{animation:local-open .36s cubic-bezier(.2,.6,.35,1)}
  @keyframes local-open{from{transform:scale(.86);opacity:.1}to{transform:scale(1);opacity:1}}

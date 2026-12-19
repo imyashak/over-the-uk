@@ -27,6 +27,9 @@ for(const f of files){
   if(!f.endsWith('.html'))continue;
   const path='/'+f.replace(/index\.html$/,'');
   const content=read(f);docs.set(path,content);
+  assert.match(content,/<title>[^<]*Orbit Watch[^<]*<\/title>/);
+  assert.match(content,/property="og:site_name" content="Orbit Watch"/);
+  assert.equal(content.split('aria-label="Orbit Watch home"').length,3,path);
   assert.match(content,/<html lang="en-GB"/);assert.match(content,/property="og:image"/);
   assert.ok(!content.includes('undefined')&&!content.includes('NaN'),path);
   assert.equal((content.match(/<h1[\s>]/g)||[]).length,1,path+' page heading count');
@@ -39,6 +42,7 @@ for(const [file,side] of [['favicon-32.png',32],['apple-touch-icon.png',180]]){
   assert.equal(png.toString('ascii',1,4),'PNG',file);
   assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[side,side],file);
 }
+assert.match(read('favicon.svg'),/<title>Orbit Watch<\/title>.*<circle/s);
 assert.match(read('favicon.svg'),/prefers-color-scheme:dark/);
 for(const asset of ['/share.jpg','/art/marble.webp','/art/night.webp','/art/stars.svg','/api/orbits.csv'])refs.add(asset);
 let records=0;

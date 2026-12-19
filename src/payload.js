@@ -338,7 +338,7 @@ export function wirePayload(){
  $('export').onclick=()=>{
    if(!validPlan)return;
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([reportCSV(plan)],{type:'text/csv;charset=utf-8'}));
-   a.download='over-the-uk-'+plan.orbit+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+   a.download='orbit-watch-'+plan.orbit+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&frame)pause()});
  preset();draw(false);

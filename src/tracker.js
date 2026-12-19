@@ -20,7 +20,25 @@ export function startTracker(){
     if(site.id==='device')msg.site={latitude:site.lat,longitude:site.lon};
     return msg;
   }
+  let forecastToken=0,forecastFor;
+  function invalidateForecast(){
+    forecastToken++;
+    forecastFor=null;
+    if(local.open)local.setForecast(null);
+  }
+  function tickLocal(){
+    const clock=[mode.replay?'Replay':'',speed===0?'Paused':speed>1?'Simulation':''].filter(Boolean).join(' · ');
+    local.tick(speed===1&&!mode.replay?Date.now():time,clock);
+  }
+  function localForecast(){
+    const id=active?.id;
+    if(forecastFor&&(forecastFor.id!==id||time<forecastFor.at))invalidateForecast();
+    if(forecastFor&&time<forecastFor.until)return;
+    forecastFor={id,at:time,until:Infinity};
+    worker.postMessage({kind:'nearby',id,at:time,...observerMessage(),token:++forecastToken});
+  }
   function changeSite(next,message){
+    invalidateForecast();
     site=next;epoch++;focusReq++;frame=null;page=0;
     $('world-city').querySelector('[value=device]')?.remove();
     if(site.id==='device')$('world-city').add(new Option('Your location','device'),0);
@@ -40,18 +58,18 @@ export function startTracker(){
   }
   function findMe(){
     const token=++gpsRequest;
+    invalidateForecast();
     const status=$('local-status');
     status.hidden=false;status.textContent='Finding your location…';
     local.show(site);
-    if(!active){
-      setArea('above');page=0;toggleFilters(false);
-    }
-    render();
+    if(!active){reset('above');toggleFilters(false)}
+    else render();
     $('local-points').focus({preventScroll:true});
+    $('world').scrollIntoView({block:'nearest'});
     function finish(fix,reason){
       if(token!==gpsRequest||!local.open)return;
       const point=fix&&deviceSite(fix.coords);
-      const label=point?(mapped(point)?'Using your device location':'Local sky · map detail is available in the UK'):
+      const label=point?(mapped(point)?'Using your device location':'Using your device location · directions only'):
         (reason?.code===1?'Location off':'Location unavailable')+' · using '+city.name+' centre';
       const precision=point&&fix.coords.accuracy>=1000?' · within about '+Math.ceil(fix.coords.accuracy/1000)+' km':'';
       changeSite(point||city,label+precision);
@@ -64,8 +82,8 @@ export function startTracker(){
   }
   function leaveLocal(focus=false){
     if(!local.open)return;
-    gpsRequest++;local.hide();$('local-status').hidden=true;
-    viewer.reset(site);
+    gpsRequest++;local.hide();invalidateForecast();$('local-status').hidden=true;
+    viewer.reset(site,focus);
     if(focus)document.querySelector('[data-zoom=home]').focus({preventScroll:true});
     render();
   }
@@ -211,7 +229,11 @@ export function startTracker(){
     const horizon=site.id==='device'?'your horizon':where+'’s horizon';
     $('counts').textContent=fmt(frame.up)+' at least 10° above '+horizon+' · '+fmt(frame.uk)+' directly over UK land';
     $('world-time').textContent=(mode.replay?'Replay · ':speed===0?'Paused · ':speed!==1?'Simulation · ':'')+day(time)+' · '+hms(time)+' UK';
-    if(local.open)local.render(frame.buffer,sub,active,frame.light);
+    if(local.open){
+      localForecast();
+      local.render(frame.buffer,sub,active,frame.light);
+      tickLocal();
+    }
     else viewer.update(frame.buffer,sub,site,time);
     if(!active){list();return}
     const k=active.index*8,d=frame.buffer;
@@ -224,7 +246,7 @@ export function startTracker(){
       <div><dt>Orbital speed</dt><dd>${d[k+5].toFixed(2)} km/s</dd></div>
       <div><dt>Above ${where}</dt><dd>${d[k+3]>=0?Math.floor(d[k+3])+'° '+dir(d[k+4]):'Below horizon'}</dd></div>
       <div><dt>Distance</dt><dd>${fmt(Math.round(d[k+6]))} km</dd></div>`;
-    $('local-visibility').textContent=local.open||d[k+3]<0?'':viewHint(d[k+3],frame.light[active.index]);
+    $('local-visibility').textContent=d[k+3]<0?'':viewHint(d[k+3],frame.light[active.index]);
     if(Math.abs(time-lastLine)>Math.min(60000,speed>1?40000:60000))focusData();
   }
   function focusData(){
@@ -261,10 +283,14 @@ export function startTracker(){
     };
     viewer.focus(m,[],!local.open);focusData();render();
     if(!fromLink)$('back-list').focus({preventScroll:true});
-    if(!fromLink&&matchMedia('(max-width:800px)').matches)$('selected').scrollIntoView({block:'nearest'});
+    if(!fromLink&&matchMedia('(max-width:850px)').matches){
+      if(local.open)$('world').scrollIntoView({block:'start'});
+      else $('selected').scrollIntoView({block:'nearest'});
+    }
   }
   function fail(){
     ready=false;busy=false;worker?.terminate();clearInterval(timer);
+    if(local.open)local.setForecast({failed:true});
     hero.clear('The orbit file could not be loaded. The archive, stories and tools are still available.');
     $('counts').textContent='Orbit estimates unavailable';
     $('data-state').textContent='How orbit data works';
@@ -276,11 +302,15 @@ export function startTracker(){
     if(msg.kind==='failed'){
       if(msg.command==='init')fail();
       else if(msg.command==='frame'){busy=false;showMessage('Position calculation failed. Reload the page to retry.')}
+      else if(msg.command==='nearby'&&msg.token===forecastToken){
+        forecastFor.until=time+60000;local.setForecast({failed:true});
+      }
       else if(msg.command==='pass'&&msg.token===passReq)hero.clear('No reliable pass prediction is available.');
       else if(msg.command==='focus'&&msg.token===focusReq&&active)$('next-prediction').textContent='Pass prediction unavailable.';
       return;
     }
     if(msg.kind==='init'){
+      invalidateForecast();
       const replacing=ready;
       if(replacing){
         pending=active?.id||pending;active=null;focusReq++;viewer.focus(null);
@@ -319,6 +349,10 @@ export function startTracker(){
         }
         pending=0;
       }
+    }else if(msg.kind==='nearby'&&msg.token===forecastToken&&local.open){
+      const events=(msg.events||[]).map(e=>({...e,sat:ids.get(e.id)}));
+      forecastFor.until=Math.min(msg.at+3600000,events.at(-1)?.finish??Infinity);
+      local.setForecast({events,continuous:msg.continuous});
     }else if(msg.kind==='pass'&&msg.token===passReq){
       hero.update(msg.passes,city,ids.get(msg.id),mode);
     }else if(msg.kind==='focus'&&msg.token===focusReq&&msg.city===site.id&&active?.id===msg.id){
@@ -349,6 +383,7 @@ export function startTracker(){
         worker.postMessage({kind:'refresh'});
       }
       if(Date.now()-lastRequest>=(speed>1?350:1500))requestFrame();
+      if(local.open&&frame)tickLocal();
       if(hero.tick()&&Date.now()-lastPass>30000)passes();
     },250);
   }catch{fail()}

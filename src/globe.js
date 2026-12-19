@@ -216,6 +216,12 @@ export function globe(root,pick,local){
       if(m&&data&&data[m.index*8+2]&&centre)animate(data[m.index*8],data[m.index*8+1],Math.max(1.2,zoom));
       else plot()
     },
-    reset(location){if(location)city=location;goHome()}
+    reset(location,fromLocal=false){
+      if(location)city=location;
+      if(fromLocal&&city&&!noMotion.matches){
+        lat=city.lat;lon=city.lon;zoom=5;refresh(true);
+      }
+      goHome();
+    }
   };
 }

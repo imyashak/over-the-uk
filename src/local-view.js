@@ -1,15 +1,20 @@
 import {$,dir} from './ui.js';
-import {mapScale,mapped,skyPoint,viewHint} from './local-geometry.js';
+import {mapScale,mapped,bearingVector} from './local-geometry.js';
+import {passGuide} from './local-pass.js';
 
-const extents=[12,24,48,80,160,320];
+const extents=[12,24];
 const circle=2*Math.PI;
-const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
+function put(id,value=''){
+  const el=$(id);
+  if(el.textContent!==value)el.textContent=value;
+}
 
 export function localView(pick,exit,locate){
-  const root=$('local-view'),base=$('local-map'),overlay=$('local-points');
+  const root=$('local-view'),terrain=$('local-terrain'),base=$('local-map'),overlay=$('local-points');
   const bg=base.getContext('2d'),ctx=overlay.getContext('2d');
-  let site,features,loading,scene,sky=false,level=2,pale=false,w,h,scale,radius;
-  let marks=[],failed=false;
+  let site,features,loading,scene,level=extents.length-1,pale=false,w,h,scale;
+  let forecast,now=0,mode='',bearing;
+  let marks=[],labels=[],failed=false;
   function load(){
     if(features||loading)return;
     loading=fetch('/art/uk-map.json').then(r=>{
@@ -33,10 +38,11 @@ export function localView(pick,exit,locate){
     c.fillStyle=pale?(primary?'#0e315a':'#335979'):(primary?'white':'#ccdef1');c.fillText(str,x,y);
   }
   function drawMap(){
+    labels=[];
     const {xy,pixels}=scale=mapScale(site,w,h,extents[level]);
     bg.fillStyle=pale?'#a9d4ef':'#08182c';bg.fillRect(0,0,w,h);
-    if(!features){
-      text(bg,failed?'Map unavailable · try Sky view':'Loading local map…',w/2,h*.3,13);
+    if(!mapped(site)||!features){
+      text(bg,!mapped(site)?'Local map detail is UK only':failed?'Local map unavailable':'Loading local map…',w/2,h-26,12);
       return;
     }
     function layer(key,fill,stroke,width=1){
@@ -55,12 +61,9 @@ export function localView(pick,exit,locate){
     layer('roads',null,pale?'#98aec3':'#48647d',.85);
     layer('lakes',pale?'#99cbea':'#0a1a32');
     layer('rivers_lake_centerlines',null,pale?'#64add7':'#6392b4',1.7);
-    const unit=[1,2,5,10,20,50][level],length=unit*pixels;
+    const unit=[1,2][level],length=unit*pixels;
     const ink=pale?'#13395f':'#bfeaff';
-    for(const r of [length,2*length,3*length]){
-      disk(bg,w/2,h/2,r,null,pale?'#17458f44':'#92cefb59');
-    }
-    const occupied=[[w/2-76,h/2-38,w/2+76,h/2+25],[0,0,w,60],[0,h-52,w,h],[w-62,h-177,w,h]];
+    const occupied=[[w/2-76,h/2-38,w/2+76,h/2+37],[0,0,50,65],[0,0,w,16],[0,h-52,w,h],[w-62,h-177,w,h]];
     // Larger towns have priority. Bound all labels before drawing them.
     for(const [lon,lat,name] of features.places){
       const [x,y]=xy(lon,lat);
@@ -69,99 +72,135 @@ export function localView(pick,exit,locate){
       const r=bg.measureText(name).width/2+10;
       if(x<r||x+r>w||occupied.some(([l,t,b,d])=>x+r>l&&x-r<b&&y+13>t&&y-30<d))continue;
       occupied.push([x-r,y-30,x+r,y+13]);
-      disk(bg,x,y,2,ink);text(bg,name,x,y-13,12,false);
+      labels.push({name,x,y,r,ink});
     }
+    text(bg,'N',24,17,12);
+    line(bg,24,29,24,49,ink,2);line(bg,24,29,19,36,ink,2);line(bg,24,29,29,36,ink,2);
     const X=16+length;
     line(bg,16,h-15,X,h-15,ink,2);
     for(const x of [16,X])line(bg,x,h-21,x,h-15,ink,2);
     text(bg,unit+' km',16+length/2,h-32,11);
   }
-  function skyGrid(){
-    bg.fillStyle=pale?'#eef6ff':'#081629';bg.fillRect(0,0,w,h);
-    radius=Math.min((w-58)/2,(h-108)/2);
-    bg.save();bg.translate(w/2,h/2+26);
-    const rule=pale?'#a9c7dc':'#345471';
-    for(let i=0;i<8;i++)line(bg,0,0,Math.cos(i*circle/8)*radius,Math.sin(i*circle/8)*radius,rule);
-    for(const a of [0,30,60]){
-      const d=radius*(90-a)/90;
-      disk(bg,0,0,d,null,a?rule:pale?'#4874ad':'#659bc0',1.25);
-
-    }
-    for(const [i,label] of ['N','E','S','W'].entries()){
-      const [x,y]=skyPoint(0,i*90,radius+15);text(bg,label,x,y,13);
-    }
-    disk(bg,0,0,3,pale?'#1159af':'#a4e5ff');bg.restore();
-  }
   function paint(){
     if(root.hidden)return;
-    w=Math.round(root.clientWidth);h=Math.round(root.clientHeight);
+    w=terrain.clientWidth;h=terrain.clientHeight;
     if(!w||!h)return;
     const dpi=Math.min(devicePixelRatio||1,2);
     for(const c of [base,overlay]){
       c.width=Math.round(w*dpi);c.height=Math.round(h*dpi);c.getContext('2d').scale(dpi,dpi);
     }
-    $('local-toggle').textContent=sky?'Local map':'Sky view';
-    $('local-toggle').hidden=!mapped(site);
-    $('area-zoom').hidden=sky;
-    $('nearer').disabled=level===0;$('farther').disabled=level===extents.length-1;
-    overlay.setAttribute('aria-label',sky?'Sky above '+site.name+'. North is up. Points near the centre are highest.':'Local map centred on '+site.name+', '+extents[level]+' km across the short side. North is up.');
-    if(sky)skyGrid();else drawMap();
+    $('nearer').disabled=level===0||!mapped(site);
+    const toGlobe=level===extents.length-1;
+    const label=toGlobe?'Zoom out to globe':'Zoom local map out';
+    $('farther').setAttribute('aria-label',label);$('farther').title=label;
+    overlay.setAttribute('aria-label','Local view centred on '+site.name+(mapped(site)?', '+extents[level]+' km across the short side':'')+'. North is up. Use minus to zoom back out to the globe.');
+    drawMap();
     update();
   }
-  function update(){
-    if(root.hidden||!w)return;
-    ctx.clearRect(0,0,w,h);marks=[];
-    if(!sky){
-      disk(ctx,w/2,h/2,15,'#49a8ff4d');
-      disk(ctx,w/2,h/2,7,'#0871dc','white',2.5);
-      text(ctx,site.name,w/2,h/2-24,14);
+  function tick(time,clock){
+    now=time;mode=clock;
+    const g=passGuide(forecast,now,scene,mode);
+    put('pass-kind',(mode?mode+' · ':'')+g.kind);
+    put('pass-name',g.name);put('pass-clock',g.clock);
+    put('pass-when',g.when);put('pass-look',g.look);
+    const when=$('pass-when'),stamp=g.time?new Date(g.time).toISOString():'';
+    if(when.dateTime!==stamp)when.dateTime=stamp;
+    put('local-hint',g.hint);
+    if(bearing!==g.az){bearing=g.az;update()}
+  }
+  function arrowLength(){
+    // Keep the arrowhead and its label clear of the zoom controls on phones.
+    return Math.min(w*.29,h*.29,(w/2-70)/1.17);
+  }
+  function towns(){
+    const length=arrowLength(),[dx,dy]=bearingVector(bearing,length);
+    for(const {x,y,r,name,ink} of labels){
+      // Do not paint place names under the current bearing.
+      const u=Math.max(0,Math.min(1.17,((x-w/2)*dx+(y-13-h/2)*dy)/(length*length)));
+      if(Math.hypot(x-w/2-u*dx,y-13-h/2-u*dy)<r+12)continue;
+      disk(ctx,x,y,2,ink);text(ctx,name,x,y-13,12,false);
     }
-    const {data,points=[],active,light}=scene||{};
-    let caption=sky?'Centre is overhead. The edge is the horizon.':'North is up. Sky view shows where to look.';
+  }
+  function pointer(){
+    const x=w/2,y=h/2;
+    let below=false;
+    if(Number.isFinite(bearing)){
+      const length=arrowLength();
+      const [dx,dy]=bearingVector(bearing,length);
+      below=dy<0&&Math.abs(dx)<length*.8;
+      const ink=pale?'#ad4300':'#ffcc79';
+      ctx.save();ctx.translate(x,y);ctx.rotate(bearing*Math.PI/180);
+      const beam=ctx.createLinearGradient(0,0,0,-length);
+      beam.addColorStop(0,ink+'ab');beam.addColorStop(1,ink+'00');
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-length*.32,-length);
+      ctx.lineTo(length*.32,-length);ctx.fillStyle=beam;ctx.fill();
+      line(ctx,0,0,0,9-length,ink,2);
+      ctx.beginPath();ctx.moveTo(0,-length);ctx.lineTo(-7,15-length);
+      ctx.lineTo(0,12-length);ctx.lineTo(7,15-length);ctx.closePath();
+      ctx.fillStyle=ink;ctx.fill();ctx.restore();
+      text(ctx,dir(bearing),x+dx*1.17,y+dy*1.17,14);
+    }
+    disk(ctx,x,y,14,'#49a8ff4d');
+    disk(ctx,x,y,7,'#0871dc','white',2.5);
+    text(ctx,site.name,x,y+(below?25:-25),14);
+  }
+  function update(){
+    if(root.hidden||!w||!scale)return;
+    ctx.clearRect(0,0,w,h);marks=[];
+    towns();
+    const {data,points=[],active}=scene||{};
     function mark(m,selected){
-      const j=m.index*8,el=data[j+3],az=data[j+4];
+      const j=m.index*8;
       if(!data[j+2])return;
-      if(selected)caption=m.display+' · '+(el>=0?Math.floor(el)+'° '+dir(az)+' · ':'')+viewHint(el,light?.[m.index]);
-      let x,y;
-      if(sky){
-        if(el<0||(!selected&&el<10))return;
-        const p=skyPoint(el,az,radius);if(!p)return;
-        x=w/2+p[0];y=h/2+26+p[1];
-      }else{
-        if(selected&&el>=0){
-          const [dx,dy]=skyPoint(0,az,Math.min(w,h)*.28);
-          const X=w/2+dx,Y=h/2+dy,c=pale?'#924007':'#ffcd75';
-          ctx.save();ctx.setLineDash([5,4]);line(ctx,w/2,h/2,X,Y,c,2);ctx.restore();
-          text(ctx,dir(az)+' '+Math.floor(el)+'°',X,Y,13);
-        }
-        [x,y]=scale.xy(data[j+1],data[j]);
-        if(x<0||y<0||x>w||y>h)return;
-      }
+      const [x,y]=scale.xy(data[j+1],data[j]);
+      if(x<0||y<0||x>w||y>h)return;
       const color=selected||m.type==='station'?(pale?'#ad4300':'#ffca6d'):m.linked?(pale?'#0057bf':'#71e4ff'):(pale?'#183b65':'#deeeff');
       disk(ctx,x,y,selected?5:m.type==='station'?4:2.2,color,pale?'white':'#0b203a',1);
       if(selected)disk(ctx,x,y,9,null,color,2);
       marks.push({m,x,y});
     }
-    if(data){
-      if(!sky&&!active&&light?.includes(1))caption='Sky too bright for most sightings. Try Sky view for directions.';
+    if(data&&mapped(site)){
       for(const m of points)if(m!==active)mark(m,false);
       if(active)mark(active,true);
     }
-    if(sky){
-      for(const a of [30,60])text(ctx,a+'°',w/2,h/2+26-radius*(90-a)/90,11);
-    }
-    if($('local-hint').textContent!==caption)$('local-hint').textContent=caption;
+    pointer();
   }
-  function zoom(by){level=clamp(level+by,0,extents.length-1);paint()}
+  function zoom(by){
+    if(root.hidden)return;
+    if(level+by>=extents.length){exit();return}
+    if(level+by<0||!mapped(site))return;
+    level+=by;paint();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      for(const c of [base,overlay])c.animate([{transform:'scale('+(by<0 ? .84 : 1.18)+')'},{transform:'scale(1)'}],{duration:210,easing:'ease-out'});
+    }
+  }
   $('nearer').onclick=()=>zoom(-1);$('farther').onclick=()=>zoom(1);
   $('locate-again').onclick=locate;
-  $('local-toggle').onclick=()=>{sky=!sky;paint()};
-  $('back-globe').onclick=exit;
   root.onkeydown=e=>{
     if(e.key==='Escape'){e.preventDefault();exit()}
     else if(e.key==='Home'){e.preventDefault();locate()}
-    else if(!sky&&['+','=','-'].includes(e.key)){e.preventDefault();zoom(e.key==='-'?1:-1)}
+    else if(['+','=','-'].includes(e.key)){e.preventDefault();zoom(e.key==='-'?1:-1)}
   };
+  // One finger scrolls the page. A pinch can traverse several levels in one go.
+  let gap=0,wheel=0,lastWheel=0;
+  const span=([a,b])=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+  overlay.addEventListener('touchstart',e=>{
+    gap=e.touches.length===2?span(e.touches):0;
+  },{passive:true});
+  overlay.addEventListener('touchmove',e=>{
+    if(!gap||e.touches.length!==2)return;
+    e.preventDefault();
+    const next=span(e.touches);
+    if(next/gap<.8||next/gap>1.25){zoom(next<gap?1:-1);gap=next}
+  },{passive:false});
+  overlay.addEventListener('wheel',e=>{
+    if(!e.ctrlKey&&!root.contains(document.activeElement))return;
+    if(performance.now()-lastWheel>200||Math.sign(e.deltaY)!==Math.sign(wheel))wheel=0;
+    lastWheel=performance.now();
+    wheel+=e.deltaY*(e.deltaMode?40:1);
+    e.preventDefault();
+    if(Math.abs(wheel)>=(e.ctrlKey?10:60)){zoom(Math.sign(wheel));wheel=0}
+  },{passive:false});
   overlay.onclick=e=>{
     const b=overlay.getBoundingClientRect();
     let hit,distance=e.pointerType==='touch'?16:9;
@@ -171,16 +210,19 @@ export function localView(pick,exit,locate){
     }
     if(hit)pick(hit.m,true);
   };
-  new ResizeObserver(paint).observe(root);
+  new ResizeObserver(paint).observe(terrain);
   return {
     get open(){return !root.hidden},
     show(location){
-      site=location;scene=null;sky=!mapped(site);level=2;
+      site=location;scene=null;forecast=null;bearing=undefined;level=extents.length-1;
+      gap=wheel=0;tick(0,'');
       root.hidden=false;$('world').classList.add('local');
-      if(!sky)load();paint();
+      if(mapped(site))load();paint();
     },
     hide(){root.hidden=true;$('world').classList.remove('local');scene=null;site=null},
     theme(on){pale=on;paint()},
+    setForecast(result){forecast=result;tick(now,mode)},
+    tick,
     render(data,points,active,light){scene={data,points,active,light};update()}
   };
 }

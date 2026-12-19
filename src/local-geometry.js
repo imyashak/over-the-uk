@@ -1,14 +1,12 @@
-// Local maps show ground positions. The sky compass uses the observer's
-// look angles instead, with north at the top and east on the right.
 export const mapped=({lat,lon})=>lat>=49&&lat<=62&&lon>=-11&&lon<=3;
 export function deviceSite({latitude:lat,longitude:lon}={}){
   if(!Number.isFinite(lat)||Math.abs(lat)>90||!Number.isFinite(lon)||Math.abs(lon)>180)return null;
   return {id:'device',name:'Your location',lat,lon};
 }
-export function skyPoint(elevation,bearing,radius){
-  if(elevation<0||elevation>90)return null;
-  const angle=bearing*Math.PI/180,distance=radius*(90-elevation)/90;
-  return [Math.sin(angle)*distance,-Math.cos(angle)*distance];
+// Map bearings increase clockwise from north. Length is purely visual.
+export function bearingVector(bearing,length){
+  const angle=bearing*Math.PI/180;
+  return [Math.sin(angle)*length,-Math.cos(angle)*length];
 }
 export function mapScale(site,width,height,extent){
   const pixels=Math.min(height,width)/extent;

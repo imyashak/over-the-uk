@@ -23,11 +23,12 @@ async function assess(page,key,width){
   await page.evaluate(()=>document.fonts.ready);
   const state=await page.evaluate(()=>{
     const issues=[];
+    if(!document.title.includes('Orbit Watch'))issues.push(['Incorrect page title',document.title]);
     const brands=[...document.querySelectorAll('.brand')];
     const identity=brands.map(link=>{
       const svg=link.querySelector('svg'),css=getComputedStyle(link);
-      const colours=['path','rect'].map(tag=>getComputedStyle(svg.querySelector(tag)).fill);
-      if(link.pathname!=='/'||link.getAttribute('aria-label')!=='Over the UK home'||colours[0]===colours[1])
+      const colours=[getComputedStyle(svg.querySelector('g path')).stroke,getComputedStyle(svg.querySelector('g circle')).fill];
+      if(link.pathname!=='/'||link.getAttribute('aria-label')!=='Orbit Watch home'||colours[0]===colours[1]||colours.includes('none'))
         issues.push(['Invalid home link or logo contrast',colours]);
       return [css.fontSize,css.fontWeight,getComputedStyle(svg).width,...colours].join('|');
     });

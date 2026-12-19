@@ -47,42 +47,104 @@ for(const [width,height] of [[1440,900],[390,844],[320,740],[820,1024]]){
   assert.equal((await loaded).status(),200);
   await p.waitForFunction(()=>!document.getElementById('local-status').innerText.includes('Finding'));
   await p.waitForSelector('#measurements dd');
+  const waitForPass=()=>p.waitForFunction(()=>document.getElementById('pass-clock').textContent.length>0);
+  await waitForPass();
   const status=await get('#local-status').textContent();
   console.log(width,status,await get('#local-hint').textContent());
+  assert.match(await get('#pass-name').textContent(),/ONEWEB-0510/);
+  assert.match(await get('#pass-kind').textContent(),/Paused/);
+  assert.match(await get('#pass-when').textContent(),/\d{2}:\d{2}:\d{2} UK/);
+  assert.match(await get('#pass-look').textContent(),/° up/);
   await shot('selected');
   assert.match(status,allowed?/device location/:/Belfast/);
   assert.equal(await get('#world-city').inputValue(),allowed?'device':'belfast');
   assert.equal(await get('#place').inputValue(),'belfast');
-  assert.match(await get('#local-points').getAttribute('aria-label'),/48 km/);
-  await click('#nearer');assert.match(await get('#local-points').getAttribute('aria-label'),/24 km/);
+  assert.match(await get('#local-points').getAttribute('aria-label'),/24 km/);
+  await click('#nearer');assert.match(await get('#local-points').getAttribute('aria-label'),/12 km/);
   await click('#farther');await click('#back-list');await click('[data-area=above]');
   await p.waitForSelector('[data-cat]');
+  await waitForPass();
+  assert.match(await get('#pass-kind').textContent(),/Possible sighting/);
+  assert.match(await get('#local-hint').textContent(),/Sunlit/);
+  assert.equal(await get('#farther').getAttribute('aria-label'),'Zoom out to globe');
   await shot('area');
-  await click('#local-toggle');await shot('sky');
   await click('#targets [data-cat]');
   await p.waitForSelector('#measurements dd');
-  assert.match(await get('#local-hint').textContent(),/° [NSEW]+/);
-  await click('#local-toggle');await shot('bearing');
-  await click('#back-list');await click('#local-toggle');
-  await click('#globe-theme');await shot('light-sky');
-  await click('#local-toggle');await shot('light');
+  await waitForPass();
+  assert.match(await get('#pass-look').textContent(),/° up/);
+  await shot('bearing');
+  await click('#back-list');
+  await waitForPass();
+  await click('#globe-theme');await shot('light');
+  // Set the clock just before a real window, then move through it.
+  const start=Date.parse(await get('#pass-when').getAttribute('datetime'));
+  if(start>t+20000){
+    await p.clock.setFixedTime(start-10500);
+    await click('[data-speed="1"]');
+    await p.waitForFunction(()=>/In 1[01]s/.test(document.getElementById('pass-clock').textContent));
+    await p.clock.setFixedTime(start+2500);
+    await p.waitForFunction(()=>/left/.test(document.getElementById('pass-clock').textContent));
+    await shot('passing');
+    await click('[data-speed="60"]');
+    await p.waitForFunction(()=>document.getElementById('pass-kind').textContent.includes('Simulation'));
+    await p.clock.setFixedTime(t);
+    await click('[data-speed="1"]');
+  }
+  await click('#farther');
+  assert.ok(await get('#local-view').isHidden());
+  assert.ok(await get('.objects').isVisible());
+  await click('[data-zoom=home]');
+  await p.waitForFunction(()=>!document.getElementById('local-status').innerText.includes('Finding'));
   await get('#world-city').selectOption('edinburgh');
   await p.waitForFunction(()=>document.getElementById('counts').innerText.includes('Edinburgh'));
   assert.match(await get('#local-status').textContent(),/Edinburgh/);
   assert.equal(await get('#world-city [value=device]').count(),0);
-  await click('#back-globe');assert.ok(await get('#local-view').isHidden());
+  if(width===1440){
+    await get('#local-points').focus();
+    await get('#local-points').hover();
+    await p.mouse.wheel(0,100);
+  }else if(width===390){
+    await get('#local-points').evaluate(el=>{
+      for(const [type,x] of [['touchstart',210],['touchmove',150]]){
+        const e=new Event(type,{cancelable:true,bubbles:true});
+        Object.defineProperty(e,'touches',{value:[{clientX:50,clientY:130},{clientX:x,clientY:130}]});
+        el.dispatchEvent(e);
+      }
+    });
+  }else await get('#local-points').press('-');
+  await get('#local-view').waitFor({state:'hidden'});
   await p.evaluate(()=>Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){window.delayedFix=ok}}})).catch(()=>{});
   if(allowed){
     await click('[data-zoom=home]');await get('#world-city').selectOption('cardiff');
     await p.evaluate(()=>window.delayedFix({coords:{latitude:50,longitude:-1}}));
     assert.equal(await get('#world-city').inputValue(),'cardiff');
+    await click('#locate-again');
+    await p.evaluate(()=>window.delayedFix({coords:{latitude:40.712819,longitude:-74.005912}}));
+    await waitForPass();
+    assert.match(await get('#local-status').textContent(),/directions only/);
+    assert.ok(await get('#nearer').isDisabled());
+    assert.match(await get('#pass-look').textContent(),/° up/);
     await get('#local-points').press('Escape');assert.ok(await get('#local-view').isHidden());
   }
   const persisted=await p.evaluate(()=>JSON.stringify(localStorage)+JSON.stringify(sessionStorage)+location.href);
-  assert.doesNotMatch(requests.join(' ')+persisted,/51\.48258|0\.00693/);
+  assert.doesNotMatch(requests.join(' ')+persisted,/51\.48258|0\.00693|40\.71281|74\.00591/);
   assert.equal(requests.filter(s=>s.includes('uk-map.json')).length,1);
+  if(width===390){
+    const stale=t+4*86400000;
+    await p.clock.setFixedTime(stale);
+    await p.unroute('**/assets/compute-*.js');
+    await p.route('**/assets/compute-*.js',async route=>{
+      const response=await route.fetch();
+      await route.fulfill({response,body:'Date.now=()=>'+stale+';\n'+await response.text()});
+    });
+    await p.goto(host+'/?city=london#globe');
+    await p.waitForSelector('#world.ready');
+    await click('[data-zoom=home]');
+    await waitForPass();
+    assert.match(await get('#pass-kind').textContent(),/Replay/);
+  }
   await context.close();
 }
 }finally{await b.close();server.close()}
 assert.deepEqual(issues,[]);
-console.log('Local map and sky checks passed',name);
+console.log('Local zoom and countdown checks passed',name);

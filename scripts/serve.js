@@ -22,5 +22,5 @@ export async function listen(port=0){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const server=await listen(+(process.env.PORT||4173));
- console.log('Over the UK · http://127.0.0.1:'+server.address().port);
+ console.log('Orbit Watch · http://127.0.0.1:'+server.address().port);
 }

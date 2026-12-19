@@ -87,16 +87,20 @@ export const html=`
         <button type="button" data-zoom="home" aria-label="Zoom to my location" title="Zoom to my location">${iconPath('M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M12 1V6M12 18V23M1 12H6M18 12H23M11 12H13')}</button>
       </div>
       <div id="local-view" hidden>
-        <canvas id="local-map" aria-hidden="true"></canvas>
-        <canvas id="local-points" role="img" tabindex="0" aria-label="Local satellite view"></canvas>
-        <div class="local-actions">
-          <button id="back-globe" type="button">${iconPath('M20 12H4M10 6L4 12L10 18')} Globe</button>
-          <button id="local-toggle" type="button">Sky view</button>
+        <div class="local-forecast" role="group" aria-label="Local pass forecast">
+          <div id="pass-kind"></div>
+          <div class="pass-line"><strong id="pass-name"></strong><span id="pass-clock" role="timer"></span></div>
+          <time id="pass-when"></time>
+          <div id="pass-look"></div>
         </div>
-        <div id="area-zoom" class="map-buttons">
-          <button type="button" id="nearer" aria-label="Zoom local map in">${iconPath('M5 12H19M12 5V19')}</button>
-          <button type="button" id="farther" aria-label="Zoom local map out">${iconPath('M5 12H19')}</button>
-          <button type="button" id="locate-again" aria-label="Update my location" title="Update my location">${iconPath('M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M12 1V6M12 18V23M1 12H6M18 12H23M11 12H13')}</button>
+        <div id="local-terrain">
+         <canvas id="local-map" aria-hidden="true"></canvas>
+         <canvas id="local-points" role="img" tabindex="0" aria-label="Local satellite view" aria-describedby="pass-look local-hint"></canvas>
+         <div id="area-zoom" class="map-buttons">
+           <button type="button" id="nearer" aria-label="Zoom local map in">${iconPath('M5 12H19M12 5V19')}</button>
+           <button type="button" id="farther" aria-label="Zoom local map out">${iconPath('M5 12H19')}</button>
+           <button type="button" id="locate-again" aria-label="Update my location" title="Update my location">${iconPath('M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M12 1V6M12 18V23M1 12H6M18 12H23M11 12H13')}</button>
+         </div>
         </div>
       </div>
     </div>

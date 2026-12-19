@@ -2,7 +2,7 @@
 import {chromium} from 'playwright';
 import {listen} from './serve.js';
 import {readFile,writeFile} from 'node:fs/promises';
-import {brand} from '../src/brand.js';
+import {brandLink} from '../src/brand.js';
 import {icon} from '../src/illustrations.js';
 import sharp from 'sharp';
 const brandCSS=await readFile('src/brand.css','utf8');
@@ -24,7 +24,7 @@ try{
     .pin{position:absolute;left:620px;top:382px;width:19px;height:19px;border:3px solid #193550;box-shadow:0 0 0 7px #92daff60,0 0 26px 7px #d1f6ff;background:white;border-radius:50%}
     .pin span{position:absolute;left:24px;top:17px;text-shadow:0 1px 4px black,0 1px 12px black;font-size:21px;font-weight:800}
     ${brandCSS}
-    .brand{--sans:Manrope,Arial,sans-serif;--blue:#a4e5ff;color:white;font-size:31px;display:flex;width:fit-content}
+    .brand{display:flex;width:fit-content}.brand svg{height:48px}
     main{position:relative;z-index:2;padding:64px 70px}
     h1{font-size:99px;line-height:1.055;font-weight:650;letter-spacing:-.067em;margin:84px 0 38px}
     h1 span{color:#a4e5ff}p{color:#d4e3f6;font-size:26px;font-weight:550;letter-spacing:-.02em}
@@ -36,7 +36,7 @@ try{
       </svg>
       <div class="station">${icon(0)}</div><div class="pin"><span>London</span></div>
     </div>
-    <main>${brand}<h1>What’s<br><span>above you?</span></h1>
+    <main>${brandLink()}<h1>What’s<br><span>above you?</span></h1>
     <p>Track satellites across the UK.<br>Meet the rockets that took them there.</p></main>`}));
   await page.goto('http://127.0.0.1:'+server.address().port+'/__poster');
   await page.evaluate(()=>document.fonts.ready);

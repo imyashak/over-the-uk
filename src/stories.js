@@ -1,3 +1,4 @@
+import {siteName} from './brand.js';
 import { arrow, down, fmt } from './ui.js';
 import { topics, readRoute, sites, flights, position, extent, costs, annual } from './stories-model.js';
 import { spaceports, sources, milestones } from './stories-content.js';
@@ -329,7 +330,7 @@ export function mount(){
         heading.replaceWith(next);
       }
     }
-    document.title=live.querySelector('h1').textContent+' · Over the UK';
+    document.title=live.querySelector('h1').textContent+' · '+siteName;
     all('.st-nav a').forEach(a=>{
       if(a.hash==='#'+topic)a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');

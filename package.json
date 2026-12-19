@@ -1,6 +1,6 @@
 {
-  "name": "over-the-uk",
-  "version": "2.4.4",
+  "name": "orbit-watch",
+  "version": "2.4.5",
   "description": "An interactive guide to spacecraft over Britain and the UK launch record.",
   "private": true,
   "type": "module",

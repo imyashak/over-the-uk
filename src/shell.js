@@ -1,13 +1,14 @@
 import {arrow,escape,iconPath,x} from './ui.js';
 import {feature} from './flight.js';
-import {brand} from './brand.js';
+import {brandLink,siteName} from './brand.js';
+const brand=brandLink();
 export const pages={
   home:['Satellite tracker and space archive','Watch a satellite pass over your UK city, turn a 3D globe and trace British spacecraft back to the rockets that launched them.'],
   archive:['Rocket and satellite archive','Compare launch vehicles at scale and browse UK-linked satellites, launch providers, spaceports and mission records.'],
   stories:['Space stories and maps','Follow OneWeb around the world, chart the history of spaceflight and explore the factories and launch sites behind British space.'],
   tools:['Spaceflight calculators','Compare payloads across 18 rockets including Starship, estimate launch cost, rotate a packed satellite and play back an orbit.'],
   about:['Data and methods','Find out how we estimate satellite passes and how UK launch and licensing records connect to spacecraft in orbit.'],
-  missing:['Page not found','Find a satellite, browse the launch archive or return to Over the UK.']
+  missing:['Page not found',`Find a satellite, browse the launch archive or return to ${siteName}.`]
 };
 function header(page){
  const home=page==='home';
@@ -39,10 +40,10 @@ const footer=`<footer class="closing"><div class="wrap">
   <div>${brand}<p>An independent guide to Britain’s place in space, by Yash Kumar.</p></div>
   ${links.map(([title,...items])=>`<div><h3>${title}</h3>${items.map(([label,url])=>`<a href="${url}">${label}</a>`).join('')}</div>`).join('')}
  </div>
- <div class="byline"><span>© ${new Date().getUTCFullYear()} Over the UK</span><a href="/about/#sources">Data &amp; image credits</a><a href="/about/#privacy">Privacy &amp; use</a><a href="https://github.com/imyashak/over-the-uk">GitHub</a></div>
+ <div class="byline"><span>© ${new Date().getUTCFullYear()} ${siteName}</span><a href="/about/#sources">Data &amp; image credits</a><a href="/about/#privacy">Privacy &amp; use</a><a href="https://github.com/imyashak/over-the-uk">GitHub</a></div>
 </div></footer>`;
 export function layout({page,css,js,theme,engine,html,origin}){
-  const [name,desc]=pages[page],home=page==='home',title=home?'Over the UK · '+name:name+' · Over the UK';
+  const [name,desc]=pages[page],home=page==='home',title=home?siteName+' · '+name:name+' · '+siteName;
   const path=home?'/':'/'+page+'/';
   return `<!doctype html>
 <html lang="en-GB" data-type="software" data-radius="round" data-buttons="pill">
@@ -50,14 +51,16 @@ export function layout({page,css,js,theme,engine,html,origin}){
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${escape(title)}</title><meta name="description" content="${escape(desc)}">
 <meta name="page-type" content="software"><meta name="site-kind" content="software">
+<meta name="application-name" content="${siteName}">
+<meta name="apple-mobile-web-app-title" content="${siteName}">
 <meta name="theme-color" content="#030811">
-<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="/favicon.svg?v=2" sizes="any" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="icon" href="/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg?v=3" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" sizes="180x180">
 <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(desc)}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Over the UK"><meta property="og:locale" content="en_GB">
+<meta property="og:type" content="website"><meta property="og:site_name" content="${siteName}"><meta property="og:locale" content="en_GB">
 <meta property="og:image" content="${origin}/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Over the UK satellite tracker with a night view of Europe from space">
+<meta property="og:image:alt" content="${siteName} satellite tracker with a night view of Europe from space">
 <meta name="twitter:card" content="summary_large_image">
 ${page==='missing'?'<meta name="robots" content="noindex">':origin?`<link rel="canonical" href="${origin+path}"><meta property="og:url" content="${origin+path}">`:''}
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
