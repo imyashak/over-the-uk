@@ -1,6 +1,5 @@
 @font-face{font-family:Manrope;src:url(/fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
-@font-face{font-family:Space Grotesk;src:url(/fonts/space.woff2) format("woff2");font-weight:300 700;font-display:swap}
-:root{--sans:Manrope,Arial,sans-serif;--display:"Space Grotesk",Manrope,Arial,sans-serif;--ink:#10213a;--blue:#174add;--line:#ced7e4;--paper:#f4f7fc;--muted:#4c5c73;--sky:#a4e5ff;--midnight:#030811;--nav:76px;color-scheme:light}
+:root{--sans:Manrope,Arial,sans-serif;--ink:#10213a;--blue:#174add;--line:#ced7e4;--paper:#f4f7fc;--muted:#4c5c73;--sky:#a4e5ff;--midnight:#030811;--nav:76px;color-scheme:light}
 *,*:after,*:before{box-sizing:border-box}
 html{scroll-padding-top:var(--nav);-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
@@ -14,7 +13,18 @@ a,button{touch-action:manipulation}
 svg,img{display:block}
 [hidden]{display:none!important}
 :where(h1,h2,h3,h4,p,ul,ol,dl,dd,figure){margin:0}
-:where(h1,h2,h3,h4){font-family:var(--display);letter-spacing:-.05em;line-height:1.07}
+:where(h1,h2,h3,h4){font-weight:650;letter-spacing:-.045em;line-height:1.15}
+/* The main headings share Flyover’s weight, spacing and line height.
+   Each layout sizes its title for the available width. */
+:root{--title-leading:1.1;--phone-title:clamp(42px,10.6vw,56px)}
+h1,.geo-heading h2,.ba-intro h2,.space-stories .st-lead :is(h1,h2),.space-tools .tool-entry h2,#pc-title{
+ font-weight:650;letter-spacing:-.063em;line-height:var(--title-leading);
+}
+.geo-heading h2,.ba-intro h2{font-size:clamp(40px,4.3vw,64px)}
+@media(max-width:630px){
+ :root{--title-leading:1.06}
+ .geo-heading h2,.ba-intro h2{font-size:min(11vw,var(--phone-title),44px)}
+}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 :is(.hero,#globe,.darknav,.closing) :focus-visible{outline-color:var(--sky)}
 .wrap{width:min(90%,1320px);margin-inline:auto}
@@ -33,7 +43,7 @@ svg,img{display:block}
 #menu-toggle{display:none}
 .nav-clock{display:flex;align-items:center;gap:8px;justify-self:end;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:650}
 .darknav .nav-clock{color:#c6d7e8}
-.nav-clock time{font-family:var(--display);font-size:15px;font-weight:600;color:var(--ink)}
+.nav-clock time{font-size:15px;font-weight:600;color:var(--ink)}
 .darknav .nav-clock time{color:white}
 .nav-clock svg{color:var(--blue)}
 .nav .mobile-link{display:none!important}
@@ -58,7 +68,7 @@ noscript p{padding:16px 5%;background:#ffd798;color:#142134}
  #navigation{display:none;position:fixed;inset:var(--nav) 0 0;width:100%;padding:clamp(8px,3vh,26px) 5% max(24px,env(safe-area-inset-bottom));background:white;flex-direction:column;align-items:stretch;overflow:auto;overscroll-behavior:contain;gap:0}
  .darknav #navigation{background:var(--midnight)}
  #navigation.opened{display:flex}
- #navigation a{padding:13px 0;min-height:60px;gap:16px;flex-shrink:0;border-bottom:1px solid #8999b344;font:600 clamp(22px,6vw,32px)/1 var(--display);letter-spacing:-.04em;justify-content:space-between}
+ #navigation a{padding:13px 0;min-height:60px;gap:16px;flex-shrink:0;border-bottom:1px solid #8999b344;font:600 clamp(22px,6vw,32px)/1 var(--sans);letter-spacing:-.04em;justify-content:space-between}
  #navigation a:after{display:none}
  #navigation a:before{content:'↗';order:1;font-size:21px}
  .nav .mobile-link{display:flex!important}

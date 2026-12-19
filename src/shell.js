@@ -60,7 +60,7 @@ export function layout({page,css,js,theme,engine,html,origin}){
 <meta name="twitter:card" content="summary_large_image">
 ${page==='missing'?'<meta name="robots" content="noindex">':origin?`<link rel="canonical" href="${origin+path}"><meta property="og:url" content="${origin+path}">`:''}
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-${home?'<link rel="preload" href="/art/earth.webp" as="image" imagesrcset="/art/earth-small.webp 900w, /art/earth.webp 1640w" imagesizes="(max-width:630px) min(145vw, 59svh), (max-width:900px) 100vw, 86vw" fetchpriority="high">':'<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>'}
+${home?'<link rel="preload" href="/art/earth.webp" as="image" imagesrcset="/art/earth-small.webp 900w, /art/earth.webp 1640w" imagesizes="(max-width:630px) min(145vw, 59svh), (max-width:900px) 100vw, 86vw" fetchpriority="high">':''}
 <script src="${theme}"></script>
 <link rel="stylesheet" href="${css}">
 <script type="module" src="${js}"></script>

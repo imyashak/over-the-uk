@@ -4,7 +4,7 @@
 #archive .ar-launch-map{display:grid;grid-template-columns:minmax(0,1fr) 242px;gap:15px 32px;align-items:start;margin:16px 0 25px}
 .ar-plot{width:100%;min-width:0;position:relative;background:#0a1f3b url(/art/stories/world.svg) center/100% 100% no-repeat;aspect-ratio:1100/512;border-radius:12px;isolation:isolate;min-height:245px}
 #archive .ar-plot a{position:absolute;translate:-50% -50%;display:grid;place-items:center;width:42px;height:42px;text-decoration:none;z-index:1}
-#archive .ar-plot a span{border-radius:50%;font:700 15px/1 var(--display);display:grid;place-items:center;width:28px;height:28px;color:#0a1f3b;background:white;box-shadow:0 0 0 2px #0519328f,0 0 20px #82d8ff54}
+#archive .ar-plot a span{border-radius:50%;font:700 15px/1 var(--sans);display:grid;place-items:center;width:28px;height:28px;color:#0a1f3b;background:white;box-shadow:0 0 0 2px #0519328f,0 0 20px #82d8ff54}
 #archive .ar-plot a:is(:hover,:focus-visible,[aria-current]){z-index:2}
 #archive .ar-plot a:is(:hover,:focus-visible,[aria-current]) span{background:#95eaff;box-shadow:0 0 0 2px #051932,0 0 0 6px #a4edff77,0 0 20px #58deff}
 #archive .ar-plot a:focus-visible span{outline:2px solid white;outline-offset:6px}

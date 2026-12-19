@@ -4,7 +4,6 @@
 .geo-heading,.time-console,.map-key,.scope,.speeds,.data-row,.search-rail,.search-rail label,.results-label,.pager,.sat-links,.sat-title{display:flex;align-items:center;gap:12px}
 .geo-heading,.map-key,.data-row,.results-label,.pager,.sat-title,.sat-links{justify-content:space-between}
 .geo-heading{margin-bottom:24px;align-items:end}
-.geo-heading h2{font-size:clamp(40px,4.3vw,64px);font-weight:600;letter-spacing:-.06em}
 #counts{margin-top:12px;color:#c6dbef;font-size:17px;font-weight:550;font-variant-numeric:tabular-nums}
 .time-console{flex-direction:column;align-items:end;gap:7px}
 #world-time,.ticks,.data-row,#page-number{font-size:14px;font-variant-numeric:tabular-nums;color:var(--pale,#b4c8de)}
@@ -47,7 +46,7 @@
 #targets{min-height:378px}
 #targets button[data-cat]{display:flex;align-items:center;gap:12px;border-top:1px solid var(--rule);width:100%;text-align:left;min-height:63px;transition:color .18s}
 #targets button[data-cat]>span:first-child{min-width:0}
-#targets strong{font-family:var(--display);font-weight:600;letter-spacing:-.028em;display:block;font-size:16px;overflow-wrap:anywhere}
+#targets strong{font-weight:650;letter-spacing:-.028em;display:block;font-size:16px;overflow-wrap:anywhere}
 #targets small,#selected p{display:block;color:var(--pale);font-size:13px;overflow-wrap:anywhere}
 .cell-alt{margin-left:auto;color:#d2e7ff;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #targets button svg{width:16px;flex:none;transition:transform .18s}
@@ -76,7 +75,7 @@
 #selected .categories{margin-top:8px;color:#e2f2ff}
 #measurements{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;padding:22px 0;margin:22px 0;border-block:1px solid var(--rule)}
 #measurements dt{font-size:13px;color:var(--pale)}
-#measurements dd{font:600 clamp(18px,1.58vw,24px)/1.4 var(--display);letter-spacing:-.04em}
+#measurements dd{font:600 clamp(18px,1.58vw,24px)/1.4 var(--sans);letter-spacing:-.04em}
 #next-prediction{margin-bottom:12px;font-size:16px}
 .sat-links{margin-top:14px;flex-wrap:wrap}
 #error-notice{color:#ffda9a;font-size:15px;margin-top:16px}
@@ -128,7 +127,7 @@
 .daylight .map-key span:nth-child(4) i{border:2px solid #12253a;width:10px;height:10px}
 .daylight #error-notice{color:#863200}
 .daylight :is(.pointer-tag,.texture-alert){color:white}
-@media(max-width:680px){.globe-heading-line{gap:8px;justify-content:space-between}.geo-heading h2{font-size:clamp(31px,8.9vw,40px)}}
+@media(max-width:680px){.globe-heading-line{gap:8px;justify-content:space-between}}
 #scope-help{margin:8px auto 0;text-align:center;color:var(--pale);font-size:13px;line-height:1.45;max-width:50ch;text-wrap:balance}
 #next-prediction span{display:block;margin-top:4px}
 #targets .no-matches a{display:flex;align-items:center;justify-content:start;gap:8px;color:var(--sky);min-height:44px}

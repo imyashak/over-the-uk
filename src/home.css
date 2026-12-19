@@ -21,7 +21,7 @@
 .hero .target{min-height:44px;font-weight:800;letter-spacing:.125em;text-transform:uppercase;font-size:clamp(12px,.94vw,15px)}
 .target:before{content:'';width:7px;height:7px;border-radius:100%;background:var(--sky);box-shadow:0 0 13px #67d0ff;margin-right:3px}
 .target svg{width:16px;height:16px}
-.hero h1{font:650 clamp(54px,min(6.18vw,11svh),97px)/1.1 var(--sans);letter-spacing:-.063em;margin:9px 0 24px}
+.hero h1{font-size:clamp(54px,min(6.18vw,11svh),97px);margin:9px 0 24px}
 .place svg{width:.38em;height:.38em;margin-top:.16em}
 .hero :is(.target,.place) select{position:absolute;inset:0;width:100%;height:100%;min-height:44px;opacity:0;background:white;color:var(--ink);font:500 16px var(--sans)}
 .hero :is(.target,.place) option{background:white;color:var(--ink);font:500 16px var(--sans);letter-spacing:normal;text-transform:none}
@@ -103,7 +103,7 @@
 @media(max-width:630px){
  .hero-wrap{min-height:max(717px,calc(100svh - var(--nav)));padding-bottom:18px}
  .hero-text{padding-top:clamp(10px,3svh,30px);max-width:100%}
- .hero h1{font-size:clamp(42px,10.6vw,56px);margin:3px 0 15px;line-height:1.06}
+ .hero h1{font-size:var(--phone-title);margin:3px 0 15px}
  .hero h1 br{display:block}
  .hero h1 .place{margin-left:0}.hero .target{font-size:11px;letter-spacing:.1em;gap:8px}
  #pass-text{font-size:15px;max-width:25em;line-height:1.56}

@@ -41,16 +41,16 @@
 .space-stories .st-transport #st-reset{background:#152b43;border:0;border-radius:50%}
 .space-stories .st-transport #st-reset:hover{background:#24415e}
 .space-tools .tool-slide{margin:8px 0 14px}
-.space-tools .tool-slide div{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;margin-top:2px;font:480 12px/1.4 var(--ui);font-variant-numeric:tabular-nums;color:#a9bdd2}
+.space-tools .tool-slide div{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;margin-top:2px;font:480 12px/1.4 var(--sans);font-variant-numeric:tabular-nums;color:#a9bdd2}
 .space-tools .tool-slide span:last-child{text-align:right}
-.space-tools .tool-slide strong[data-reading]{color:var(--frost);font:580 15px/1.4 var(--ui);font-variant-numeric:tabular-nums}
+.space-tools .tool-slide strong[data-reading]{color:var(--frost);font:580 15px/1.4 var(--sans);font-variant-numeric:tabular-nums}
 .space-tools .tool-number{border-color:#30425a;background:#101f31;border-radius:10px;padding:0 14px}
-.space-tools .tool-number input{min-width:0;font:530 23px/1.15 var(--ui);font-variant-numeric:tabular-nums}
-.space-tools .tool-number>span{font:500 14px var(--ui);color:#aabdd3}
+.space-tools .tool-number input{min-width:0;font:530 23px/1.15 var(--sans);font-variant-numeric:tabular-nums}
+.space-tools .tool-number>span{font:500 14px var(--sans);color:#aabdd3}
 .space-tools .tool-number input:focus-visible{outline:none}
 .space-tools .tool-number:focus-within,.space-tools .tool-number:focus-within:not(:has(:focus-visible)){outline:0;border-color:#a4e5ff;box-shadow:0 0 0 3px #90dfff21}
 .space-tools .tool-number:has([aria-invalid=true]){border-color:var(--tt-danger)}
-.space-tools .tool-field label,.space-tools .tool-options legend,#pc-controls>label{font:540 14px/1.45 var(--ui);color:#d4e1ef}
+.space-tools .tool-field label,.space-tools .tool-options legend,#pc-controls>label{font:540 14px/1.45 var(--sans);color:#d4e1ef}
 .space-tools :is(#pc-controls,#pc-compare) select,.space-tools #tt-profile,.space-tools #pc-config,.space-stories #st-pace{
  appearance:none;padding:0 36px 0 14px;min-height:48px;border:1px solid #34475d;border-radius:10px;
  background-color:#101f31;color:#f4f8ff;font-weight:500;
@@ -63,7 +63,7 @@
 .space-tools #lab-electron{margin:10px 0 12px}
 .space-tools :is(.pc-samples,.tool-presets) button,.space-tools #lab-electron label{
  position:relative;justify-content:center;flex:1 1 0;min-width:0;cursor:pointer;
- border:0;border-radius:9px;font:550 14px/1.25 var(--ui);padding:6px 4px;min-height:44px;color:#bbccdf;background:none;
+ border:0;border-radius:9px;font:550 14px/1.25 var(--sans);padding:6px 4px;min-height:44px;color:#bbccdf;background:none;
  transition:color .15s,background-color .15s,box-shadow .15s;
 }
 .space-tools #lab-electron input{position:absolute;opacity:0;inset:0;cursor:pointer;height:100%;width:100%}
@@ -88,6 +88,7 @@
  .space-tools .tool-slide div{font-size:12px}
 }
 @media(max-width:380px){
+ .space-tools .pc-samples button{flex-basis:auto;font-size:12px;padding-inline:2px}
  .space-tools .tool-dims .tool-number{padding-inline:5px}
  .space-tools .tool-dims .tool-number input{font-size:16px}
  .space-tools .tool-dims .tool-number>span{font-size:10px}

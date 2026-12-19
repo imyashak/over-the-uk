@@ -1,4 +1,13 @@
-# Release checks · Over the UK 2.4.1
+# Release checks · Over the UK 2.4.2
+
+## Flyover typography · 19 December 2026
+
+- The interface now uses the same locally hosted Manrope variable font across pages. Main headings share the Flyover weight of 650, tracking of −0.063 em and line height of 1.06 on phones or 1.1 on wider screens. Heading size responds to the space available. At 390 CSS pixels, the Flyover, Globe and Black Arrow headings all measured 42 pixels. Flyover measurements also matched the previous build at 1440 pixels.
+- The browser suite checks the loaded font, the computed family on controls and text, and the weight, tracking and line height of visible primary headings. Both themes passed the 648 layout checks across 27 views, six widths and two engines, Chromium and WebKit. The 108 Chromium axe scans found no violations under the selected rules. Chromium tracker checks passed at four widths.
+- WebKit at 320 pixels showed the payload presets on one line and space between the Stories links. The artwork retains the lettering on the rockets and clock face.
+- `npm run verify` passed 67 tests and checked 45 build files, 960 record views and 1,854 internal targets. The isolated local Vercel build passed with one font file and its licence. No hosted deployment, physical devices, Firefox or screen readers were tested.
+
+## Previous checks · Over the UK 2.4.1
 
 ## Black Arrow replay · 19 December 2026
 

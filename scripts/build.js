@@ -12,7 +12,9 @@ const write=(path,content)=>fs.writeFile('dist/'+path,content);
 const feed=checkFeed(await read('public/api/orbits.csv'),Date.parse(bundled));
 await fs.rm('dist',{recursive:true,force:true});
 await fs.mkdir('dist/assets',{recursive:true});
-await fs.cp('public','dist',{recursive:true});
+// Ship the same local typeface and licence on every route.
+const fontFiles=['public/fonts/manrope.woff2','public/fonts/manrope.txt'];
+await fs.cp('public','dist',{recursive:true,filter:path=>!path.startsWith('public/fonts/')||fontFiles.includes(path)});
 async function bundle(name,loader,contents){
   const ext=loader==='css'?'css':'js';
   const options=loader==='css'?{external:['/fonts/*','/art/*']}:{};
@@ -43,7 +45,7 @@ let seed=367;
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
 await write('art/stars.svg','<svg width="1024" height="780" xmlns="http://www.w3.org/2000/svg">'+Array.from({length:370},()=>`<circle fill="#ddeaff" cx="${Math.round(rnd()*1024)}" cy="${Math.round(rnd()*780)}" r="${(.38+rnd()**4*1.25).toFixed(2)}" opacity="${(.18+rnd()*.59).toFixed(2)}"/>`).join('')+'</svg>');
 let notices=['Over the UK — third-party notices','Textures via Three Globe (MIT), https://github.com/vasturiano/three-globe. Coastlines and boundaries via Natural Earth.','CelesTrak GP and SATCAT data, https://celestrak.org. CAA register links in the archive.'];
-for(const file of ['node_modules/satellite.js/LICENSE.md','node_modules/world-atlas/LICENSE','node_modules/topojson-client/LICENSE','public/fonts/manrope.txt','public/fonts/space.txt','public/fonts/instrument-sans.txt','public/fonts/source-serif-4.txt','public/fonts/ibm-plex-mono.txt','public/three-globe.txt'])notices.push(file+'\n'+await read(file));
+for(const file of ['node_modules/satellite.js/LICENSE.md','node_modules/world-atlas/LICENSE','node_modules/topojson-client/LICENSE','public/fonts/manrope.txt','public/three-globe.txt'])notices.push(file+'\n'+await read(file));
 await write('licences.txt',notices.join('\n\n'));
 await write('robots.txt','User-agent: *\nAllow: /\n'+(origin?'Sitemap: '+origin+'/sitemap.xml\n':''));
 if(origin)await write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['','archive/','stories/','tools/','about/'].map(p=>'<url><loc>'+origin+'/'+p+'</loc></url>').join('')+'</urlset>');

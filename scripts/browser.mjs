@@ -23,6 +23,19 @@ async function assess(page,key,width){
   await page.evaluate(()=>document.fonts.ready);
   const state=await page.evaluate(()=>{
     const issues=[];
+    // Verify the actual loaded family, including labels, controls and chapter titles.
+    const faces=[...document.fonts].filter(face=>face.status==='loaded');
+    if(!faces.some(face=>face.family==='Manrope'))issues.push(['Manrope did not load']);
+    const headline='main h1:not(.tool-nav h1),.geo-heading h2,.ba-intro h2,.space-stories .st-lead h2,.space-tools .tool-entry h2,#pc-title';
+    for(const el of document.querySelectorAll('header a,main :is(h1,h2,h3,p,label,button,input,select),footer a')){
+      if(!el.offsetWidth)continue;
+      const style=getComputedStyle(el),size=parseFloat(style.fontSize);
+      if(style.fontFamily.split(',')[0]!=='Manrope')issues.push(['Wrong font',el.tagName,style.fontFamily]);
+      if(!el.matches(headline))continue;
+      const tracking=parseFloat(style.letterSpacing)/size,leading=parseFloat(style.lineHeight)/size;
+      if(style.fontWeight!=='650'||!(Math.abs(tracking+.063)<.001)||!(Math.abs(leading-(innerWidth<=630?1.06:1.1))<.001))
+        issues.push(['Heading differs from Flyover',el.textContent.slice(0,35),style.fontWeight,tracking,leading]);
+    }
     for(const el of document.querySelectorAll('main button,main input,main select,main h1,main h2,main a,header button,header a')){
       if(el.closest('[hidden]')||el.offsetWidth===0)continue;
       const r=el.getBoundingClientRect();
