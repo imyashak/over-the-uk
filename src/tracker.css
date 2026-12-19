@@ -17,7 +17,7 @@
 .map-shell{min-width:0;position:relative;display:flex;align-items:center;flex-direction:column;justify-content:space-between}
 #world{width:100%;position:relative;flex:1;min-height:438px;isolation:isolate;overflow:hidden}
 #world :is(.surface,.objects){width:100%;height:100%;position:absolute;inset:0}
-#world .objects{touch-action:none;cursor:grab;outline-offset:-3px}
+#world .objects{touch-action:pan-y;cursor:grab;outline-offset:-3px}
 #world .objects:active{cursor:grabbing!important}
 #world:before{content:'';width:var(--planet,0);height:var(--planet,0);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#101e35;border-radius:50%;box-shadow:0 0 3px 1px #9bdfff,0 0 14px #388ef8,0 0 68px #287ae073,0 0 120px #0d427dab;pointer-events:none;z-index:-1}
 #world .surface{border-radius:1px}

@@ -11,7 +11,7 @@ nav.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&nav.classList.contains('opened')){setMenu(false);toggle.focus()}
 });
-matchMedia('(min-width: 781px)').addEventListener('change',()=>setMenu(false));
+matchMedia('(max-width: 780px)').addEventListener('change',()=>setMenu(false));
 window.addEventListener('pageshow',()=>setMenu(false));
 const sky=document.getElementById('globe');
 if(sky){

@@ -26,6 +26,7 @@ for(const page of Object.keys(pages)){
   const {html}=await import('../src/'+page+'.js');
   const styles=page==='home'?['site','home','tracker','feature']:page==='missing'?['site']:page==='archive'?['site','archive','flight-map','skyline']:page==='tools'?['site','tools','payload','lab']:['site',page];
   styles.push('edition');
+  if(['home','stories','tools'].includes(page))styles.push('controls');
   const css=await bundle(page,'css',styles.map(name=>'@import "./src/'+name+'.css";').join('\n'));
   const js=await bundle(page,'js',`import './src/common.js';import {mount} from './src/${page}.js';mount();`);
   const output=layout({page,origin,engine,css,js,html});

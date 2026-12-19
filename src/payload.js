@@ -1,3 +1,4 @@
+import {paintRange,bindScrub,revealPlayer} from './transport.js';
 import {drawings,rocket} from './archive-art.js';
 import {vehicles} from './archive-model.js';
 import {capacities} from './capacities.js';
@@ -92,7 +93,7 @@ export const capacityPanel=`<section id="capacity" class="tool-panel" aria-label
    <form id="pc-controls" novalidate autocomplete="off">
     <div class="pc-samples" role="group" aria-label="Example loads">${examples.map(([label],i)=>`<button type="button" data-example="${i}" aria-pressed="${i===1}">${label}</button>`).join('')}</div>
     <div class="pc-fields">${number('unit','kg')}${number('units','')}</div>
-    <div class="tool-slide"><input id="pc-range" aria-label="Adjust payload count" type="range" min="1" max="200" value="40"><div><span>1 payload</span><label for="pc-range">Adjust quantity</label><span id="pc-end">200 payloads</span></div></div>
+    <div class="tool-slide"><input id="pc-range" aria-label="Adjust payload count" type="range" min="1" max="200" value="40"><div><span>1</span><strong data-reading></strong><span id="pc-end">200</span></div></div>
     <label for="pc-orbit">Destination</label><select id="pc-orbit">${orbitPicker}</select>
     <details id="pc-extra"><summary>Hardware per flight · 250 kg</summary>${number('hardware','kg')}<p>Include the adapter or dispenser that travels with each batch. Set zero to leave it out.</p></details>
     <p id="pc-adjust" role="status" hidden></p><p id="pc-error" role="alert" hidden></p>
@@ -111,6 +112,7 @@ export const capacityPanel=`<section id="capacity" class="tool-panel" aria-label
      <div id="pc-reading" role="status" aria-atomic="true">${summary(initial)}</div>
      <div class="pc-choice"><label for="pc-config">Reference flight</label><select id="pc-config"></select></div>
      <button id="pc-play" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M1 1L13 7L1 13Z"/></svg><span>Play launch</span></button>
+     <input id="pc-seek" type="range" min="0" max="1000" value="0" aria-label="Launch replay progress">
      <small id="pc-caption">Illustration · Mass only</small>
     </div>
    </div>
@@ -137,20 +139,42 @@ export function wirePayload(){
  let plan=loadPlan(location.search),old='',serial='',validPlan=true,animations=[];
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const scene=$('flight').parentNode;
+ const timeline=$('seek'), button=$('play');
+ let frame=0,duration=0,position=0;
+ function control(){
+  const text=frame?'Pause':position>=1?'Reset':animations.length?'Resume':button.dataset.label||'Play launch';
+  button.querySelector('span').textContent=text;
+  button.querySelector('path').setAttribute('d',frame?'M1 1H5V13H1ZM9 1H13V13H9Z':position>=1?'M1 1H13V13H1Z':'M1 1L13 7L1 13Z');
+ }
+ function display(f){
+   position=Math.max(0,Math.min(1,f));
+   timeline.value=Math.round(position*1000);
+   paintRange(timeline,Math.round(position*100)+'% of launch illustration');
+ }
+ function pause(){
+   cancelAnimationFrame(frame);frame=0;
+   for(const a of animations)a.pause();
+   control();
+ }
  function end(){
+  cancelAnimationFrame(frame);frame=0;
   animations.forEach(a=>a.cancel());animations=[];scene.classList.remove('flying');$('particles').replaceChildren();
-  $('play').querySelector('span').textContent=$('play').dataset.label||'Play launch';
+  display(0);control();
   $('caption').textContent='Illustration · Mass only';
  }
- function play(){
-  if(animations.length)return end();
+ function prepare(){
+  if(animations.length)return;
   const row=compare(plan).find(r=>r.m.id===plan.vehicle);
   const n=Math.min(60,row.stats.perFlight||0,plan.units);
   if(!n)return;
   scene.classList.add('flying');
-  $('play').querySelector('span').textContent='Reset';
+  duration=plan.orbit==='suborbital'?3100:3210+(n-1)*32+1200;
   $('caption').textContent=plan.orbit==='suborbital'?'Illustrative ascent':(n===60&&plan.units>60?'Showing first 60':n+' in first batch')+' · Illustration';
-  const animate=(el,frames,duration,delay=0)=>animations.push(el.animate(frames,{duration:motion.matches?1:duration,delay:motion.matches?0:delay,fill:'forwards',easing:'ease-in-out'}));
+  const animate=(el,frames,ms,delay=0)=>{
+    const animation=el.animate(frames,{duration:ms,delay,fill:'forwards',easing:'ease-in-out'});
+    animation.pause();
+    animations.push(animation);
+  };
   animate($('flight'),[{translate:'0 0',opacity:1},{translate:'-5% -4%',offset:.24,opacity:1},{translate:'76% -137%',offset:.89,opacity:1},{translate:'98% -190%',opacity:0}],3100);
   if(plan.orbit==='suborbital')return;
   for(let i=0;i<n;i++){
@@ -162,7 +186,34 @@ export function wirePayload(){
     animate(craft,[{opacity:0,transform:'translate(62px,-55px) rotate(26deg) scale(.3)'},{opacity:1,transform:'rotate('+(-24+k*44)+'deg) scale('+(n>30?.56:1)+')'}],1200,3210+i*32);
   }
  }
- function draw(sync=true){
+ function seek(f){
+   prepare();
+   display(f);
+   for(const a of animations)a.currentTime=duration*position;
+   control();
+ }
+ function start(){
+   prepare();
+   if(!animations.length)return;
+   if(motion.matches){seek(1);return}
+   // Animations that have already ended must not restart during a late seek.
+   for(const a of animations)if(a.currentTime<a.effect.getComputedTiming().endTime)a.play();
+   function tick(){
+     display(animations.at(-1).currentTime/duration);
+     if(position>=1){frame=0;control();return}
+     frame=requestAnimationFrame(tick);
+   }
+   frame=requestAnimationFrame(tick);control();
+ }
+ function play(){
+   if(frame)return pause();
+   if(position>=1)return end();
+   revealPlayer(scene);start();
+ }
+ bindScrub(timeline,{playing:()=>!!frame,pause,seek:value=>seek(value/1000),resume:start});
+ new IntersectionObserver(([e])=>{if(!e.isIntersecting&&frame)pause()}).observe(scene);
+ document.getElementById('menu-toggle').addEventListener('click',()=>{if(frame)pause()});
+ function draw(sync=true,sliding=false){
   end();validPlan=true;$('adjust').hidden=true;
   $('copy').querySelector('span').textContent='Copy link';
   const errors=[];
@@ -180,13 +231,14 @@ export function wirePayload(){
   $('see').hidden=$('quick').hidden=!validPlan;
   $('compare').hidden=!validPlan;
   if(!validPlan){
-   $('reading').textContent='Check the values to see your result.';$('play').disabled=true;$('notes').hidden=true;return;
+   $('reading').textContent='Check the values to see your result.';timeline.hidden=$('play').disabled=true;$('notes').hidden=true;return;
   }
   $('notes').hidden=false;
   $('extra').querySelector('summary').textContent='Hardware per flight · '+mass(plan.hardware);
-  $('range').max=Math.max(200,Math.ceil(plan.units/100)*100);
-  $('end').textContent=fmt(+$('range').max)+' payloads';
+  if(!sliding)$('range').max=Math.max(200,Math.ceil(plan.units/100)*100);
+  $('end').textContent=fmt(+$('range').max);
   $('range').value=plan.units;
+  paintRange($('range'),fmt(plan.units)+(plan.units===1?' payload':' payloads'));
   document.querySelectorAll('[data-example]').forEach((el,i)=>{
     const [label,u,n,h]=sample(i);
     el.textContent=label;el.setAttribute('aria-pressed',plan.unit===u&&plan.units===n&&plan.hardware===h);
@@ -204,7 +256,7 @@ export function wirePayload(){
   $('reading').innerHTML=summary(row);
   $('batches').innerHTML=batches(row.stats);
   const fill=$('reading').querySelector('.pc-meter span');
-  if(!motion.matches)fill.animate([{width:before},{width:fill.style.width}],{duration:400,easing:'ease-out'});
+  if(!sliding&&!motion.matches)fill.animate([{width:before},{width:fill.style.width}],{duration:400,easing:'ease-out'});
   scene.dataset.verdict=row.stats.verdict;
   const key=[m.id,plan.orbit,plan.config].join('/');
   if(serial!==key){
@@ -219,8 +271,10 @@ export function wirePayload(){
   const first=Math.min(plan.units,row.stats.perFlight||0);
   $('play').dataset.label=$('play').querySelector('span').textContent=plan.orbit==='suborbital'?'Play ascent':first===1?'Launch 1 payload':row.stats.flights>1?'Launch first '+fmt(first):'Launch '+fmt(first)+(first<=99?' payloads':'');
   $('play').disabled=!row.stats.perFlight;
-  $('play').hidden=!row.stats.perFlight;
+  timeline.hidden=$('play').hidden=!row.stats.perFlight;
   $('context').textContent=mass(row.stats.load)+' · '+destinations[plan.orbit][0]+'. '+destinations[plan.orbit][2]+' Bars share a mass scale. Orbit and recovery assumptions vary. A flown load is one example, and targets are estimates.';
+  // A drag can emit dozens of updates. Rebuild the long table and URL on release.
+  if(sliding&&!sync)return;
   $('rows').innerHTML=rows(data,plan,$('scope').value);
   const q=new URLSearchParams();
     for(const [k,v] of Object.entries(plan))if(defaults[k]!==v||k==='vehicle'||k==='orbit'||plan.orbit==='suborbital')q.set(k,String(v));
@@ -253,8 +307,9 @@ export function wirePayload(){
  $('controls').oninput=e=>{
    if(e.target===$('range'))$('units').value=$('range').value;
    if(e.target===$('orbit')){remember(plan);plan.orbit=$('orbit').value;plan.config=selectedConfig(plan,plan.vehicle,plan.orbit)}
-   draw();
+   draw(e.target!==$('range'),e.target===$('range'));
  };
+ $('range').onchange=()=>draw(true,true);
  document.querySelectorAll('[data-example]').forEach((b,i)=>b.onclick=()=>{
    [,plan.unit,plan.units,plan.hardware]=sample(i);preset();draw();
  });
@@ -285,7 +340,7 @@ export function wirePayload(){
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([reportCSV(plan)],{type:'text/csv;charset=utf-8'}));
    a.download='over-the-uk-'+plan.orbit+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
  };
- document.addEventListener('visibilitychange',()=>{if(document.hidden)end()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&frame)pause()});
  preset();draw(false);
  return {end,restore(){plan=loadPlan(location.search);preset();draw(false)}};
 }

@@ -37,7 +37,7 @@ async function assess(page,key,width){
   }
 }
 try{
-for(const [width,height] of (process.env.JOURNEYS_ONLY?[]:views)){
+for(const [width,height] of (process.env.JOURNEYS_ONLY||process.env.CONTROLS_ONLY?[]:views)){
  const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',locale:'en-GB',timezoneId:'America/Los_Angeles',hasTouch:width<500});
  const page=await context.newPage();watch(page);
  for(const [key,path] of Object.entries(routes)){
@@ -49,12 +49,26 @@ for(const [width,height] of (process.env.JOURNEYS_ONLY?[]:views)){
     if(key==='globe'){await page.locator('#world.ready').waitFor({state:'attached'});await page.waitForSelector('[data-cat]')}
   }
   await assess(page,key,width);
+  if(key==='globe'&&width<=780){
+    await page.locator('#globe-theme').click();
+    await page.locator('#menu-toggle').click();
+    const menu=await page.locator('#navigation').boundingBox();
+    assert.deepEqual(menu,{x:0,y:66,width,height:height-66},'Menu must cover the entire page below the header');
+    assert.equal(await page.locator('#navigation a:visible').count(),6);
+    assert.ok(await page.locator('main').evaluate(el=>el.inert));
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#navigation').isVisible(),false);
+    assert.ok(await page.locator('#menu-toggle').evaluate(el=>el===document.activeElement));
+    await page.locator('#globe-theme').click();
+    await page.evaluate(()=>document.querySelector('#globe').scrollIntoView());
+  }
   if(quick||[320,390,1440].includes(width)||['home','globe','archive','map','cost'].includes(key))await page.screenshot({path:shots+'/'+key+'-'+width+'.png',fullPage:!['home','globe'].includes(key)});
  }
  console.log('Checked',width,'px',errors.length,'issues');await context.close();
 }
 if(!quick){
-  const {journeys}=await import('./journeys.js');await journeys({browser,watch,origin,shots});
+  if(!process.env.CONTROLS_ONLY){const {journeys}=await import('./journeys.js');await journeys({browser,watch,origin,shots})}
+  const {controls}=await import('./controls.js');await controls({browser,watch,origin,shots});
 }
 }finally{
   await fs.writeFile(shots+'/a11y.json',JSON.stringify(axeFindings,null,2));

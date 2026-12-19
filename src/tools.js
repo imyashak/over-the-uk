@@ -1,3 +1,4 @@
+import {paintRange} from './transport.js';
 import {capacityPanel,wirePayload} from './payload.js';
 import {viewer,wireFit,wireOrbit,wirePrice,orbitalCanvas} from './lab.js';
 import { profileNames,orientations,fields, defaults, fieldError, estimate, checkFit, circularOrbit, durationText } from './tools-model.js';
@@ -28,7 +29,7 @@ function slider(key) {
     <input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-range="${key}" aria-label="Adjust ${label.toLowerCase()} in ${unit}">
     <div aria-hidden="true">
       <span>${numberText(min)} ${unit}</span>
-      ${key === 'height' ? '<strong>Adjust height</strong>' : ''}
+      <strong data-reading></strong>
       <span>${numberText(max)} ${unit}</span>
     </div>
   </div>`;
@@ -230,7 +231,7 @@ function wirePanel(section, spec) {
   const samples={electron:[600,450,1100],falcon:[2900,2300,5150],starship:[5000,4200,10300]};
   const match=()=>fields.every((f,i)=>f.valueAsNumber===samples[profile.value][i]);
   let boxes=[];
-  function refresh(reset=false) {
+  function refresh(reset=false,sliding=false) {
     const values = {};
     const errors = [];
     for (const field of fields) {
@@ -248,7 +249,7 @@ function wirePanel(section, spec) {
     }
     if(isFit){
       const mode=profile.value;
-      section.querySelector('#lab-sample').textContent=match()?'Example box · '+samples[mode].join(' × ')+' mm. Enter your packed dimensions here.':'Using the dimensions below. Mass is checked separately.';
+      section.querySelector('#lab-sample').textContent=match()?'Example box · Edit the dimensions below.':'Custom box · Mass is checked separately.';
       values.profile=mode==='electron'?form.elements.namedItem('profile').value:mode;
       section.querySelector('#lab-electron').hidden=mode!=='electron';
       section.querySelector('#lab-profile-note').textContent={
@@ -262,7 +263,7 @@ function wirePanel(section, spec) {
       back.hash='capacity';
       section.querySelector('#lab-capacity').href=back.pathname+back.search+back.hash;
       const limit={starship:20000,falcon:8500,electron:3000}[mode];
-      slider.max=Math.max(limit,values.height||0);
+      if(!sliding)slider.max=Math.max(limit,values.height||0);
       slider.parentElement.querySelector('span:last-child').textContent=numberText(+slider.max)+' mm';
       if(values.height)slider.value=values.height;
       section.querySelector('#lab-example').textContent=match()?'Try wider load':'Try sample load';
@@ -273,6 +274,8 @@ function wirePanel(section, spec) {
       section.querySelector('#lab-flip').disabled=errors.length>0||values.height>fields[0].max;
       section.querySelector('#lab-flip').title=values.height>fields[0].max?'The height exceeds the width input limit.':'Use the next face as the base';
     }
+    const field=fields.find(f=>f.name===slider.dataset.range);
+    paintRange(slider,numberText(slider.valueAsNumber,field.step==='0.1'?1:0)+' '+section.querySelector('#'+field.id+'-unit').textContent);
     for (const button of presets) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.alt) === values.altitude));
     }
@@ -303,7 +306,7 @@ function wirePanel(section, spec) {
   form.addEventListener('input', event => {
     if(isFit&&event.target===profile)section.querySelector('#lab-missing').hidden=true;
     if (event.target === slider) form.elements.namedItem(slider.dataset.range).value = slider.value;
-    refresh();
+    refresh(false,event.target===slider);
   });
   form.addEventListener('reset', event => {
     // Synchronise the reset with the diagram in this same interaction.

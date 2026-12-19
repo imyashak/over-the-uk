@@ -14,7 +14,7 @@ export const html=`
       <path id="track-under" stroke="#030711" opacity=".35" stroke-width="4"/>
       <path id="track-line" stroke="url(#ice)" stroke-width="1.7"/>
     </svg>
-    <div id="local-pin"><span>London</span></div><div id="ship">${icon(0)}</div>
+    <div id="local-pin"><span>London</span></div><div class="ship-path"><div id="ship">${icon(0)}</div></div>
   </div>
   <div class="hero-text">
     <label class="target">
@@ -36,7 +36,7 @@ export const html=`
   <div class="timeline" id="timeline">
    <div class="telemetry">
     <div><label id="pass-time" for="scrubber">Flyover time</label><span id="pass-date"></span></div>
-    <div id="pass-orbit"></div>
+    <div id="pass-orbit"><b id="pass-height"></b> km altitude <span>·</span> <b id="pass-speed"></b> km/s</div>
    </div>
    <div class="ruler"><div id="sighting-bar" hidden></div><div id="progress"></div><input id="scrubber" type="range" min="0" max="1000" value="280" aria-label="Flyover time" disabled></div>
    <div class="ticks"><span id="start-time"></span><span id="peak-time">Pass preview</span><span id="end-time"></span></div>

@@ -1,3 +1,4 @@
+import {paintRange,bindScrub,revealPlayer} from './transport.js';
 import { flights, sites, position, extent } from './stories-model.js';
 import { iconPath } from './ui.js';
 
@@ -61,14 +62,18 @@ export const controls=`<div class="st-player" role="group" aria-label="OneWeb la
   </div>
 </div>`;
 
-// Only the explicit play action starts a timer. Every jump, manual seek, page
-// switch or background tab cancels playback, including a back-forward cache.
+// Keep the fraction of the current flight through pause and speed changes.
 export function connectReplay(one,all,onFlight) {
   const button=one('#st-play'), slider=one('#st-scrub');
   const worldMap=one('.st-world'), lines=all('.st-strand'), trace=one('.st-trace');
   const number=one('#st-number'),day=one('#st-day'),sum=one('#st-sum');
   const side=one('#st-fact');
-  let current=campaign[0], timer=null;
+  let current=campaign[0], timer=null,phase=0,previous=0;
+  const pace=one('#st-pace'), player=one('.st-player');
+  function progress(value){
+    phase=value;
+    player.style.setProperty('--phase',value);
+  }
   const last=()=>current.index===nr-1;
   function syncButton() {
     const label=timer?'Pause':last()?'Replay':'Play';
@@ -77,7 +82,7 @@ export function connectReplay(one,all,onFlight) {
     side.setAttribute('aria-live',timer?'off':'polite');
   }
   function pause() {
-    if(timer!==null) clearInterval(timer);
+    if(timer!==null)cancelAnimationFrame(timer);
     timer=null;
     syncButton();
   }
@@ -85,14 +90,15 @@ export function connectReplay(one,all,onFlight) {
     if(window.location.hash!==current.hash) window.history.replaceState(null,'',current.hash);
   }
   function render(step,mode='jump') {
-    if(mode!=='play')pause();
+    if(mode!=='play'&&timer!==null)pause();
+    progress(0);
     const changed=step.site!==current.site;
     current=step;
     const {index,flight,link}=step;
     const animate=mode==='play'||mode==='jump';
     slider.value=String(index+1);
     slider.setAttribute('aria-valuetext',scrubLabel(step));
-    slider.parentNode.style.setProperty('--st-through',(100*index/(nr-1))+'%');
+    paintRange(slider);
     number.textContent=index+1;
     day.dateTime=flight.date;
     day.textContent=step.day;
@@ -105,21 +111,34 @@ export function connectReplay(one,all,onFlight) {
     else delete worldMap.dataset.beat;
     onFlight(step,changed);
     if(mode!=='load'&&mode!=='scrub')save();
-    if(!timer||last())pause();
+    if(last())pause();else if(timer===null)syncButton();
+  }
+  function advance(now){
+    const next=phase+Math.max(0,now-previous)/Number(pace.value);
+    previous=now;
+    if(next>=1)render(campaign[current.index+1],'play');
+    else progress(next);
+    if(timer!==null)timer=requestAnimationFrame(advance);
+  }
+  function start(){
+    if(last())render(campaign[0]);
+    previous=performance.now();
+    timer=requestAnimationFrame(advance);
+    syncButton();
   }
   button.addEventListener('click',()=>{
-    if(timer!==null) return pause();
-    if(last())render(campaign[0]);
-    timer=setInterval(()=>render(campaign[current.index+1],'play'),+one('#st-pace').value);
-    syncButton();
-  });
-  one('#st-pace').addEventListener('change',()=>{
-    if(timer!==null){pause();button.click()}
+    if(timer!==null)return pause();
+    revealPlayer(worldMap,player);
+    worldMap.dataset.beat=worldMap.dataset.beat==='a'?'b':'a';
+    start();
   });
   one('#st-reset').addEventListener('click',()=>render(campaign[0]));
-  slider.addEventListener('pointerdown',pause);
-  slider.addEventListener('input',()=>render(campaign[slider.valueAsNumber-1],'scrub'));
+  bindScrub(slider,{playing:()=>timer!==null,pause,seek:n=>render(campaign[n-1],'scrub'),resume:start});
   slider.addEventListener('change',save);
+  document.getElementById('menu-toggle').addEventListener('click',pause);
+  new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting&&timer!==null)pause();
+  }).observe(one('.st-replay'));
   one('#st-flight').addEventListener('focus',pause);
   one('#st-flight').addEventListener('pointerenter',pause);
   one('.st-log').addEventListener('focusin',pause);

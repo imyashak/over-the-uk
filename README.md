@@ -1,4 +1,4 @@
-# Over the UK · 2.3.1
+# Over the UK · 2.3.2
 
 Track spacecraft from 21 UK locations and follow them back to the launches, vehicles, companies and sites that put them in orbit. This version keeps the globe and moves research, comparisons and calculators onto their own pages.
 
@@ -108,6 +108,8 @@ npm run test:browser
 BROWSER=webkit npm run test:browser
 BROWSER=firefox npm run test:browser
 ```
+
+For a faster pass over navigation and replay controls, run `CONTROLS_ONLY=1 npm run test:browser`. It uses real pointer drags with motion enabled, checks keyboard shortcuts and verifies that time stops during a drag.
 
 Browser tests launch a temporary local server and write screenshots and axe findings to `qa/`. Set `QA_DIR` per browser to keep separate runs. Chromium runs the automated accessibility checks. Use `JOURNEYS_ONLY=1` for just the interactions. For a Cloudflare smoke test, run `npx wrangler dev --local --port 8797` and, in another terminal, `npm run test:worker`. No deployment is needed.
 

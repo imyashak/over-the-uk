@@ -164,6 +164,8 @@ export function globe(root,pick){
       if(!drag)return;
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
       if(!drag.moved&&Math.hypot(dx,dy)<4)return;
+      // A vertical touch scrolls the document. Start rotation with a sideways drag.
+      if(!drag.moved&&e.pointerType==='touch'&&Math.abs(dy)>Math.abs(dx))return;
       drag.moved=true;lon=wrap(drag.lon-dx*76/radius);lat=clamp(drag.lat+dy*76/radius,-88,88);
       refresh(true);return;
     }

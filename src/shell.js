@@ -1,4 +1,4 @@
-import {arrow,escape,iconPath} from './ui.js';
+import {arrow,escape,iconPath,x} from './ui.js';
 import {feature} from './flight.js';
 export const logo='<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 21A14 14 0 0 1 24 5M32 15a14 14 0 0 1-20 16M2 26Q18 14 34 10M6 30Q19 20 31 17"/><circle stroke="none" fill="currentColor" cx="29" cy="5" r="2.7"/></svg>';
 const brand=`<a href="/" class="brand" aria-label="Over the UK home">${logo}Over the UK</a>`;
@@ -14,7 +14,7 @@ function header(page){
  const home=page==='home';
  return `<header class="nav darknav"><div class="wrap">
   <a class="skip-link" href="#main">Skip to content</a>${brand}
-  <button id="menu-toggle" class="nav__toggle" aria-expanded="false" aria-controls="navigation" type="button"><span>Menu</span>${iconPath('M3 8H21M3 16H21')}</button>
+  <button id="menu-toggle" class="nav__toggle" aria-expanded="false" aria-controls="navigation" type="button"><span>Menu</span>${iconPath('M3 8H21M3 16H21')}${x}</button>
   <nav id="navigation" aria-label="Main">
     <a href="${home?'#flyover':'/'}" id="nav-fly" ${home?'aria-current="location"':''}>Flyover</a>
     <a href="${home?'#globe':'/#globe'}" id="nav-earth">Globe</a>

@@ -1,4 +1,5 @@
-import {$,day,stamp,hm,watchTime,nearestSecond,sightingLabel,words,countDown,fmt,dir} from './ui.js';
+import {$,day,stamp,hm,watchTime,nearestSecond,sightingLabel,words,countDown,dir} from './ui.js';
+import {bindScrub,revealPlayer} from './transport.js';
 import {icon} from './illustrations.js';
 import {project} from './orbits.js';
 // A UK observing night runs from local noon to the next local noon.
@@ -33,18 +34,24 @@ export function flyover(){
     play.querySelector('path').setAttribute('d',playing?'M2 1H6V15H2ZM9 1H13V15H9Z':'M2 1 15 8 2 15Z');
     play.querySelector('span').textContent=playing?'Pause flyover':portion>=1?'Replay flyover':'Play flyover';
   }
+  function update(id,text){
+    const el=$(id);
+    if(el.textContent!==text)el.textContent=text;
+  }
   function position(f){
     if(!pass)return;
     portion=Math.max(0,Math.min(1,f));
     const track=pass.points,k=portion*(track.length-1),i=Math.min(track.length-2,Math.floor(k)),p=track[i].map((n,j)=>n+(track[i+1][j]-n)*(k-i));
     const t=pass.from+portion*(pass.to-pass.from);
-    const target=project(p);place(ship,target);
-    $('pass-time').textContent='Preview · '+watchTime(t);
-    $('pass-date').textContent=stamp(t)+' · UK time';
-    $('pass-orbit').innerHTML=`<b>${fmt(Math.round(p[2]))}</b> km altitude <span>·</span> <b>${p[5].toFixed(2)}</b> km/s`;
-    slider.setAttribute('aria-valuetext',watchTime(t)+' UK time');
+    const [x,y]=project(p),when=watchTime(t);
+    ship.parentElement.style.transform=`translate3d(${x/8.2}%,${y/6.2}%,0)`;
+    update('pass-time','Preview · '+when);
+    update('pass-date',stamp(t)+' · UK time');
+    update('pass-height',String(Math.round(p[2])));
+    update('pass-speed',p[5].toFixed(2));
+    slider.setAttribute('aria-valuetext',when+' UK time');
     slider.value=Math.round(portion*1000);
-    $('progress').style.width=portion*100+'%';
+    $('progress').style.transform='scaleX('+portion+')';
   }
   function stop(){cancelAnimationFrame(animation);animation=0;label(false)}
   function show(i){
@@ -134,15 +141,19 @@ export function flyover(){
   };
   $('close-schedule').onclick=()=>schedule.close();
   schedule.addEventListener('click',e=>{if(e.target===schedule)schedule.close()});
-  play.onclick=()=>{
-    if(animation){stop();return}
+  function start(){
     if(portion>=1)position(0);
     const from=performance.now()-16000*portion;
     label(true);
-    const run=t=>{position((t-from)/16000);if(portion<1)animation=requestAnimationFrame(run);else stop()};
+    const run=t=>{position(Math.max(portion,(t-from)/16000));if(portion<1)animation=requestAnimationFrame(run);else stop()};
     animation=requestAnimationFrame(run);
   };
-  slider.oninput=()=>{stop();position(+slider.value/1000);label(false)};
+  play.onclick=()=>{
+    if(animation)return stop();
+    revealPlayer(play,$('timeline'));start();
+  };
+  bindScrub(slider,{playing:()=>!!animation,pause:stop,seek:value=>{position(value/1000);label(false)},resume:start});
+  $('menu-toggle').addEventListener('click',stop);
   new IntersectionObserver(es=>{if(!es[0].isIntersecting)stop()}).observe($('flyover'));
   function tick(){
     if(!pass)return;

@@ -1,4 +1,16 @@
-# Release checks · Over the UK 2.3.1
+# Release checks · Over the UK 2.3.2
+
+## Mobile navigation, sliders and playback · 19 December 2026
+
+- Chromium and WebKit both reproduced the original mobile menu at 175 pixels wide in a 521-pixel viewport. It now spans the full width under the header. Coverage was checked at 320, 390, 430, 521, 667, 768 and 780 pixels, including landscape. Crossing into desktop navigation releases the page. Escape returns focus to the menu button.
+- The Black Arrow player groups Play, reset, elapsed time, the timeline and six chapter controls with the flight. Each named stop selects the corresponding keyframe. The clock measures 18 seconds of illustrated playback. The shared slider behaviour holds an active replay while dragging, resumes on release and leaves paused and keyboard-selected frames still.
+- The OneWeb player preserves progress through speed changes. The payload launch and orbit controls support pause and scrubbing. Calculator scales show the selected value and remain stable during a drag, including custom quantities and heights above the usual slider range.
+- On a 390-pixel Chromium touch emulation, dragging the Electron quantity from 59 to 134 moved the document zero pixels. A vertical swipe over the same grip scrolled 99 pixels and preserved 134. The globe allowed a vertical swipe through the canvas. Touch scrubbing worked on the flyover and Black Arrow.
+- `npm run verify` passed all 67 tests, covering 52 build files, 960 record views and 1,857 internal targets. The Chromium tracker checks passed at four widths. A separate 390- and 1440-pixel motion check showed all 40 launch icons appearing after the rocket cleared the scene.
+- Chromium and WebKit exercised 27 views at six widths each. The 54 standard Chromium axe scans found no violations under the selected rules. The browser suite now includes `scripts/controls.js` with animation enabled and pointer drags. Run `CONTROLS_ONLY=1 npm run test:browser` to repeat those interaction checks separately.
+- The checks were local. Physical devices, screen readers, Firefox and the hosted site remain unverified for this revision.
+
+## Previous checks · Over the UK 2.3.1
 
 ## Public and specialist review fixes · 19 December 2026
 

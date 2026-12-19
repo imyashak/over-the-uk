@@ -1,3 +1,4 @@
+import {bindScrub,paintRange,revealPlayer} from './transport.js';
 import {landscape,clouds} from './woomera.js';
 import {drawings} from './archive-art.js';
 import {arrow} from './ui.js';
@@ -21,8 +22,7 @@ export const feature=`<section id="black-arrow" aria-label="Black Arrow flight r
    <p class="ba-dateline">28 October 1971 <span>/</span> Woomera, Australia</p>
    <h2>Britain’s first orbital rocket</h2>
    <p>The programme had already been cancelled when Black Arrow got one last flight. Its fourth launch carried Prospero, a satellite built in Farnborough, into orbit.</p>
-   <div class="ba-actions"><button id="ba-play" class="btn" type="button"><svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M1 1L13 8L1 15Z" fill="currentColor"/></svg><span>Launch Black Arrow</span></button>
-   <button type="button" id="ba-rewind" aria-label="Reset flight" title="Reset flight"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M4 4v6h6M4 10a8 8 0 1 1 0 5"/></svg></button></div>
+
   </div>
   <div class="ba-screen">
    <div class="ba-window" aria-hidden="true">
@@ -49,10 +49,15 @@ export const feature=`<section id="black-arrow" aria-label="Black Arrow flight r
       <g id="ba-right"><g transform="scale(-1 1)" clip-path="url(#ba-half)">${nose}</g></g>
     </g></svg>
    </div>
-   <div class="ba-track">
-    <div class="ba-index" role="group" aria-label="Flight chapters">${stages.map(([title],i)=>`<button type="button" data-scene="${i}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
-    <input type="range" min="0" max="1000" value="0" id="ba-seek" aria-label="Flight replay progress">
-    <div class="ba-readout"><span id="ba-caption">Black Arrow waits on the launch pad.</span><time id="ba-duration">Replay · 00:00 / 00:18</time></div>
+   <div class="ba-track" role="group" aria-label="Black Arrow playback">
+    <div class="ba-actions"><button id="ba-play" class="btn" type="button"><svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M1 1L13 8L1 15Z" fill="currentColor"/></svg><span>Play flight</span></button>
+   <button type="button" id="ba-rewind" aria-label="Reset flight" title="Reset flight"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M4 4v6h6M4 10a8 8 0 1 1 0 5"/></svg></button>
+    <time id="ba-duration">Replay · 00:00 / 00:18</time></div>
+    <div class="ba-strip">
+      <input type="range" min="0" max="1000" value="0" id="ba-seek" aria-label="Flight replay progress">
+      <div class="ba-index" role="group" aria-label="Flight chapters">${stages.map(([title],i)=>`<button type="button" data-scene="${i}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
+    </div>
+    <div id="ba-caption">Black Arrow waits on the launch pad.</div>
    </div>
   </div>
   <div class="ba-info"><div role="status" aria-atomic="true"><span id="ba-count">01 / 06</span><h3 id="ba-name">${stages[0][1]}</h3><p id="ba-line">${stages[0][2]}</p></div>
@@ -64,24 +69,36 @@ export function setupFlight(){
  const stepButtons=Array.from(document.querySelectorAll('[data-scene]'));
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const stars=document.querySelector('.ba-stars'),earth=document.querySelector('.ba-earth');
- const boundaries=[0,.06,.32,.55,.74,.83],jump=[0,.184,.406,.67,.784,1];
+ const boundaries=[0,.06,.32,.55,.74,.85];
+ const screen=document.querySelector('.ba-screen'),slider=$('seek'),duration=18000;
+ const jump=i=>i/(stages.length-1);
+ const haze=[...$('haze').children];
  const clamp=x=>Math.min(1,Math.max(0,x)),curve=x=>x*x*(3-2*x);
- let current=-1,t=0,raf=0;
+ let current=-1,position=0,raf=0,lastSecond=-1;
  function show(f){
-  t=clamp(f);
-  const to=(a,b)=>clamp((t-a)/(b-a)),ease=(a,b)=>curve(to(a,b));
-  const idx=boundaries.filter(x=>x<=t).length-1;
-  if(idx!==current){
+  position=clamp(f);
+  const idx=boundaries.filter(x=>x<=position).length-1;
+  const changed=idx!==current;
+  if(changed){
     current=idx;
     $('caption').textContent=['Black Arrow waits on the launch pad.','The service arms swing clear as Black Arrow rises.','The empty first stage falls away.','The nose cone opens to reveal Prospero.','Waxwing fires after a long coast.','Prospero separates and orbits Earth.'][idx];
     $('count').textContent='0'+(idx+1)+' / 06';
     $('name').textContent=stages[idx][1];$('line').textContent=stages[idx][2];
     stepButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));
   }
-  const elapsed=Math.floor(t*18.5);
-  $('duration').textContent='Replay · 00:'+String(elapsed).padStart(2,'0')+' / 00:18';
-  $('seek').style.setProperty('--elapsed',100*t+'%');
-  $('seek').value=Math.round(t*1000);$('seek').setAttribute('aria-valuetext',stages[idx][0]);
+  const elapsed=Math.floor(position*duration/1000);
+  slider.value=Math.round(position*1000);
+  paintRange(slider);
+  if(elapsed!==lastSecond||changed){
+    lastSecond=elapsed;
+    $('duration').textContent='Replay · 00:'+String(elapsed).padStart(2,'0')+' / 00:18';
+    slider.setAttribute('aria-valuetext',stages[idx][0]+', '+elapsed+' of 18 seconds');
+  }
+  // With reduced motion the clock still advances. Only the illustration steps.
+  const still=reduce.matches&&raf;
+  if(still&&!changed&&position<1)return;
+  const t=still?jump(idx):position;
+  const to=(a,b)=>clamp((t-a)/(b-a)),ease=(a,b)=>curve(to(a,b));
   const rise=to(.062,.30)**2,turn=ease(.17,.91),thrust=to(.033,.09)*(1-to(.295,.325));
   const xf=(name,str)=>$(name).setAttribute('transform',str);
   xf('arm',`rotate(${14*ease(.011,.062)} 359 380)`);
@@ -99,7 +116,7 @@ export function setupFlight(){
   $('jet').style.opacity=thrust;$('jet2').style.opacity=to(.325,.355)*(1-to(.67,.69));$('jet3').style.opacity=to(.74,.76)*(1-to(.796,.831));
   const burst=to(.034,.22);
   $('haze').style.opacity=to(.034,.08)*(1-to(.175,.255));
-  [...$('haze').children].forEach((el,i)=>{
+  if(t>.034&&t<.255)haze.forEach((el,i)=>{
     const a=(i%2?1:-1)*(25+i*14)*burst;
     el.setAttribute('transform',`translate(${322+a} ${387+rise*460-(i%5)*15*burst+Math.cos(i*14)*18}) scale(${burst*(1+i/36)})`);
   });
@@ -108,27 +125,29 @@ export function setupFlight(){
   earth.style.transform=`translate(${12*turn}%,${35-33*turn}%) rotate(${turn*8}deg)`;
  }
  function buttons(){
-  $('play').querySelector('span').textContent=raf?'Pause flight':t>=1?'Replay flight':t>0?'Resume flight':'Launch Black Arrow';
+  $('play').querySelector('span').textContent=raf?'Pause':position>=1?'Replay':position>0?'Resume':'Play flight';
   $('play').querySelector('path').setAttribute('d',raf?'M1 1H5V15H1ZM9 1H13V15H9Z':'M1 1L13 8L1 15Z');
  }
  function stop(){cancelAnimationFrame(raf);raf=0;buttons()}
- function seek(f){show(f);stop()}
- $('play').onclick=()=>{
-  if(raf)return stop();
-  if(t>=1)show(0);
-  const start=performance.now()-t*18500;
+ function seek(f){stop();show(f);buttons()}
+ function play(){
+  if(position>=1)show(0);
+  const start=performance.now()-position*duration;
   function tick(now){
-    const f=Math.max(0,(now-start)/18500);
-    if(!reduce.matches||f>=1)show(f);
-    else {const i=boundaries.filter(x=>x<=f).length-1;if(i!==current)show(jump[i])}
-    if(f>=1)stop();else raf=requestAnimationFrame(tick);
+    show(Math.max(position,(now-start)/duration));
+    if(position>=1)stop();else raf=requestAnimationFrame(tick);
   }
   raf=requestAnimationFrame(tick);buttons();
+ }
+ $('play').onclick=()=>{
+   if(raf)return stop();
+   revealPlayer(screen);play();
  };
- stepButtons.forEach((b,i)=>b.onclick=()=>seek(jump[i]));
- $('seek').oninput=()=>seek(+$('seek').value/1000);
+ stepButtons.forEach((b,i)=>b.onclick=()=>{seek(jump(i));revealPlayer(screen)});
+ bindScrub(slider,{playing:()=>!!raf,pause:stop,seek:value=>seek(value/1000),resume:play});
  $('rewind').onclick=()=>seek(0);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
- new IntersectionObserver(([e])=>{if(!e.isIntersecting)stop()}).observe($('stack').closest('section'));
+ document.getElementById('menu-toggle').addEventListener('click',stop);
+ new IntersectionObserver(([e])=>{if(!e.isIntersecting)stop()}).observe(screen);
  seek(0);
 }

@@ -234,48 +234,14 @@
 .space-stories #st-play:hover { background: #e0f7ff }
 .space-stories .st-transport :focus-visible { outline-color: white }
 .space-stories .st-ruler { position:relative }
-.space-stories .st-dots {
-  position:absolute;
-  inset: calc(50% - 1px) 10px auto;
-  height: 2px;
-  background: linear-gradient(to right,var(--st-ice) var(--st-through,0%),#517091 var(--st-through,0%));
-  pointer-events:none;
+.space-stories .st-dots{
+  position:absolute;inset:calc(50% - 4px) 9px auto;height:8px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,#68849f 0 2px,transparent 2px calc((100% - 2px) / 20));
 }
-.space-stories .st-dots::after {
-  content: '';
-  position:absolute;
-  inset: -2px -1px;
-  background: repeating-linear-gradient(90deg,#b4d6eb 0 2px,transparent 2px calc((100% - 2px) / 20));
-}
-.space-stories #st-scrub {
-  appearance: none;
-  background: transparent;
-  border-radius: 7px;
-  position: relative;
-  margin: 0;
-  width: 100%;
-  display: block;
-  height: 44px;
-  cursor: pointer;
-  touch-action: pan-y;
-  accent-color: var(--st-ice);
-}
-.space-stories #st-scrub::-webkit-slider-thumb {
-  appearance: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--st-ice);
-  border: 3px solid #fff;
-  box-shadow: 0 1px 7px #070f21af;
-}
-.space-stories #st-scrub::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--st-ice);
-  border: 3px solid #fff;
-  box-shadow: 0 1px 7px #070f21af;
+.space-stories #st-play{position:relative;overflow:hidden}
+.space-stories #st-play:after{
+  content:"";position:absolute;inset:auto 0 0;height:5px;background:#337aa0;
+  transform-origin:left;transform:scaleX(var(--phase,0));
 }
 @container replay (max-width: 505px) {
   .space-stories .st-transport { grid-template-columns: 82px minmax(0,1fr) 44px; margin-top: 8px }

@@ -1,5 +1,6 @@
 import {profiles,checkFit,circularOrbit,earthRadius,affordableMass,estimate} from './tools-model.js';
 import {fitPlot,numberText,dollars} from './tools-figures.js';
+import {paintRange,bindScrub,revealPlayer} from './transport.js';
 import {fmt} from './ui.js';
 
 const path=(a,paint='')=>`<path d="M${a.map(p=>p.map(n=>n.toFixed(2)).join(',')).join(' L')}Z" ${paint}/>`;
@@ -55,6 +56,7 @@ export function wireFit(root){
    if(!last)return;
    draw.innerHTML=view==='3d'?cutaway(last,+angle.value):fitPlot(last,checkFit(last));
    turn.querySelector('output').textContent=angle.value+'°';
+   paintRange(angle,angle.value+'°');
  }
  angle.oninput=paint;
  const buttons=root.querySelectorAll('[data-view]');
@@ -118,12 +120,12 @@ export function wireOrbit(section){
    ctx.fillRect(-16,-3,32,6);ctx.fillStyle='#eba042';ctx.strokeStyle='#0c1931';ctx.fillRect(-5,-6,10,12);ctx.strokeRect(-5,-6,10,12);ctx.restore();
    const m=Math.round(mins);
    elapsed.textContent=String(Math.floor(m/60)).padStart(2,'0')+'h '+String(m%60).padStart(2,'0')+'m';
-   seek.value=m;seek.setAttribute('aria-valuetext',elapsed.textContent);
+   seek.value=m;paintRange(seek,elapsed.textContent);
    laps.textContent=numberText(orbits,3)+' orbits · '+numberText(orbits*2*Math.PI*radius,0)+' km travelled';
  }
  function stop(){cancelAnimationFrame(frame);frame=0;play.textContent=mins>=1440?'Replay 24 hours':'Play 24 hours'}
- play.onclick=()=>{
-  if(frame)return stop();
+ function start(){
+  if(!current)return;
   if(mins>=1440)mins=0;
   const start=performance.now()-mins/1440*30000;play.textContent='Pause';
   const run=t=>{
@@ -132,8 +134,10 @@ export function wireOrbit(section){
   };
   frame=requestAnimationFrame(run);
  };
- seek.oninput=()=>{mins=+seek.value;stop();paint()};
+ play.onclick=()=>{if(frame)return stop();revealPlayer(scene,seek);start()};
+ bindScrub(seek,{playing:()=>!!frame,pause:stop,seek:value=>{mins=value;paint();stop()},resume:start});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ document.getElementById('menu-toggle').addEventListener('click',stop);
  new IntersectionObserver(([e])=>{if(!e.isIntersecting)stop()}).observe(scene);
  return (values,reset=false)=>{
    if(!values){current=null;stop();return}
