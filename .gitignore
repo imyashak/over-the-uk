@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.wrangler/
+.taste-skill/
+qa/
+.dev.vars*
+.env*
+.DS_Store
+*.log
+*.tmp
+
+.vercel/

@@ -1,0 +1,28 @@
+{
+  "name": "over-the-uk",
+  "version": "2.2.0",
+  "description": "Watch satellite passes over the UK and explore Earth in an interactive globe.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "npm run build && node scripts/serve.js",
+    "preview": "node scripts/serve.js",
+    "test": "node --test tests/*.test.js",
+    "refresh": "node scripts/refresh.js",
+    "verify": "npm run build && npm test",
+    "test:browser": "node scripts/tracker.mjs"
+  },
+  "dependencies": {
+    "satellite.js": "6.0.1",
+    "@vercel/functions": "4.0.5"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1"
+  }
+}

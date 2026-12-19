@@ -1,0 +1,2 @@
+# The publisher's CSV uses CRLF. Keep the original bytes and date together.
+public/api/orbits.csv -text -diff

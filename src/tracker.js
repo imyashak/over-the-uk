@@ -1,0 +1,270 @@
+import {$,iconPath,onChange,remember,stored,param,escape,stamp,day,hms,hm,dir,fmt,arrow,x} from './ui.js';
+import {flyover} from './flyover.js';
+import {globe} from './globe.js';
+import {cities} from './cities.js';
+import {metadata,filterSats} from './registry.js';
+import {DAY} from './feeds.js';
+export function startTracker(){
+  const params=new URLSearchParams(location.search);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const cityBy=id=>cities.find(c=>c.id===id);
+  let city=cityBy(params.get('city'))||cityBy(stored('city'))||cityBy('london');
+  const viewer=globe($('world'),select),hero=flyover();
+  const appearance=$('globe-theme');
+  function setLight(on){
+    $('globe').classList.toggle('daylight',on);
+    appearance.setAttribute('aria-pressed',on);
+    appearance.title=on?'Switch to dark mode':'Switch to light mode';
+    viewer.lightMode(on);
+  }
+  setLight(stored('globe')==='light');
+  appearance.onclick=()=>{
+    const on=appearance.getAttribute('aria-pressed')!=='true';
+    setLight(on);remember('globe',on?'light':'dark');
+  };
+  let worker,mode,names,ids,frame,active,pending=+params.get('sat'),speed=1;
+  let checkedAt=0,renewAt=Infinity;
+  let time=0,tickBase=0,startTime=0,lastRequest=0,lastPass=0,lastLine=0;
+  let open=false,busy=false,ready=false,epoch=0,passReq=0,focusReq=0;
+  let page=0,sub=[],lastList='',lastTotal='',timer;
+  const perPage=6;
+  const filter={area:pending?'all':'uk',q:'',link:'',agency:'',purpose:'',alt:''};
+  const control={link:'uk-link',agency:'agency',purpose:'purpose',alt:'altitude'};
+  const now=()=>mode?.replay?mode.start:Date.now();
+  function passes(){
+    hero.prepare(city);
+    if(!ready)return;
+    const id=+$('target').value;
+    worker.postMessage({kind:'pass',id,at:now(),city:city.id,token:++passReq});
+    lastPass=Date.now();
+  }
+  function setCity(id){
+    city=cityBy(id)||cityBy('london');
+    $('world-city').value=$('place').value=city.id;
+    remember('city',city.id);param('city',city.id);
+    epoch++;passes();viewer.reset(city);requestFrame(true);if(active)focusData();
+  }
+  $('world-city').value=$('place').value=city.id;
+  onChange('world-city',setCity);onChange('place',setCity);onChange('target',passes);
+  function requestFrame(force=false){
+    if(!ready||busy||document.hidden||(!force&&!open)||(!force&&speed===0&&frame))return;
+    let at=speed===1&&!mode.replay?Date.now():startTime+(Date.now()-tickBase)*speed;
+    if(at>now()+DAY*2){
+      at=now()+DAY*2;setSpeed(0,false);
+      showMessage('The simulation stops two days ahead. Use the time reset to return.');
+    }
+    busy=true;lastRequest=Date.now();worker.postMessage({kind:'frame',city:city.id,at,token:epoch});
+  }
+  function setSpeed(n,redraw=true){
+    if(redraw)showMessage('');
+    speed=n;epoch++;tickBase=Date.now();
+    startTime=n===1||!time?now():time;
+    document.querySelectorAll('[data-speed]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.speed===n));
+    if(redraw)requestFrame(true);
+  }
+  function showMessage(msg){
+    $('error-notice').textContent=msg;$('error-notice').hidden=!msg;
+  }
+  function more(){
+    return Object.keys(control).filter(k=>filter[k]).length;
+  }
+  function setArea(area){
+    filter.area=area;
+    document.querySelectorAll('[data-area]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.area===area));
+  }
+  function toggleFilters(force){
+    const on=force??$('filters').hidden;
+    $('filters').hidden=!on;$('matches').hidden=on;
+    $('filter-btn').setAttribute('aria-expanded',on);
+  }
+  function filters(){
+    for(const [name,id] of Object.entries(control))filter[name]=$(id).value;
+    $('filter-btn').querySelector('span').textContent='Filters'+(more()?' ('+more()+')':'');
+    page=0;render();
+    const count=sub.length;
+    $('apply').textContent='Show '+fmt(count)+' result'+(count===1?'':'s');
+  }
+  function reset(area='uk'){
+    for(const id of Object.values(control))$(id).value='';
+    $('search-sat').value=filter.q='';setArea(area);filters();
+  }
+  $('filter-btn').onclick=()=>toggleFilters();
+  $('apply').onclick=()=>toggleFilters(false);
+  $('clear-filters').onclick=()=>reset('all');
+  $('list-reset').onclick=()=>{reset();toggleFilters(false)};
+  for(const id of Object.values(control))onChange(id,filters);
+  for(const b of document.querySelectorAll('[data-area]'))b.onclick=()=>{
+    if(active)close();
+    setArea(b.dataset.area);page=0;toggleFilters(false);render();
+  };
+  for(const b of document.querySelectorAll('[data-speed]'))b.onclick=()=>setSpeed(+b.dataset.speed);
+  $('search-sat').oninput=e=>{
+    if(!filter.q&&e.target.value)setArea('all');
+    filter.q=e.target.value;page=0;toggleFilters(false);render();
+  };
+  $('previous').onclick=()=>{page=Math.max(0,page-1);render()};
+  $('following').onclick=()=>{page++;render()};
+  $('targets').onclick=e=>{
+    const b=e.target.closest('[data-cat]');if(b)select(ids.get(+b.dataset.cat));
+    if(e.target.closest('[data-clear]'))reset('all');
+  };
+  function list(){
+    if(!$('filters').hidden)$('apply').textContent='Show '+fmt(sub.length)+' result'+(sub.length===1?'':'s');
+    const total=Math.ceil(sub.length/perPage),data=frame.buffer;
+    page=Math.min(Math.max(page,0),Math.max(0,total-1));
+    const rows=sub.slice(page*perPage,(page+1)*perPage);
+    const label=fmt(sub.length)+' '+(filter.q||more()?(sub.length===1?'match':'matches'):({uk:'UK-linked worldwide',all:'satellites worldwide',above:'above '+city.name,land:'over UK land'})[filter.area]);
+    $('results-total').textContent=label;
+    $('list-reset').hidden=!(filter.q||more()||filter.area!=='uk');
+    const sig=rows.map(o=>o.id).join(',');
+    if(sig!==lastList||!sub.length&&lastList!=='empty'){
+      lastList=sig||'empty';
+      const focusId=document.activeElement?.dataset.cat;
+      $('targets').innerHTML=rows.map(m=>`<button data-cat="${m.id}">
+        <span><strong>${escape(m.name)}</strong><small>${escape(m.agency||m.purpose||m.cospar)} · #${m.id}</small></span>
+        <span class="cell-alt"></span>${arrow}</button>`).join('')||`<p class="no-matches">No satellites match this combination. <button data-clear>Show all satellites</button></p>`;
+      if(focusId)$('targets').querySelector('[data-cat="'+focusId+'"]')?.focus({preventScroll:true});
+    }
+    rows.forEach((m,i)=>{$('targets').children[i].querySelector('.cell-alt').textContent=fmt(Math.round(data[m.index*8+2]))+' km'});
+    $('previous').disabled=page===0;$('following').disabled=page>=total-1;
+    const str=total?'Page '+fmt(page+1)+' of '+fmt(total):'No matches';
+    if(lastTotal!==str)$('page-number').textContent=lastTotal=str;
+  }
+  function render(){
+    if(!frame)return;
+    sub=filterSats(names,frame.buffer,filter);
+    const where=city.name;
+    $('counts').textContent=fmt(frame.up)+' above '+where+'’s horizon · '+fmt(frame.uk)+' directly over UK land';
+    $('world-time').textContent=(mode.replay?'Replay · ':speed===0?'Paused · ':speed!==1?'Simulation · ':'')+day(time)+' · '+hms(time)+' UK';
+    viewer.update(frame.buffer,sub,city,time);
+    if(!active){list();return}
+    const k=active.index*8,d=frame.buffer;
+    if(!d[k+2]){
+      $('measurements').textContent='Position unavailable at this time.';
+      return;
+    }
+    $('measurements').innerHTML=`<div><dt>Altitude</dt><dd>${fmt(Math.round(d[k+2]))} km</dd></div>
+      <div><dt>Speed</dt><dd>${d[k+5].toFixed(2)} km/s</dd></div>
+      <div><dt>Above ${where}</dt><dd>${d[k+3]>=0?Math.floor(d[k+3])+'° '+dir(d[k+4]):'Below horizon'}</dd></div>
+      <div><dt>Distance</dt><dd>${fmt(Math.round(d[k+6]))} km</dd></div>`;
+    if(Math.abs(time-lastLine)>Math.min(60000,speed>1?40000:60000))focusData();
+  }
+  function focusData(){
+    if(!active||!ready)return;
+    lastLine=time;
+    worker.postMessage({kind:'focus',id:active.id,at:time,city:city.id,token:++focusReq});
+  }
+  function close(){
+    const m=active;active=null;pending=0;focusReq++;viewer.focus(null);
+    $('selected').hidden=true;$('explore-list').hidden=false;param('sat',null);render();
+    ($('targets').querySelector('[data-cat="'+m?.id+'"]')||$('search-sat')).focus({preventScroll:true});
+  }
+  function select(m,fromLink=false){
+    if(!m)return;
+    active=m;param('sat',m.id,'globe');
+    toggleFilters(false);
+    $('explore-list').hidden=true;$('selected').hidden=false;
+    const desc=[m.status,m.built?'UK-built':null,m.purpose].filter(Boolean);
+    $('selected').innerHTML=`<button class="back-list" id="back-list">${arrow} Satellite list</button>
+      <div class="sat-title"><h3>${escape(m.name)}</h3><button id="recentre" aria-label="Centre on satellite">${iconPath('M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M12 1V6M12 18V23M1 12H6M18 12H23M11 12H13')}</button></div>
+      <p>NORAD ${m.id} · ${escape(m.cospar)}</p>
+      ${desc.length?`<p class="categories">${desc.map(escape).join(' · ')}</p>`:''}
+      <dl id="measurements"></dl>
+      <div id="next-prediction">Checking passes…</div>
+      ${m.agency?`<p>Provider or agency · ${escape(m.agency)}</p>`:''}
+      <p>Orbit epoch · ${stamp(m.epoch)}, ${hm(m.epoch)} UK</p>
+      <div class="sat-links"><button id="copy-link">Copy link</button></div>`;
+    $('back-list').onclick=close;
+    $('recentre').onclick=()=>{viewer.focus(m);focusData()};
+    $('copy-link').onclick=async e=>{
+      const b=e.currentTarget;
+      try{await navigator.clipboard.writeText(location.href);b.textContent='Link copied'}
+      catch{b.textContent='Use the address bar'}
+    };
+    viewer.focus(m);focusData();render();
+    if(!fromLink)$('back-list').focus({preventScroll:true});
+    if(!fromLink&&matchMedia('(max-width:800px)').matches)$('selected').scrollIntoView({block:'nearest'});
+  }
+  function fail(){
+    ready=false;busy=false;worker?.terminate();clearInterval(timer);
+    hero.clear('The orbit file could not be loaded. Reload to try again.');
+    $('counts').textContent='Orbit estimates unavailable';
+    $('data-state').textContent='How orbit data works';
+    showMessage('Reload to retry or check the data guide.');
+    $('error-notice').insertAdjacentHTML('beforeend',' <a href="/">Reload</a> · <a href="/about/#orbits">Data guide</a>');
+  }
+  function receive(e){
+    const msg=e.data;
+    if(msg.kind==='failed'){
+      if(msg.command==='init')fail();
+      else if(msg.command==='frame'){busy=false;showMessage('Position calculation failed. Reload the page to retry.')}
+      else if(msg.command==='pass')hero.clear('No reliable pass prediction is available.');
+      else if(active)$('next-prediction').textContent='Pass prediction unavailable.';
+      return;
+    }
+    if(msg.kind==='init'){
+      const replacing=ready;
+      if(replacing){
+        pending=active?.id||pending;active=null;focusReq++;viewer.focus(null);
+        $('selected').hidden=true;$('explore-list').hidden=false;
+        busy=false;frame=null;lastList='';lastLine=0;time=0;
+      }
+      ready=true;mode=msg.mode;names=msg.names.map(metadata);
+      checkedAt=Date.now();
+      renewAt=mode.replay?checkedAt+DAY/8:Math.min(checkedAt+DAY/8,Date.parse(msg.stamp)+3*DAY+1000);
+      ids=new Map(names.map(m=>[m.id,m]));
+      names.sort((a,b)=>Number(b.built)-Number(a.built)||b.id-a.id);
+      for(const key of ['agency','purpose']){
+        const items=new Set(names.map(m=>m[key]).filter(Boolean));
+        $(key).length=1;
+        for(const v of [...items].sort())$(key).add(new Option(v,v));
+        $(key).value=filter[key]=items.has(filter[key])?filter[key]:'';
+      }
+      for(const o of $('target').options)o.disabled=!ids.has(+o.value);
+      if($('target').selectedOptions[0]?.disabled||!ids.has(+$('target').value))$('target').value='25544';
+      $('data-state').textContent=(mode.replay?'Dated replay · ':'')+'CelesTrak · '+stamp(Date.parse(msg.stamp))+' at '+hm(Date.parse(msg.stamp))+' UK';
+      document.querySelector('[data-speed="1"]').textContent=mode.replay?'Reset':'Now';
+      setArea(filter.area);
+      setSpeed(replacing?(speed===0?0:1):(reduced.matches?0:1));passes();return;
+    }
+    if(msg.kind==='frame'){
+      busy=false;
+      if(msg.token!==epoch||msg.city!==city.id){requestFrame(true);return}
+      frame=msg;time=msg.at;
+      render();
+      if(pending){
+        const m=ids.get(pending);
+        if(m&&frame.buffer[m.index*8+2])select(m,true);
+        else{
+          showMessage('That object has no usable position in this orbit file.');
+          if(Number.isSafeInteger(pending)&&pending>0)$('error-notice').insertAdjacentHTML('beforeend',' <a href="/about/#orbits">About the catalogue</a>');
+        }
+        pending=0;
+      }
+    }else if(msg.kind==='pass'&&msg.token===passReq){
+      hero.update(msg.passes,city,ids.get(msg.id),mode);
+    }else if(msg.kind==='focus'&&msg.token===focusReq&&msg.city===city.id&&active?.id===msg.id){
+      const p=msg.pass;
+      const desc=p?.continuous?'Continuously above 10° in this window':p?(p.start<=time?'Passing now':'Next pass · '+day(p.start)+' at '+hm(p.start))+' · '+Math.round(p.peak)+'° peak':'No pass found above 10° in the next 48 hours';
+      $('next-prediction').textContent=desc;
+      viewer.focus(active,msg.points||[],false);
+    }
+  }
+  try{
+    hero.prepare(city);
+    worker=new Worker(document.body.dataset.engine,{type:'module'});
+    worker.onmessage=receive;worker.onerror=fail;worker.postMessage({kind:'init'});
+    new IntersectionObserver(entries=>{open=entries[0].isIntersecting;if(open){viewer.start();requestFrame(true)}},{rootMargin:'200px'}).observe($('globe'));
+    reduced.addEventListener('change',e=>{if(e.matches&&ready){hero.stop();setSpeed(0)}});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)hero.stop();else requestFrame(true)});
+    timer=setInterval(()=>{
+      if(!ready||document.hidden)return;
+      if(Date.now()>=renewAt||Date.now()<checkedAt-3600000){
+        checkedAt=Date.now();renewAt=checkedAt+DAY/8;
+        worker.postMessage({kind:'refresh'});
+      }
+      if(Date.now()-lastRequest>=(speed>1?350:1500))requestFrame();
+      if(hero.tick()&&Date.now()-lastPass>30000)passes();
+    },250);
+  }catch{fail()}
+}

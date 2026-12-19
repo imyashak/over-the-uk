@@ -1,0 +1,28 @@
+export const html=`<article class="wrap methodology">
+<header><p>About Over the UK</p><h1>What’s above you?</h1>
+<p>Look up from the UK and hundreds of satellites can be above your horizon. Only a few are bright enough to spot. Over the UK helps you tell the difference.</p></header>
+<nav aria-label="Guide sections"><a href="#orbits">Globe</a><a href="#predictions">Sighting times</a><a href="#archive-data">UK records</a><a href="#sources">Sources</a><a href="#privacy">Privacy</a></nav>
+<section id="orbits"><h2>Reading the globe</h2><div>
+<p>Every point represents a spacecraft in <a href="https://celestrak.org/NORAD/elements/">CelesTrak’s active catalogue</a> with a usable orbit. We calculate positions locally with SGP4 and <a href="https://github.com/shashwatak/satellite-js">satellite.js</a>. Select a point for its height, speed, distance and next pass. The orange trace covers up to one revolution across the rotating Earth. Height is compressed on the globe.</p>
+<p><b>Above me</b> counts spacecraft at least 10° above the selected location’s horizon. <b>Over UK land</b> checks where a line straight down from the satellite meets the surface. The simplified <a href="https://www.naturalearthdata.com/">Natural Earth</a> coastline can miss small islands and coastal points. The list includes objects on the far side of the globe. Select one to turn towards it.</p>
+<p>Times use the UK clock, including summer time. The globe shows the time of each calculation. Fast forward runs for up to two days. The sky scene on the homepage uses a fixed night view for contrast. Use the sun or moon beside Satellite globe to switch colour themes. In both views the globe’s day and night shading follows the simulation.</p>
+<p>Check the retrieval date under the globe. While this tab is visible, it checks for a newer file every three hours. When a feed is more than 72 hours old the tracker switches to a dated replay. Individual elements more than 14 days from the calculated time are excluded. An orbit’s epoch is the reference time for its prediction. The further you travel from that time, the less reliable a prediction becomes.</p>
+</div></section>
+<section id="predictions"><h2>Spotting the ISS</h2><div>
+<p>Choose a city, then open the pass schedule. The ISS preview favours a potential sighting within a day of the next pass. The schedule shows up to four passes and two potential sightings. Play the preview or save a pass to your calendar. The animation includes time either side of the 10° crossing.</p>
+<p>We look for times when the station is in sunlight at its highest point and the Sun is at least 6° below your horizon. This uses a simple cylindrical Earth shadow. Clouds, buildings, reflections and manoeuvres can change what you see. Predictions are approximate. Check <a href="https://www.nasa.gov/spot-the-station/">NASA’s Spot the Station</a> before heading outside.</p>
+<p>Passes last only minutes. Face the direction given at the start of the pass. A peak of 90° is straight overhead. The station looks like a bright, steadily moving light. The other satellites are usually too faint to see.</p>
+</div></section>
+<section id="archive-data"><h2>What counts as British?</h2><div>
+<p><b>UK-linked</b> brings together spacecraft with a UK catalogue code, a match in the UK register, or a supplementary licensing record. Those are separate relationships. A satellite built abroad can appear in the UK register, and a British-built satellite can belong to an overseas operator.</p>
+<p>The UK links are a snapshot dated 18 December 2026. We matched both the catalogue number and the international designator against the August 2026 CAA publications. The supplementary record does not establish UK registration. Owner and operator labels refer to the historical record, which can change after launch.</p>
+<p>Launch agency, purpose and manufacturer filters include only documented examples. Active-list membership indicates that an orbit is published. It cannot establish that a spacecraft is delivering a service.</p>
+</div></section>
+<section id="sources"><h2>Data &amp; credits</h2><div>
+<p>Orbital elements and satellite catalogue data come from <a href="https://celestrak.org/NORAD/documentation/gp-data-formats.php">CelesTrak</a>. The historical selection uses a <a href="https://github.com/2048lr/celestrak-mirror">SATCAT mirror</a>, <a href="https://www.caa.co.uk/publication/download/18915">CAP 2207</a> and <a href="https://www.caa.co.uk/publication/download/18917">CAP 2208</a>.</p>
+<p>Earth images via <a href="https://github.com/vasturiano/three-globe/tree/master/example/img">Three Globe</a>. Map geometry from Natural Earth via <a href="https://github.com/topojson/world-atlas">World Atlas</a>. Type set in Manrope and Space Grotesk. <a href="/licences.txt">Open-source notices</a>.</p>
+<p>Over the UK is an independent project by Yash Kumar. You can <a href="https://github.com/imyashak/over-the-uk/issues">report an error on GitHub</a>. Include the object name and the time you were viewing.</p></div></section>
+<section id="privacy"><h2>Privacy &amp; use</h2><div><p>Your city and globe colour preference are stored in this browser. The tracker uses approximate city centres and never asks for GPS access. It runs the calculations on your device. This site has no advertising, analytics scripts or tracking cookies. Your hosting provider processes normal web requests, including page addresses and IP addresses. External links open services with their own privacy practices.</p>
+<p>The tracker is for education. Don’t use these estimates for navigation, collision avoidance, operations or flight design.</p></div></section>
+</article>`;
+export function mount(){}

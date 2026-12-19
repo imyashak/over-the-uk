@@ -1,0 +1,477 @@
+{
+  "4250": {
+    "operator": "Ministry of Defence",
+    "purpose": "Communications"
+  },
+  "5580": {
+    "operator": "Ministry of Defence",
+    "purpose": "Technology",
+    "mission": "prospero",
+    "agency": "Black Arrow programme",
+    "built": true
+  },
+  "7213": {
+    "operator": "Ministry of Defence",
+    "purpose": "Technology"
+  },
+  "7547": {
+    "operator": "Ministry of Defence",
+    "purpose": "Communications"
+  },
+  "14781": {
+    "operator": "University of Surrey",
+    "purpose": "Research"
+  },
+  "19687": {
+    "operator": "Ministry of Defence",
+    "purpose": "Communications"
+  },
+  "20401": {
+    "operator": "Ministry of Defence",
+    "purpose": "Communications"
+  },
+  "20776": {
+    "operator": "Babcock Integrated Technology Limited",
+    "purpose": "Communications"
+  },
+  "21575": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Research"
+  },
+  "23413": {
+    "purpose": "Communications"
+  },
+  "25134": {
+    "operator": "Ministry of Defence",
+    "purpose": "Communications"
+  },
+  "25639": {
+    "operator": "Babcock Integrated Technology Limited",
+    "purpose": "Communications"
+  },
+  "25693": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Technology"
+  },
+  "26386": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Research"
+  },
+  "26590": {
+    "operator": "Europe*Star Ltd",
+    "purpose": "Communications"
+  },
+  "26610": {
+    "purpose": "Technology"
+  },
+  "26611": {
+    "purpose": "Technology"
+  },
+  "26695": {
+    "operator": "Airbus Defence and Space Ltd",
+    "purpose": "Communications"
+  },
+  "27942": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Earth observation"
+  },
+  "28628": {
+    "operator": "Inmarsat Ltd",
+    "purpose": "Communications"
+  },
+  "28891": {
+    "operator": "Qinetiq Ltd",
+    "purpose": "Earth observation"
+  },
+  "28899": {
+    "operator": "Inmarsat Global Ltd",
+    "purpose": "Communications"
+  },
+  "30794": {
+    "operator": "Babcock Integrated Technology Limited",
+    "purpose": "Communications"
+  },
+  "32294": {
+    "operator": "Babcock Integrated Technology Limited",
+    "purpose": "Communications"
+  },
+  "33055": {
+    "operator": "Babcock Integrated Technology Limited",
+    "purpose": "Communications"
+  },
+  "33275": {
+    "purpose": "Communications"
+  },
+  "33278": {
+    "operator": "Inmarsat Global Ltd",
+    "purpose": "Communications"
+  },
+  "33749": {
+    "purpose": "Communications"
+  },
+  "35683": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Earth observation"
+  },
+  "36032": {
+    "purpose": "Communications"
+  },
+  "36581": {
+    "purpose": "Communications"
+  },
+  "37237": {
+    "operator": "Avanti Communications Group plc",
+    "purpose": "Communications"
+  },
+  "37789": {
+    "built": true,
+    "purpose": "Earth observation"
+  },
+  "37790": {
+    "built": true,
+    "purpose": "Earth observation"
+  },
+  "37826": {
+    "purpose": "Communications"
+  },
+  "38652": {
+    "purpose": "Communications"
+  },
+  "38741": {
+    "purpose": "Communications"
+  },
+  "39034": {
+    "operator": "Babcock Integrated Technology Limited",
+    "purpose": "Communications"
+  },
+  "39090": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Technology"
+  },
+  "39188": {
+    "purpose": "Communications"
+  },
+  "39190": {
+    "purpose": "Communications"
+  },
+  "39191": {
+    "purpose": "Communications"
+  },
+  "39215": {
+    "purpose": "Communications"
+  },
+  "39476": {
+    "operator": "Inmarsat Global Ltd",
+    "purpose": "Communications"
+  },
+  "40074": {
+    "operator": "UK Space Agency",
+    "purpose": "Technology",
+    "built": true
+  },
+  "40076": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Technology"
+  },
+  "40079": {
+    "purpose": "Communications"
+  },
+  "40080": {
+    "purpose": "Communications"
+  },
+  "40081": {
+    "purpose": "Communications"
+  },
+  "40082": {
+    "purpose": "Communications"
+  },
+  "40348": {
+    "purpose": "Communications"
+  },
+  "40349": {
+    "purpose": "Communications"
+  },
+  "40350": {
+    "purpose": "Communications"
+  },
+  "40351": {
+    "purpose": "Communications"
+  },
+  "40384": {
+    "operator": "Inmarsat Global Ltd",
+    "purpose": "Communications"
+  },
+  "40715": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Earth observation",
+    "mission": "c28",
+    "agency": "ISRO",
+    "built": true
+  },
+  "40716": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Earth observation",
+    "mission": "c28",
+    "agency": "ISRO",
+    "built": true
+  },
+  "40717": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Earth observation",
+    "mission": "c28",
+    "agency": "ISRO",
+    "built": true
+  },
+  "40718": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Technology",
+    "mission": "c28",
+    "agency": "ISRO",
+    "built": true
+  },
+  "40719": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Technology",
+    "mission": "c28",
+    "agency": "ISRO",
+    "built": true
+  },
+  "40882": {
+    "purpose": "Communications"
+  },
+  "41380": {
+    "purpose": "Communications"
+  },
+  "42698": {
+    "operator": "Inmarsat Global Ltd",
+    "purpose": "Communications"
+  },
+  "42709": {
+    "purpose": "Communications"
+  },
+  "42740": {
+    "operator": "ViaSat Technologies Ltd",
+    "purpose": "Communications"
+  },
+  "42749": {
+    "operator": "Hughes Network Systems Ltd",
+    "purpose": "Communications"
+  },
+  "43231": {
+    "purpose": "Communications"
+  },
+  "43232": {
+    "purpose": "Communications"
+  },
+  "43233": {
+    "purpose": "Communications"
+  },
+  "43234": {
+    "purpose": "Communications"
+  },
+  "43272": {
+    "operator": "Avanti Communications Group plc",
+    "purpose": "Communications"
+  },
+  "43618": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Earth observation",
+    "mission": "c42",
+    "agency": "ISRO",
+    "built": true
+  },
+  "43619": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Earth observation",
+    "mission": "c42",
+    "agency": "ISRO",
+    "built": true
+  },
+  "44112": {
+    "purpose": "Communications"
+  },
+  "44113": {
+    "purpose": "Communications"
+  },
+  "44114": {
+    "purpose": "Communications"
+  },
+  "44115": {
+    "purpose": "Communications"
+  },
+  "44801": {
+    "operator": "Inmarsat Global Ltd",
+    "purpose": "Communications"
+  },
+  "50319": {
+    "operator": "Inmarsat Global Ltd",
+    "purpose": "Communications"
+  },
+  "54755": {
+    "purpose": "Communications"
+  },
+  "54756": {
+    "purpose": "Communications"
+  },
+  "55067": {
+    "operator": "Clyde Space Ltd",
+    "purpose": "Communications",
+    "mission": "transporter6",
+    "agency": "SpaceX"
+  },
+  "55107": {
+    "operator": "Clyde Space Ltd",
+    "purpose": "Technology",
+    "mission": "transporter6",
+    "agency": "SpaceX"
+  },
+  "55683": {
+    "operator": "Inmarsat Global Ltd",
+    "purpose": "Communications"
+  },
+  "56225": {
+    "operator": "Clyde Space Ltd",
+    "purpose": "Earth observation"
+  },
+  "56367": {
+    "purpose": "Communications"
+  },
+  "56368": {
+    "purpose": "Communications"
+  },
+  "56954": {
+    "operator": "Global SatVu Ltd",
+    "purpose": "Earth observation"
+  },
+  "56995": {
+    "operator": "Clyde Space Ltd",
+    "purpose": "Earth observation"
+  },
+  "56996": {
+    "operator": "Clyde Space Ltd",
+    "purpose": "Technology"
+  },
+  "58346": {
+    "purpose": "Communications"
+  },
+  "58347": {
+    "purpose": "Communications"
+  },
+  "58848": {
+    "operator": "Clyde Space Ltd",
+    "purpose": "Earth observation"
+  },
+  "58997": {
+    "operator": "Clyde Space Ltd",
+    "purpose": "Earth observation"
+  },
+  "60470": {
+    "purpose": "Earth observation"
+  },
+  "60496": {
+    "purpose": "Earth observation",
+    "mission": "tyche",
+    "agency": "SpaceX",
+    "built": true
+  },
+  "62362": {
+    "operator": "Astra (GB) Limited",
+    "purpose": "Communications"
+  },
+  "62363": {
+    "operator": "Astra (GB) Limited",
+    "purpose": "Communications"
+  },
+  "62454": {
+    "operator": "Astranis UK Limited",
+    "purpose": "Communications"
+  },
+  "62455": {
+    "operator": "Astranis UK Limited",
+    "purpose": "Communications"
+  },
+  "62456": {
+    "operator": "Astranis UK Limited",
+    "purpose": "Communications"
+  },
+  "62457": {
+    "operator": "Astranis UK Limited",
+    "purpose": "Communications"
+  },
+  "62677": {
+    "purpose": "Communications"
+  },
+  "64546": {
+    "operator": "Space Forge Ltd",
+    "purpose": "Technology",
+    "mission": "forgestar",
+    "agency": "SpaceX",
+    "built": true
+  },
+  "64866": {
+    "operator": "Astra (GB) Limited",
+    "purpose": "Communications"
+  },
+  "64867": {
+    "operator": "Astra (GB) Limited",
+    "purpose": "Communications"
+  },
+  "66689": {
+    "operator": "In Space Missions Ltd",
+    "purpose": "Data collection"
+  },
+  "66744": {
+    "operator": "In Space Missions Ltd",
+    "purpose": "Data collection"
+  },
+  "66745": {
+    "operator": "In Space Missions Ltd",
+    "purpose": "Data collection"
+  },
+  "66762": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Earth observation",
+    "mission": "hydrognss",
+    "agency": "SpaceX",
+    "built": true
+  },
+  "66763": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Earth observation",
+    "mission": "hydrognss",
+    "agency": "SpaceX",
+    "built": true
+  },
+  "66767": {
+    "operator": "Open Cosmos Ltd",
+    "purpose": "Earth observation"
+  },
+  "67397": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Earth observation",
+    "mission": "carbsar",
+    "agency": "SpaceX"
+  },
+  "68421": {
+    "operator": "Clyde Space Ltd",
+    "purpose": "Earth observation"
+  },
+  "68434": {
+    "operator": "Clyde Space Ltd",
+    "purpose": "Earth observation"
+  },
+  "68465": {
+    "operator": "Surrey Satellite Technology Ltd",
+    "purpose": "Earth observation"
+  },
+  "68498": {
+    "operator": "Clyde Space Ltd",
+    "purpose": "Research"
+  },
+  "100924": {
+    "mission": "hotsat3",
+    "agency": "SpaceX",
+    "built": true,
+    "purpose": "Earth observation"
+  }
+}

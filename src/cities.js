@@ -1,0 +1,23 @@
+export const cities=[
+  {id:"london",name:"London",lat:51.5074,lon:-0.1278},
+  {id:"harwell",name:"Harwell",lat:51.5760,lon:-1.3130},
+  {id:"birmingham",name:"Birmingham",lat:52.4862,lon:-1.8904},
+  {id:"manchester",name:"Manchester",lat:53.4808,lon:-2.2426},
+  {id:"cardiff",name:"Cardiff",lat:51.4816,lon:-3.1791},
+  {id:"belfast",name:"Belfast",lat:54.5973,lon:-5.9301},
+  {id:"edinburgh",name:"Edinburgh",lat:55.9533,lon:-3.1883},
+  {id:"glasgow",name:"Glasgow",lat:55.8642,lon:-4.2518},
+  {id:"saxavord",name:"SaxaVord",lat:60.8150,lon:-0.8310}
+,{id:'leeds',name:'Leeds',lat:53.8,lon:-1.55},
+{id:'bristol',name:'Bristol',lat:51.4545,lon:-2.5879},
+{id:'newquay',name:'Newquay',lat:50.416,lon:-5.075},
+{id:'newcastle',name:'Newcastle',lat:54.978,lon:-1.618},
+{id:'liverpool',name:'Liverpool',lat:53.407,lon:-2.9785},
+{id:'sheffield',name:'Sheffield',lat:53.38,lon:-1.47},
+{id:'aberdeen',name:'Aberdeen',lat:57.15,lon:-2.1},
+{id:'leicester',name:'Leicester',lat:52.636,lon:-1.139},
+{id:'plymouth',name:'Plymouth',lat:50.375,lon:-4.143},
+{id:'oxford',name:'Oxford',lat:51.75,lon:-1.257},
+{id:'southampton',name:'Southampton',lat:50.91,lon:-1.405},
+{id:'cambridge',name:'Cambridge',lat:52.205,lon:0.12}
+].sort((a,b)=>a.name.localeCompare(b.name));
