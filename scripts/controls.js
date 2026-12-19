@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 
 // Native pointer drags with animation enabled. Filling an input alone cannot
 // catch a timer racing the pointer or a handle that jumps during a resize.
-export async function controls({browser,watch,origin,shots}){
+export async function controls({browser,watch,origin,shots,light}){
  const ctx=await browser.newContext({viewport:{width:521,height:754},reducedMotion:'no-preference'});
+ if(light)await ctx.addInitScript(()=>localStorage.setItem('otuk-theme','light'));
  const p=await ctx.newPage();watch(p);
  const el=q=>p.locator(q).first(),value=async q=>Number(await el(q).inputValue());
  const go=async path=>{await p.goto(origin+path);await p.evaluate(()=>document.fonts.ready)};

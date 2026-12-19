@@ -1,3 +1,35 @@
+import {remember,stored} from './ui.js';
+const root=document.documentElement,theme=document.getElementById('site-theme');
+function applyTheme(light){
+  root.dataset.theme=light?'light':'dark';
+  document.querySelector('meta[name="theme-color"]').content=light?'#ffffff':'#030811';
+  const action=light?'Dark mode':'Light mode';
+  theme.querySelector('span').textContent=action;
+  theme.title='Switch site to '+action.toLowerCase();
+  theme.setAttribute('aria-label',theme.title);
+  theme.hidden=false;
+}
+function switchTheme(light){
+  applyTheme(light);
+  window.dispatchEvent(new CustomEvent('site-theme',{detail:light}));
+}
+applyTheme(root.dataset.theme==='light');
+theme.addEventListener('click',()=>{
+  const light=root.dataset.theme!=='light';
+  remember('theme',light?'light':'dark');
+  // A site choice also sets both scenes. Their controls can override it later.
+  remember('globe',light?'light':'dark');
+  switchTheme(light);
+});
+window.addEventListener('storage',event=>{
+  if(event.key==='otuk-theme'||event.key===null)switchTheme(event.newValue==='light');
+});
+window.addEventListener('pageshow',event=>{
+  if(!event.persisted)return;
+  const saved=stored('theme');
+  if(saved&&saved!==root.dataset.theme)switchTheme(saved==='light');
+});
+
 const toggle=document.getElementById('menu-toggle'),nav=document.getElementById('navigation');
 function setMenu(on){
   toggle.setAttribute('aria-expanded',on);

@@ -1,4 +1,15 @@
-# Release checks · Over the UK 2.3.2
+# Release checks · Over the UK 2.4.0
+
+## Site-wide light mode · 19 December 2026
+
+- The header switch selects light or dark across all pages, including the missing-page view. A new browser starts in dark mode. A saved choice applies before the stylesheet loads. The globe and rocket comparison follow a site change and retain their own lighting controls.
+- `npm run verify` passed 67 tests and checked 53 build files, 960 record views and 1,858 distinct internal targets. The Chromium tracker tests passed at 320, 390, 768 and 1440 pixels.
+- Chromium and WebKit passed 648 layout checks across 27 views, six widths and two themes. The 108 Chromium axe scans at 390 and 1440 pixels found no violations under the selected rules. Use `THEME=light npm run test:browser` to repeat the light pass, adding `BROWSER=webkit` for WebKit.
+- Both engines exercised the menu, sliders, playback and theme switching with keyboard and touch input. The theme checks in `scripts/themes.js` cover stored settings, separate scene controls, navigation, reloads, city, scrubber, fairing height, playback state and blocked local storage. The full data and navigation journeys ran in dark mode.
+- A separate Chromium check found no overlapping header groups at 26 widths from 320 to 1600 pixels. Theme changes propagated between two open tabs.
+- Verification was local. Physical devices, screen readers, Firefox and the hosted site remain unverified for this revision.
+
+## Previous checks · Over the UK 2.3.2
 
 ## Mobile navigation, sliders and playback · 19 December 2026
 

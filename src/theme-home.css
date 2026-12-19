@@ -1,0 +1,52 @@
+/* The night imagery retains its actual colours and projection against a pale sky. */
+[data-theme=light] .hero{
+ --sky:var(--action);--pale:var(--copy);color:var(--navy);background:linear-gradient(105deg,#fff 18%,#f4f9ff 70%,#e4f1fc);
+}
+[data-theme=light] .hero:before{display:none}
+[data-theme=light] .planet-shell img{
+ mask-image:radial-gradient(ellipse 74.2% 98.1% at 71.34% 111.77%,#000 98%,#000b 99.6%,transparent 100.65%),linear-gradient(90deg,transparent 2%,black 48%),linear-gradient(0deg,transparent 2%,black 30% 89%,transparent);
+ mask-composite:intersect;filter:brightness(1.12);
+}
+[data-theme=light] .planet-shell:after{background:linear-gradient(90deg,#fff 0%,#ffffffde 17%,transparent 48%),linear-gradient(0deg,#f5f9ff 0%,transparent 31%)}
+[data-theme=light] #pass-text{color:var(--copy)}
+[data-theme=light] #pass-text strong,[data-theme=light] #pass-time,[data-theme=light] .telemetry b{color:var(--navy)}
+[data-theme=light] .hero :is(.target,.place):hover{color:var(--active)}
+[data-theme=light] .target:before{box-shadow:0 0 0 4px #dcecff}
+[data-theme=light] .hero .btn--primary{background:var(--action);color:white}
+[data-theme=light] .hero .btn--primary:hover{background:var(--active)}
+[data-theme=light] .hero .btn--secondary{background:white;color:var(--navy);box-shadow:inset 0 0 0 1px #aec4db}
+[data-theme=light] .hero .btn--secondary:hover{background:var(--wash)}
+[data-theme=light] .hero :focus-visible,[data-theme=light] #globe.daylight :focus-visible{outline-color:var(--action)}
+[data-theme=light] .timeline{color:var(--copy)}
+[data-theme=light] .ruler:before{background-image:repeating-linear-gradient(90deg,#47648473 0 1px,transparent 1px 1%)}
+[data-theme=light] .ruler:after{background-image:repeating-linear-gradient(90deg,#254871ba 0 1px,transparent 1px 10%)}
+[data-theme=light] #progress{box-shadow:none}
+[data-theme=light] #sighting-bar{background:#d67818}
+[data-theme=light] #scrubber::-webkit-slider-thumb{background:#0a3e7d;box-shadow:0 0 0 2px white}
+[data-theme=light] #scrubber::-moz-range-thumb{background:#0a3e7d;box-shadow:0 0 0 2px white}
+[data-theme=light] #scrubber:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px white,0 0 0 5px var(--action)}
+[data-theme=light] #scrubber:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px white,0 0 0 5px var(--action)}
+[data-theme=light] #local-pin span{color:white;background:#0d2745dd;padding:3px 7px;border-radius:5px;text-shadow:none}
+[data-theme=light] #local-pin:before{border-color:white;background:#145fc0;box-shadow:0 0 0 6px #ffffff63}
+@media(max-width:900px),(max-aspect-ratio:9/10) and (max-width:1100px){
+ [data-theme=light] .hero{background:linear-gradient(160deg,#fff,#e8f2ff 72%,#fff)}
+ [data-theme=light] .planet-shell img{
+  mask-image:radial-gradient(ellipse 74.2% 98.1% at 71.34% 111.77%,#000 98%,#000b 99.6%,transparent 100.65%),linear-gradient(90deg,transparent,black 10% 94%,transparent),linear-gradient(0deg,transparent 12%,black 34% 89%,transparent)
+ }
+ [data-theme=light] .planet-shell:after{background:none}
+}
+[data-theme=light] #black-arrow{
+ --tin:var(--copy);--amber:#94400e;--sky:var(--amber);--rule:#dad9d6;
+ background:linear-gradient(#fff,#faf8f4);border-top:1px solid var(--hairline);color:var(--navy)
+}
+[data-theme=light] .ba-intro p:nth-child(3){color:var(--copy)}
+[data-theme=light] #ba-play{background:#94400e;color:#fff}
+[data-theme=light] #ba-play:hover{background:#76310b}
+[data-theme=light] #ba-rewind{background:#ede9e2;color:#51361f}
+[data-theme=light] #ba-caption,[data-theme=light] #ba-duration{color:var(--copy)}
+[data-theme=light] #black-arrow #ba-seek{--rail:#c8c8c5;--ring:0 0 0 3px #fcfbf8;--handle:linear-gradient(white,white) center/2px 12px no-repeat var(--accent)}
+[data-theme=light] #black-arrow #ba-seek:focus-visible{--ring:0 0 0 3px white,0 0 0 5px var(--amber)}
+/* The globe can be switched back to night within a light page. */
+[data-theme=light] #globe:not(.daylight){color:white}
+#globe.daylight :focus-visible{outline-color:#1159af}
+[data-theme=light] #track-under{stroke:#254a76;stroke-width:2.7}

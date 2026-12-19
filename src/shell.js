@@ -14,13 +14,20 @@ function header(page){
  const home=page==='home';
  return `<header class="nav darknav"><div class="wrap">
   <a class="skip-link" href="#main">Skip to content</a>${brand}
+  <div class="nav-tools">
+    <div class="nav-clock">${iconPath('M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M12 6V12L15 14')}<time id="uk-time"></time><span>UK time</span></div>
+    <button id="site-theme" type="button" aria-label="Switch site to light mode" hidden>
+     ${iconPath('M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 1V3M12 21V23M1 12H3M21 12H23M4.2 4.2L5.7 5.7M18.3 18.3L19.8 19.8M18.3 5.7L19.8 4.2M4.2 19.8L5.7 18.3')}
+     ${iconPath('M20.8 14.1A9 9 0 0 1 9.9 3.2 9 9 0 1 0 20.8 14.1Z')}
+     <span>Light mode</span>
+    </button>
+  </div>
   <button id="menu-toggle" class="nav__toggle" aria-expanded="false" aria-controls="navigation" type="button"><span>Menu</span>${iconPath('M3 8H21M3 16H21')}${x}</button>
   <nav id="navigation" aria-label="Main">
     <a href="${home?'#flyover':'/'}" id="nav-fly" ${home?'aria-current="location"':''}>Flyover</a>
     <a href="${home?'#globe':'/#globe'}" id="nav-earth">Globe</a>
     ${['archive','stories','tools','about'].map(label=>`<a href="/${label}/" ${page===label?'aria-current="page"':''}>${label[0].toUpperCase()+label.slice(1)}</a>`).join('')}
   </nav>
-  <div class="nav-clock">${iconPath('M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M12 6V12L15 14')}<time id="uk-time"></time><span>UK time</span></div>
  </div></header>`;
 }
 const links=[
@@ -35,7 +42,7 @@ const footer=`<footer class="closing"><div class="wrap">
  </div>
  <div class="byline"><span>© ${new Date().getUTCFullYear()} Over the UK</span><a href="/about/#sources">Data &amp; image credits</a><a href="/about/#privacy">Privacy &amp; use</a><a href="https://github.com/imyashak/over-the-uk">GitHub</a></div>
 </div></footer>`;
-export function layout({page,css,js,engine,html,origin}){
+export function layout({page,css,js,theme,engine,html,origin}){
   const [name,desc]=pages[page],home=page==='home',title=home?'Over the UK · '+name:name+' · Over the UK';
   const path=home?'/':'/'+page+'/';
   return `<!doctype html>
@@ -54,6 +61,7 @@ export function layout({page,css,js,engine,html,origin}){
 ${page==='missing'?'<meta name="robots" content="noindex">':origin?`<link rel="canonical" href="${origin+path}"><meta property="og:url" content="${origin+path}">`:''}
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 ${home?'<link rel="preload" href="/art/earth.webp" as="image" imagesrcset="/art/earth-small.webp 900w, /art/earth.webp 1640w" imagesizes="(max-width:630px) min(145vw, 59svh), (max-width:900px) 100vw, 86vw" fetchpriority="high">':'<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>'}
+<script src="${theme}"></script>
 <link rel="stylesheet" href="${css}">
 <script type="module" src="${js}"></script>
 </head>

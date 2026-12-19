@@ -1,0 +1,40 @@
+[data-theme=light] .space-tools{
+ --ink:var(--navy);--muted:#48617a;--blue:var(--action);--frost:var(--action);
+ --line:var(--edge);--tt-rule:var(--edge);--tt-danger:#a93c18;--paper:var(--canvas);
+ color:var(--navy);color-scheme:light;background:linear-gradient(140deg,#fff,#f3f7fc 68%);
+}
+[data-theme=light] .space-tools :is(.tool-context,.tool-result-label){color:#1e5d98}
+[data-theme=light] .space-tools :is(.tool-intro,.pc-form>p,.tool-hint){color:var(--copy)}
+[data-theme=light] .space-tools :is(.tool-field label,.tool-options legend,.tool-slide strong),[data-theme=light] #pc-controls>label{color:var(--navy)}
+[data-theme=light] .space-tools .tool-number{background:white;border-color:#9cb2c7}
+[data-theme=light] .space-tools .tool-number:focus-within,[data-theme=light] .space-tools .tool-number:focus-within:not(:has(:focus-visible)){
+ background:white;border-color:var(--action);box-shadow:0 0 0 3px #136adc22
+}
+[data-theme=light] .space-tools .tool-number:has([aria-invalid=true]){border-color:var(--tt-danger)}
+[data-theme=light] .space-tools :is(.tool-number>span,.tool-slide div){color:var(--muted)}
+[data-theme=light] .space-tools .tool-slide strong[data-reading]{color:var(--action)}
+[data-theme=light] .space-tools :is(.pc-samples,.tool-presets),[data-theme=light] .space-tools #lab-electron{background:#e9f0f8}
+[data-theme=light] .space-tools :is(.pc-samples,.tool-presets) button,[data-theme=light] .space-tools #lab-electron label{color:#354f69}
+[data-theme=light] .space-tools :is(.pc-samples,.tool-presets) button:hover,[data-theme=light] .space-tools #lab-electron label:hover{background:#dae7f6}
+[data-theme=light] .space-tools :is(.pc-samples,.tool-presets) button[aria-pressed=true],[data-theme=light] .space-tools #lab-electron label:has(:checked){
+ color:var(--active);background:white;box-shadow:0 1px 4px #11315622,inset 0 0 0 1px #97b8dc
+}
+[data-theme=light] .space-tools #lab-electron input:checked+span{color:var(--active)}
+[data-theme=light] .space-tools .tool-sheet{background:white;box-shadow:0 0 0 1px var(--hairline),0 8px 32px #174f8910}
+[data-theme=light] .space-tools .tool-plot .tool-axis{fill:var(--copy)}
+[data-theme=light] .space-tools .tool-price .tool-axis path{stroke:#bccddd}
+[data-theme=light] .space-tools .tool-price circle{fill:#fff;stroke:var(--action)}
+[data-theme=light] .space-tools .tool-price circle:last-child{fill:var(--action);stroke:white}
+[data-theme=light] .pc-actions a{background:var(--action);color:white}
+[data-theme=light] .pc-actions a:hover{background:var(--active)}
+[data-theme=light] .space-tools .pc-row:hover{background:#eef5fc}
+[data-theme=light] .space-tools .pc-row[aria-pressed=true]{background:#e2effe}
+[data-theme=light] .pc-bar{background:#dbe7f5}
+[data-theme=light] .pc-bar i{background:#6088b5}
+[data-theme=light] .pc-row[aria-pressed=true] .pc-bar i{background:var(--action)}
+/* Keep the ink and legend colours inside the original space illustrations. */
+[data-theme=light] .space-tools :is(.pc-launch,.lab-fair,#orbit .tool-diagram){
+ --ink:#f4f7fc;--frost:#a4e5ff;--blue:#a5e1ff;--muted:#b6cbe0;--line:#2d4054;color-scheme:dark
+}
+[data-theme=light] .pc-launch{box-shadow:0 8px 32px #113b6721}
+[data-theme=light] .space-tools .lab-fair #lab-drawing .tool-plot .tool-axis{fill:#324e6c}

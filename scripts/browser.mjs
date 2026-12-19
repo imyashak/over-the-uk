@@ -9,7 +9,7 @@ const server=await listen();
 const origin='http://127.0.0.1:'+server.address().port;
 const errors=[],axeFindings=[];
 const shots=process.env.QA_DIR||'qa';
-const quick=!!process.env.QUICK;
+const quick=!!process.env.QUICK,light=process.env.THEME==='light';
 await fs.mkdir(shots,{recursive:true});
 const views=quick?[[1440,900],[390,844]]:[[1440,900],[1024,768],[820,1180],[768,1024],[390,844],[320,740]];
 const routes={blackarrow:'/#black-arrow',starfit:'/tools/?vehicle=starship#fit',home:'/',globe:'/#globe',archive:'/archive/',map:'/stories/',capacity:'/tools/',cost:'/tools/#cost',starship:'/archive/?vehicle=starship',lineup:'/archive/?compare=electron,starship,falcon-9&select=starship',factories:'/stories/#factories',ports:'/stories/#future',history:'/stories/#history',trends:'/stories/#costs',fit:'/tools/#fit',orbit:'/tools/#orbit',missions:'/archive/?tab=missions',launchmap:'/archive/?tab=missions&view=map',satellite:'/archive/?sat=43619',launch:'/archive/?mission=c42',profile:'/archive/?vehicle=black-arrow',site:'/archive/?site=cornwall',agency:'/archive/?provider=spacex',sites:'/archive/?tab=sites',satellites:'/archive/?tab=satellites',vehicles:'/archive/?tab=vehicles',about:'/about/'};
@@ -39,6 +39,7 @@ async function assess(page,key,width){
 try{
 for(const [width,height] of (process.env.JOURNEYS_ONLY||process.env.CONTROLS_ONLY?[]:views)){
  const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',locale:'en-GB',timezoneId:'America/Los_Angeles',hasTouch:width<500});
+ if(light)await context.addInitScript(()=>localStorage.setItem('otuk-theme','light'));
  const page=await context.newPage();watch(page);
  for(const [key,path] of Object.entries(routes)){
   if(quick&&width===390&&!['home','globe','archive','map','capacity','lineup','starship','cost','fit','satellite','ports','history','launchmap'].includes(key))continue;
@@ -48,6 +49,9 @@ for(const [width,height] of (process.env.JOURNEYS_ONLY||process.env.CONTROLS_ONL
     await page.locator('#timeline.on').waitFor({state:'attached'});
     if(key==='globe'){await page.locator('#world.ready').waitFor({state:'attached'});await page.waitForSelector('[data-cat]')}
   }
+  await page.waitForSelector('#site-theme');
+  assert.equal(await page.locator('html').getAttribute('data-theme'),light?'light':'dark');
+  if(key==='globe')assert.equal(await page.locator('#globe-theme').getAttribute('aria-pressed'),String(light));
   await assess(page,key,width);
   if(key==='globe'&&width<=780){
     await page.locator('#globe-theme').click();
@@ -67,8 +71,9 @@ for(const [width,height] of (process.env.JOURNEYS_ONLY||process.env.CONTROLS_ONL
  console.log('Checked',width,'px',errors.length,'issues');await context.close();
 }
 if(!quick){
-  if(!process.env.CONTROLS_ONLY){const {journeys}=await import('./journeys.js');await journeys({browser,watch,origin,shots})}
-  const {controls}=await import('./controls.js');await controls({browser,watch,origin,shots});
+  if(!light&&!process.env.CONTROLS_ONLY){const {journeys}=await import('./journeys.js');await journeys({browser,watch,origin,shots})}
+  const {controls}=await import('./controls.js');await controls({browser,watch,origin,shots,light});
+  const {themes}=await import('./themes.js');await themes({browser,watch,origin});
 }
 }finally{
   await fs.writeFile(shots+'/a11y.json',JSON.stringify(axeFindings,null,2));

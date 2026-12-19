@@ -1,4 +1,4 @@
-# Over the UK · 2.3.2
+# Over the UK · 2.4.0
 
 Track spacecraft from 21 UK locations and follow them back to the launches, vehicles, companies and sites that put them in orbit. This version keeps the globe and moves research, comparisons and calculators onto their own pages.
 
@@ -18,7 +18,7 @@ npm run preview
 
 ## Preview locally and choose a hosting target
 
-This branch keeps the tracker from version 2.2 and adds the launch archive, stories, calculators and Black Arrow replay. Switch the globe between light and dark using the button beside the Satellite globe heading. The browser remembers your choice and the selected city.
+This branch keeps the tracker from version 2.2 and adds the launch archive, stories, calculators and Black Arrow replay. The sun or moon in the header changes the whole site. Dark is the initial theme. Your browser remembers the site theme, selected city and globe lighting. The globe and rocket scenes follow a site change. Their own lighting controls still work independently.
 
 Automatic Vercel Git deployments are disabled for `codex/full-site-redesign` in [the branch configuration](https://vercel.com/docs/project-configuration/git-configuration). Review this build locally before publishing. The setting applies only to this branch. For a public site, choose one source of automatic orbit updates to avoid duplicate requests to CelesTrak.
 
@@ -106,6 +106,8 @@ npx playwright install chromium webkit firefox
 npm run test:tracker
 npm run test:browser
 BROWSER=webkit npm run test:browser
+THEME=light npm run test:browser
+THEME=light BROWSER=webkit npm run test:browser
 BROWSER=firefox npm run test:browser
 ```
 

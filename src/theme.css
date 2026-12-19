@@ -1,0 +1,72 @@
+/* The switch lives outside the collapsing links, so it stays available on a phone. */
+.nav-tools{display:flex;align-items:center;gap:18px;justify-self:end;grid-column:3;grid-row:1}
+.nav .brand{grid-column:1;grid-row:1}
+#site-theme{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 14px;border:1px solid #ffffff36;border-radius:32px;font-size:14px;line-height:1.1;white-space:nowrap;font-weight:650;transition:background-color .2s}
+#site-theme svg{width:20px;height:20px}
+#site-theme svg+svg,[data-theme=light] #site-theme svg:first-child{display:none}
+[data-theme=light] #site-theme svg+svg{display:block}
+#site-theme:hover{background:#213044}
+#site-theme:active{transform:scale(.97)}
+@media(max-width:1240px){
+ #site-theme span{display:none}
+ #site-theme{padding:0;border-radius:50%}
+ .nav-tools{gap:12px}
+}
+@media(max-width:1020px){.nav-clock span{display:none}.nav .wrap{grid-template-columns:auto 1fr auto;justify-items:center}}
+@media(max-width:930px){.nav-clock{display:none}.nav .wrap{gap:16px}}
+@media(max-width:780px){
+ .nav .wrap{gap:10px}
+ .nav-tools{margin-left:auto}
+ #site-theme{border-color:transparent}
+}
+@media(max-width:359px){.nav .wrap{gap:4px}#menu-toggle{gap:5px}}
+html[data-theme=light]{
+ color-scheme:light;--canvas:#f6f9fc;--wash:#e8f1fc;--navy:#102743;--copy:#364f6a;
+ --action:#1159af;--active:#103f80;--edge:#c8d7e6;--hairline:#dbe5ef;
+ --ink:var(--navy);--paper:var(--canvas);--blue:var(--action);--muted:#48617a;--line:var(--edge);
+}
+[data-theme=light] body{color:var(--navy);background:var(--canvas)}
+[data-theme=light] .nav.darknav{
+ --blue:var(--action);color:var(--navy);background:#fff;border:0;box-shadow:0 1px 0 var(--hairline);
+}
+[data-theme=light] .nav-tools .nav-clock{color:var(--copy)}
+[data-theme=light] .nav-clock time{color:var(--navy)}
+[data-theme=light] #site-theme{border-color:var(--edge);color:#173d6a;background:var(--canvas)}
+[data-theme=light] #site-theme:hover{background:var(--wash);border-color:#96b4d5}
+[data-theme=light] :is(.nav,.closing,.methodology,.section-nav) :focus-visible{outline-color:var(--action)}
+@media(max-width:780px){
+ [data-theme=light] .darknav #navigation{background:white;box-shadow:inset 0 1px var(--hairline)}
+ [data-theme=light] #site-theme{border-color:transparent;background:transparent}
+}
+[data-theme=light] :is(#archive .ar-nav,.space-stories .st-nav,.space-tools .tool-nav){
+ --blue:var(--action);--ar-link:var(--action);--muted:var(--copy);--line:var(--edge);
+ background:var(--canvas);border-bottom:1px solid var(--edge);color:var(--navy);
+}
+[data-theme=light] :is(.space-stories .st-nav,.space-tools .tool-nav){box-shadow:0 0 0 100vmax var(--canvas)}
+[data-theme=light] :is(#archive .ar-section-title,.space-stories .st-nav .stories-name,.space-tools .tool-nav h1){color:var(--muted)}
+[data-theme=light] :is(#archive .ar-nav,.space-stories .st-nav,.space-tools .tool-nav nav) a{color:var(--copy)}
+[data-theme=light] :is(#archive .ar-nav,.space-stories .st-nav,.space-tools .tool-nav nav) a:is(:hover,[aria-current]){color:var(--action)}
+@media(max-width:780px){[data-theme=light] .space-stories .st-nav nav a[aria-current]{background:var(--wash)}}
+@media(max-width:625px){[data-theme=light] #archive .ar-nav a[aria-current]{background:var(--wash)}}
+[data-theme=light] :is([data-page=about],[data-page=missing]) main{
+ --ink:var(--navy);--muted:var(--copy);--blue:var(--action);--line:var(--edge);
+ background:linear-gradient(140deg,#e9f3ff,#fff 650px);color:var(--ink);
+}
+[data-theme=light] .methodology :is(p,header p:last-child){color:var(--copy)}
+[data-theme=light] .methodology header p:first-child{color:var(--action)}
+[data-theme=light] .methodology nav{background:#fffffffa;border-color:var(--edge)}
+[data-theme=light] .closing{--blue:var(--action);color:var(--navy);background:#edf3f9;border-color:var(--edge)}
+[data-theme=light] .closing :is(.footnav p,.byline,.footnav h3){color:var(--copy);border-color:var(--edge)}
+
+/* Shared icon and focus treatment for light transport bars and form fields. */
+[data-theme=light] #main :is(.tool-slide input[type=range],#st-scrub){
+ --accent:var(--action);--rail:#b8c9db;--ring:0 0 0 3px white,0 2px 8px #13345126;
+ --handle:linear-gradient(90deg,transparent 35%,white 35% 42%,transparent 42% 58%,white 58% 65%,transparent 65%) center/100% 45% no-repeat var(--accent);
+}
+[data-theme=light] #main #st-scrub{--handle:linear-gradient(white,white) center/2px 12px no-repeat var(--accent)}
+[data-theme=light] #main :is(.tool-slide input[type=range],#st-scrub):focus-visible{--ring:0 0 0 3px white,0 0 0 5px var(--accent)}
+[data-theme=light] .space-tools :is(#pc-controls,#pc-compare) select,
+[data-theme=light] .space-tools #tt-profile,[data-theme=light] .space-stories #st-pace{
+ color:var(--navy);border-color:#9cb2c7;background-color:white;
+ background-image:linear-gradient(45deg,transparent 42%,#385d7d 43% 62%,transparent 63%),linear-gradient(-45deg,transparent 42%,#385d7d 43% 62%,transparent 63%)
+}

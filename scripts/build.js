@@ -21,15 +21,19 @@ async function bundle(name,loader,contents){
   const filename='assets/'+name+'-'+hash+'.'+ext;
   await write(filename,data);return '/'+filename;
 }
+// The small same-origin script runs before styles to avoid a dark flash on load.
+const theme=await bundle('theme','js',"import './src/theme-init.js';");
 const engine=await bundle('compute','js',"import './src/compute.js';");
 for(const page of Object.keys(pages)){
   const {html}=await import('../src/'+page+'.js');
   const styles=page==='home'?['site','home','tracker','feature']:page==='missing'?['site']:page==='archive'?['site','archive','flight-map','skyline']:page==='tools'?['site','tools','payload','lab']:['site',page];
   styles.push('edition');
   if(['home','stories','tools'].includes(page))styles.push('controls');
+  styles.push('theme');
+  if(['home','stories','archive','tools'].includes(page))styles.push('theme-'+page);
   const css=await bundle(page,'css',styles.map(name=>'@import "./src/'+name+'.css";').join('\n'));
   const js=await bundle(page,'js',`import './src/common.js';import {mount} from './src/${page}.js';mount();`);
-  const output=layout({page,origin,engine,css,js,html});
+  const output=layout({page,origin,theme,engine,css,js,html});
   const folder=page==='home'||page==='missing'?'':page+'/';
   if(folder)await fs.mkdir('dist/'+folder,{recursive:true});
   await write(folder+(page==='missing'?'404':'index')+'.html',output);

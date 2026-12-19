@@ -392,6 +392,12 @@ export function mount(){
   const state=()=>new URLSearchParams(location.search);
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
   const pressed=(el,on)=>el?.setAttribute('aria-pressed',String(on));
+  const setDay=on=>{
+    root.toggleAttribute('data-day',on);
+    pressed(root.querySelector('[data-light]'),on);
+  };
+  setDay(document.documentElement.dataset.theme==='light');
+  window.addEventListener('site-theme',e=>setDay(e.detail));
   const move=(el,frames,ms=530,delay=0)=>{
     if(!reduce.matches&&el?.animate)el.animate(frames,{duration:ms,delay,easing:'cubic-bezier(.17,.77,.2,1)',fill:'backwards'});
   };
@@ -523,7 +529,7 @@ export function mount(){
   });
   root.addEventListener('click',e=>{
     const light=e.target.closest('[data-light]');
-    if(light){pressed(light,root.toggleAttribute('data-day'));return}
+    if(light){setDay(!root.hasAttribute('data-day'));return}
     const part=e.target.closest('[data-zoom],.ar-examine');
     if(part){
       const current=Number(part.closest('.ar-inspect').dataset.part);

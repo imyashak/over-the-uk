@@ -14,10 +14,14 @@ export function startTracker(){
   function setLight(on){
     $('globe').classList.toggle('daylight',on);
     appearance.setAttribute('aria-pressed',on);
-    appearance.title=on?'Switch to dark mode':'Switch to light mode';
+    appearance.title=on?'Switch globe to dark mode':'Switch globe to light mode';
     viewer.lightMode(on);
   }
-  setLight(stored('globe')==='light');
+  const preferredLight=()=>(stored('globe')||document.documentElement.dataset.theme)==='light';
+  setLight(preferredLight());
+  window.addEventListener('site-theme',e=>setLight(e.detail));
+  window.addEventListener('storage',e=>{if(e.key==='otuk-globe')setLight(preferredLight())});
+  window.addEventListener('pageshow',e=>{if(e.persisted&&stored('globe'))setLight(preferredLight())});
   appearance.onclick=()=>{
     const on=appearance.getAttribute('aria-pressed')!=='true';
     setLight(on);remember('globe',on?'light':'dark');
