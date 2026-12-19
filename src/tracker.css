@@ -129,3 +129,7 @@
 .daylight #error-notice{color:#863200}
 .daylight :is(.pointer-tag,.texture-alert){color:white}
 @media(max-width:680px){.globe-heading-line{gap:8px;justify-content:space-between}.geo-heading h2{font-size:clamp(31px,8.9vw,40px)}}
+#scope-help{margin:8px auto 0;text-align:center;color:var(--pale);font-size:13px;line-height:1.45;max-width:50ch;text-wrap:balance}
+#next-prediction span{display:block;margin-top:4px}
+#targets .no-matches a{display:flex;align-items:center;justify-content:start;gap:8px;color:var(--sky);min-height:44px}
+#selected .sat-title h3{overflow-wrap:anywhere}

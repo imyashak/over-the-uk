@@ -1,4 +1,4 @@
-import {$,iconPath,onChange,remember,stored,param,escape,stamp,day,hms,hm,dir,fmt,arrow,x} from './ui.js';
+import {$,iconPath,onChange,remember,stored,param,escape,stamp,day,hms,hm,dir,sightingLabel,fmt,arrow,x} from './ui.js';
 import {flyover} from './flyover.js';
 import {globe} from './globe.js';
 import {cities} from './cities.js';
@@ -70,6 +70,12 @@ export function startTracker(){
   }
   function setArea(area){
     filter.area=area;
+    $('scope-help').textContent={
+      uk:'A UK catalogue code, registration or licensing record, anywhere in orbit.',
+      above:'At least 10° above your local horizon. Most are too faint to see.',
+      land:'The point directly beneath each satellite falls on UK land.',
+      all:'Worldwide orbits in the active feed, including objects on the far side.'
+    }[area];
     document.querySelectorAll('[data-area]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.area===area));
   }
   function toggleFilters(force){
@@ -116,13 +122,13 @@ export function startTracker(){
     const label=fmt(sub.length)+' '+(filter.q||more()?(sub.length===1?'match':'matches'):({uk:'UK-linked worldwide',all:'satellites worldwide',above:'above '+city.name,land:'over UK land'})[filter.area]);
     $('results-total').textContent=label;
     $('list-reset').hidden=!(filter.q||more()||filter.area!=='uk');
-    const sig=rows.map(o=>o.id).join(',');
-    if(sig!==lastList||!sub.length&&lastList!=='empty'){
-      lastList=sig||'empty';
+    const sig=rows.map(o=>o.id).join(',')||'empty:'+filter.q;
+    if(sig!==lastList){
+      lastList=sig;
       const focusId=document.activeElement?.dataset.cat;
       $('targets').innerHTML=rows.map(m=>`<button data-cat="${m.id}">
-        <span><strong>${escape(m.name)}</strong><small>${escape(m.agency||m.purpose||m.cospar)} · #${m.id}</small></span>
-        <span class="cell-alt"></span>${arrow}</button>`).join('')||`<p class="no-matches">No satellites match this combination. <button data-clear>Show all satellites</button></p>`;
+        <span><strong>${escape(m.display)}</strong><small>${escape(m.agency||m.purpose||m.cospar)} · #${m.id}</small></span>
+        <span class="cell-alt"></span>${arrow}</button>`).join('')||`<p class="no-matches">No live match. ${filter.q.trim()?`<a href="/archive/?tab=satellites&amp;${new URLSearchParams({q:filter.q.trim()})}">Search the historical archive ${arrow}</a>`:''}<button data-clear>Show all satellites</button></p>`;
       if(focusId)$('targets').querySelector('[data-cat="'+focusId+'"]')?.focus({preventScroll:true});
     }
     rows.forEach((m,i)=>{$('targets').children[i].querySelector('.cell-alt').textContent=fmt(Math.round(data[m.index*8+2]))+' km'});
@@ -134,7 +140,7 @@ export function startTracker(){
     if(!frame)return;
     sub=filterSats(names,frame.buffer,filter);
     const where=city.name;
-    $('counts').textContent=fmt(frame.up)+' above '+where+'’s horizon · '+fmt(frame.uk)+' directly over UK land';
+    $('counts').textContent=fmt(frame.up)+' at least 10° above '+where+'’s horizon · '+fmt(frame.uk)+' directly over UK land';
     $('world-time').textContent=(mode.replay?'Replay · ':speed===0?'Paused · ':speed!==1?'Simulation · ':'')+day(time)+' · '+hms(time)+' UK';
     viewer.update(frame.buffer,sub,city,time);
     if(!active){list();return}
@@ -144,7 +150,7 @@ export function startTracker(){
       return;
     }
     $('measurements').innerHTML=`<div><dt>Altitude</dt><dd>${fmt(Math.round(d[k+2]))} km</dd></div>
-      <div><dt>Speed</dt><dd>${d[k+5].toFixed(2)} km/s</dd></div>
+      <div><dt>Orbital speed</dt><dd>${d[k+5].toFixed(2)} km/s</dd></div>
       <div><dt>Above ${where}</dt><dd>${d[k+3]>=0?Math.floor(d[k+3])+'° '+dir(d[k+4]):'Below horizon'}</dd></div>
       <div><dt>Distance</dt><dd>${fmt(Math.round(d[k+6]))} km</dd></div>`;
     if(Math.abs(time-lastLine)>Math.min(60000,speed>1?40000:60000))focusData();
@@ -166,7 +172,7 @@ export function startTracker(){
     $('explore-list').hidden=true;$('selected').hidden=false;
     const desc=[m.status,m.built?'UK-built':null,m.purpose].filter(Boolean);
     $('selected').innerHTML=`<button class="back-list" id="back-list">${arrow} Satellite list</button>
-      <div class="sat-title"><h3>${escape(m.name)}</h3><button id="recentre" aria-label="Centre on satellite">${iconPath('M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M12 1V6M12 18V23M1 12H6M18 12H23M11 12H13')}</button></div>
+      <div class="sat-title"><h3>${escape(m.display)}</h3><button id="recentre" aria-label="Centre on satellite">${iconPath('M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M12 1V6M12 18V23M1 12H6M18 12H23M11 12H13')}</button></div>
       <p>NORAD ${m.id} · ${escape(m.cospar)}</p>
       ${desc.length?`<p class="categories">${desc.map(escape).join(' · ')}</p>`:''}
       <dl id="measurements"></dl>
@@ -244,9 +250,16 @@ export function startTracker(){
     }else if(msg.kind==='pass'&&msg.token===passReq){
       hero.update(msg.passes,city,ids.get(msg.id),mode);
     }else if(msg.kind==='focus'&&msg.token===focusReq&&msg.city===city.id&&active?.id===msg.id){
-      const p=msg.pass;
+      const p=msg.pass,w=msg.sighting;
       const desc=p?.continuous?'Continuously above 10° in this window':p?(p.start<=time?'Passing now':'Next pass · '+day(p.start)+' at '+hm(p.start))+' · '+Math.round(p.peak)+'° peak':'No pass found above 10° in the next 48 hours';
       $('next-prediction').textContent=desc;
+      if(msg.id===25544){
+        const note=document.createElement('span');
+        note.textContent=(p&&!p.possible?'Unlikely to see this pass. ':'')+(w?
+          'Possible sighting · '+sightingLabel(w)+' UK · '+dir(w.az1)+' at '+Math.round(w.el1)+'° to '+dir(w.az2)+' in clear skies.':
+          'No potential sighting found in the next seven days.');
+        $('next-prediction').append(note);
+      }
       viewer.focus(active,msg.points||[],false);
     }
   }

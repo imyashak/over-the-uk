@@ -72,7 +72,7 @@ const specs = {
   fit: {
     title: 'Fairing fit',
     question: 'Fairing clearance',
-    intro: 'Compare a packed box with the space inside a rocket. Rotate the view, then try the box on a different side.',
+    intro: 'The fairing protects the payload during launch. Test a packed box against its inside outline, then turn the box to try another side.',
     controls: `
       <fieldset class="tool-options">
         <legend>Rocket</legend>
@@ -83,7 +83,7 @@ const specs = {
           <span>${i ? 'Extended' : 'Standard'}</span>
         </label>`).join('')}
         </div>
-        <p id="lab-profile-note"></p><p id="lab-missing" hidden></p></fieldset>
+        <p id="lab-profile-note"></p><p id="lab-sample" role="status"></p><p id="lab-missing" hidden></p></fieldset>
       <div class="tool-dims">${numeric('width')}${numeric('depth')}${numeric('height')}</div>
       ${slider('height')}
       <p id="lab-verdict" aria-hidden="true"></p>
@@ -248,6 +248,7 @@ function wirePanel(section, spec) {
     }
     if(isFit){
       const mode=profile.value;
+      section.querySelector('#lab-sample').textContent=match()?'Example box · '+samples[mode].join(' × ')+' mm. Enter your packed dimensions here.':'Using the dimensions below. Mass is checked separately.';
       values.profile=mode==='electron'?form.elements.namedItem('profile').value:mode;
       section.querySelector('#lab-electron').hidden=mode!=='electron';
       section.querySelector('#lab-profile-note').textContent={
@@ -318,7 +319,7 @@ function wirePanel(section, spec) {
   });
   if(isFit){
     function choose(id){
-      const useSample=Object.values(samples).some(s=>fields.every((f,i)=>f.valueAsNumber===s[i]));
+      const useSample=match();
       const missing=section.querySelector('#lab-missing');
       missing.hidden=['electron','standard','extended','starship','falcon'].includes(id);
       missing.textContent=missing.hidden?'':'No outline here for the selected rocket. Showing Electron as a separate example.';

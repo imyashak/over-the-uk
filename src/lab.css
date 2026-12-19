@@ -36,7 +36,7 @@
 
 #pc-quick{display:none}
 @media(max-width:810px){
- .pc-form>p{display:none}
+ .pc-form>p{display:block}
  #pc-quick{display:block;font:600 14px/1.45 var(--sans);padding:8px 0;border-top:1px solid var(--line);color:var(--muted)}
  .pc-grid{padding-top:20px}
 }
@@ -60,7 +60,7 @@
 @media(prefers-reduced-motion:no-preference){.pc-manifest{transform-origin:0 50%;animation:pc-reveal .42s ease-out}@keyframes pc-reveal{from{transform:scaleX(.03)}}}
 @media(max-width:810px){
  #lab-verdict:not(:empty){display:block;margin-top:12px;font-size:14px;font-weight:650;color:var(--ink);border-top:1px solid var(--line);padding-top:10px}
- #fit .tool-intro{display:none}#fit .tool-entry h2{margin-bottom:18px}
+ #fit .tool-intro{display:block}#fit .tool-entry h2{margin-bottom:18px}
  .lab-packing{gap:0 14px}
 }
 @media(max-width:580px){
@@ -146,3 +146,9 @@
 
 .pc-mass-label{color:#c6d8e8;font-size:14px;font-weight:500;margin:15px 0 2px}
 @media(max-width:480px){.pc-mass-label{font-size:13px}}
+#lab-sample{font-size:14px;color:var(--frost);margin-top:8px}
+#pc-rows .pc-evidence{padding:22px 4px 14px;margin:0;color:var(--frost);font:540 18px/1.25 var(--ui)}
+.pc-launcher small{overflow-wrap:anywhere}
+@media(max-width:810px){
+ .pc-form>p,#fit .tool-intro{font-size:15px;line-height:1.44;margin-block:10px 16px}
+}

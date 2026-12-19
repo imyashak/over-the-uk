@@ -89,3 +89,48 @@ test('Identity match requires both identifiers. Launch agency, operator, locatio
   assert.deepEqual(filterSats([nova],sample,filter),[nova]);
   for(const delta of [{agency:'SpaceX'},{area:'land'},{area:'above'},{alt:'med'}])assert.equal(filterSats([nova],sample,{...filter,...delta}).length,0);
 });
+
+import {eventText,nightOf} from '../src/flyover.js';
+import {sightingLabel} from '../src/ui.js';
+import {nightPass} from '../src/orbits.js';
+// Fixed elements keep this case reproducible after a new live catalogue arrives.
+const decemberISS=init(readOrbit('ISS (ZARYA),1998-067A,2026-12-19T03:01:34.896576,15.49920572,.00069193,51.6317,104.7647,144.0649,216.0806,0,U,25544,999,60042,.70952265E-4,.3584E-4,0'));
+const reviewTime=Date.parse('2026-12-19T13:55:00Z');
+test('London ISS leaves shadow after peak. Hero, globe and calendar share the sighting interval',()=>{
+  const obs=observer(city),sat=decemberISS;
+  const p=predict(sat,obs,reviewTime,{visible:true})[0],w=p.sighting;
+  assert.equal(nightPass(sat,obs,p.best),false);
+  assert.equal(nightPass(sat,obs,w.start),true);
+  assert.ok(w.start>p.best&&w.finish<=p.finish&&w.finish-w.start>190000);
+  assert.equal(dir(p.az1),'W');assert.equal(dir(w.az1),'SE');assert.equal(Math.round(w.el1),76);
+  assert.equal(sightingLabel(w),'Sun 20 Dec · 05:40:50–05:44:03');
+  const testDB={byId:new Map([[25544,sat]])};
+  const focus=lookup(testDB,25544,city,reviewTime,'focus');
+  assert.equal(focus.pass.possible,false);assert.equal(hm(focus.pass.start),'04:01');
+  assert.deepEqual(focus.sighting,w);
+  assert.deepEqual(lookup(testDB,25544,city,reviewTime,'hero').passes.find(x=>x.possible).sighting,w);
+  const ics=eventText(sat,city,p,reviewTime);
+  assert.match(ics,/DTSTART:20261220T054050Z\r\nDTEND:20261220T054403Z/);
+  assert.match(ics,/Look south-east at 76°/);
+  assert.ok(ics.split('\r\n').every(l=>Buffer.byteLength(l)<=75));
+  assert.match(eventText(sat,city,focus.pass,reviewTime),/Unlikely to be visible/);
+});
+test('The observer’s location matters and an expired window cannot be suggested',()=>{
+  const obs=observer(locate('belfast'));
+  const p=predict(decemberISS,obs,reviewTime,{visible:true})[0];
+  assert.equal(hm(p.start),'05:36');
+  assert.equal(dir(p.sighting.az1),'SE');assert.equal(Math.round(p.sighting.el1),31);
+  const [later]=predict(decemberISS,obs,p.finish+1000,{visible:true});
+  assert.ok(later.sighting.start>p.finish);
+  assert.equal(nightOf(Date.parse('2026-03-29T09:00:00Z')),'28 Mar 2026');
+  assert.equal(nightOf(Date.parse('2026-03-29T11:00:00Z')),'29 Mar 2026');
+  assert.equal(nightOf(Date.parse('2026-10-25T01:00:00Z')),'24 Oct 2026');
+});
+test('Globe search matches the public names and ranks a station ahead of incidental matches',()=>{
+  const rows=[[99999,'SWISSCUBE'],[99998,'ISS OBJECT YS'],[25544,'ISS (ZARYA)'],[43619,'NOVASAR 1'],[101605,'ONEWEB-1001']].map(([id,name],i)=>metadata([id,name,'1998-067A',0],i));
+  const data=new Float32Array(rows.length*8).fill(400);
+  const first=q=>filterSats(rows,data,{area:'all',q})[0]?.id;
+  for(const q of ['ISS','International Space Station','iss zarya','25544','I.S.S.'])assert.equal(first(q),25544);
+  assert.equal(first('NovaSAR-1'),43619);assert.equal(first('oneweb 1001'),101605);
+  assert.equal(first('!!!!'),undefined);
+});

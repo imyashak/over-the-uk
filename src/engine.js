@@ -39,10 +39,11 @@ export function lookup(db,id,city,t,kind){
   if(kind==='focus'){
     const period=Math.min(sat.period,1440)*60000;
     const pass=predict(sat,obs,t,{days:2})[0];
-    return {pass,points:path(sat,obs,t-.15*period,t+.85*period,192),period:sat.period};
+    const sighting=id===25544?(pass?.sighting||predict(sat,obs,t,{days:7,visible:true})[0]?.sighting):undefined;
+    return {pass,sighting,points:path(sat,obs,t-.15*period,t+.85*period,192),period:sat.period};
   }
   const next=predict(sat,obs,t,{days:3,max:4}).filter(p=>!p.continuous);
-  const windows=id===25544?predict(sat,obs,t,{visible:true,days:7,max:2}):[];
+  const windows=id===25544?predict(sat,obs,t,{visible:true,days:7,max:6}):[];
   for(const x of windows)if(!next.some(p=>Math.abs(p.best-x.best)<2000))next.push(x);
   next.sort((a,b)=>a.start-b.start);
   return {passes:next.map(p=>{

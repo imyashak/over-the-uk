@@ -67,7 +67,7 @@ function totals(i) {
     <h2>${site.name}</h2>
     <p class="st-total"><span class="st-load">${site.records[0].count}</span> satellites on this flight</p>
     <p class="st-vehicle">${site.vehicle} rocket · ${site.agency}</p>
-    <p class="st-copy">${site.line}</p>`;
+    <p class="st-copy"><strong>About this site</strong> · ${site.line}</p>`;
 }
 
 function flightLog(site) {
@@ -272,11 +272,7 @@ export const html = `<div class="space-stories">
       <nav aria-label="Stories">
         ${Object.entries(topics).map(([key,label])=>`<a href="#${key}">${label}</a>`).join('')}
       </nav>
-      <label class="st-mobile">
-        <select aria-label="Choose a story">
-          ${Object.entries(topics).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}
-        </select> ${down}
-      </label>
+
     </div>
     ${launchMap}${history}${manufacturing}${costsStory}${future}
   </div>
@@ -287,7 +283,6 @@ export function mount(){
   if(!root || root.dataset.ready)return;
   const one = selector=>root.querySelector(selector);
   const all = selector=>Array.from(root.querySelectorAll(selector));
-  const current=one('.st-mobile select');
   const setPressed=(key,index)=>{
     all(`[data-st-group="${key}"] button`).forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.index)===index));
   };
@@ -303,6 +298,12 @@ export function mount(){
       one('#st-flight-list').innerHTML=flightLog(site);
     }
     one('#st-fact .st-load').textContent=flight.count;
+    one('#st-fact .st-vehicle').textContent=step.day+' · '+site.vehicle+' · '+site.agency;
+    const sameSite=site.records.indexOf(flight);
+    if(sameSite>0){
+      const local=site.records.slice(0,sameSite+1).reduce((sum,f)=>sum+f.count,0);
+      one('#st-fact .st-copy').textContent=`This was OneWeb’s ${['first','second','third','fourth','fifth','sixth','seventh','eighth'][sameSite]||'next'} flight from ${site.name}. The site had now sent ${local} of the network’s ${step.launched} satellites into orbit.`;
+    }else if(!changed)one('#st-fact .st-copy').innerHTML=`<strong>About this site</strong> · ${site.line}`;
     one('#st-flight').href='/archive/?mission='+flight.id;
     all('#st-flight-list a').forEach(a=>{
       if(a.href===one('#st-flight').href)a.setAttribute('aria-current','step');
@@ -333,7 +334,6 @@ export function mount(){
       if(a.hash==='#'+topic)a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
-    current.value=topic;
     if(topic==='map') player.restore(window.location.hash,site);
     else player.pause();
     if(focus) {
@@ -407,7 +407,6 @@ export function mount(){
   });
   one('#st-next').addEventListener('click',()=>showSite(place+1));
   one('#st-back').addEventListener('click',()=>showSite(place-1));
-  current.addEventListener('change',()=>navigate('#'+current.value));
   window.addEventListener('hashchange',()=>display());
   window.addEventListener('popstate',()=>display());
   display();

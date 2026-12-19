@@ -22,11 +22,11 @@ export const html=`
       <select id="target" aria-label="Choose spacecraft"><option value="25544">International Space Station</option><option value="43619">NovaSAR-1</option><option value="101605">OneWeb-1001</option></select>${down}
     </label>
     <h1 id="hero-h">A pass over<br>
-     <label class="place"><span id="city-name" aria-hidden="true">London</span><select id="place" aria-label="Choose your UK location">${locations}</select>${down}</label>
+     <label class="place"><span id="city-name" aria-hidden="true">London</span><select id="place" title="Choose the nearest UK location" aria-label="Choose your nearest UK location">${locations}</select>${down}</label>
     </h1>
     <div class="pass-info">
       <p id="pass-text" role="status">Finding the next pass above your horizon…</p>
-      <button type="button" class="more-times" id="more-times" disabled aria-haspopup="dialog">${iconPath('M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5ZM7 3V7M17 3V7M3 10H21M8 14H10M14 14H16M8 17H10')} <span>Pass schedule</span> ${arrow}</button>
+      <button type="button" class="more-times" id="more-times" disabled aria-haspopup="dialog">${iconPath('M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5ZM7 3V7M17 3V7M3 10H21M8 14H10M14 14H16M8 17H10')} <span id="schedule-label">Pass schedule</span> ${arrow}</button>
     </div>
     <div class="hero-actions">
       <button class="btn btn--primary" id="play" disabled type="button"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 1 15 8 2 15Z"/></svg><span>Play flyover</span></button>
@@ -38,13 +38,18 @@ export const html=`
     <div><label id="pass-time" for="scrubber">Flyover time</label><span id="pass-date"></span></div>
     <div id="pass-orbit"></div>
    </div>
-   <div class="ruler"><div id="progress"></div><input id="scrubber" type="range" min="0" max="1000" value="280" aria-label="Flyover time" disabled></div>
+   <div class="ruler"><div id="sighting-bar" hidden></div><div id="progress"></div><input id="scrubber" type="range" min="0" max="1000" value="280" aria-label="Flyover time" disabled></div>
    <div class="ticks"><span id="start-time"></span><span id="peak-time">Pass preview</span><span id="end-time"></span></div>
   </div>
  </div>
  <dialog id="schedule" aria-labelledby="schedule-title" class="ou-dialog"><div>
     <button type="button" id="close-schedule" class="dialog-x" aria-label="Close schedule">${x}</button>
     <p id="schedule-object"></p><h2 id="schedule-title">Pass schedule</h2>
+    <div id="night-guide"></div>
+    <div id="schedule-views" hidden role="group" aria-label="Choose schedule">
+      <button type="button" id="sightings-only">Possible sightings</button>
+      <button type="button" id="full-schedule">All listed passes</button>
+    </div>
     <div id="passes"></div>
     <p class="smallprint" id="visibility-note"></p><a href="/about/#predictions">How pass times work ${arrow}</a>
  </div></dialog>
@@ -69,6 +74,7 @@ export const html=`
     <div class="scope" role="group" aria-label="Satellite group">
      <button data-area="uk" aria-pressed="true">UK-linked</button><button data-area="above" aria-pressed="false">Above me</button><button data-area="land" aria-pressed="false">Over UK land</button><button data-area="all" aria-pressed="false">All</button>
     </div>
+    <p id="scope-help"></p>
     <div id="world">
 
       <canvas class="surface" aria-hidden="true"></canvas>
@@ -85,7 +91,7 @@ export const html=`
    <div class="browser-pane">
     <div id="explore-list">
       <div class="search-rail">
-       <label>${iconPath('M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5M16 16 21 21')}<input id="search-sat" type="search" placeholder="Name or catalogue ID" maxlength="120" aria-label="Find a satellite by name, NORAD or launch designation" autocomplete="off" maxlength="90"></label>
+       <label>${iconPath('M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5M16 16 21 21')}<input id="search-sat" type="search" placeholder="Name or catalogue ID"  aria-label="Find a satellite by name, NORAD or launch designation" autocomplete="off" maxlength="90"></label>
        <button id="filter-btn" type="button" aria-expanded="false" aria-controls="filters">${iconPath('M3 7H8M13 7H21M11 4A3 3 0 1 0 11 10A3 3 0 1 0 11 4M3 17H12M18 17H21M15 14A3 3 0 1 0 15 20A3 3 0 1 0 15 14')}<span>Filters</span></button>
       </div>
       <div id="filters" hidden>
@@ -93,7 +99,7 @@ export const html=`
        <label>Launch provider or agency<select id="agency"><option value="">Any</option></select></label>
        <label>Mission<select id="purpose"><option value="">Any</option></select></label>
        <label>Altitude<select id="altitude"><option value="">All heights</option><option value="low">Under 2,000 km</option><option value="med">2,000 to &lt;30,000 km</option><option value="high">30,000 km and up</option></select></label>
-       <p>Filters use documented links in the <a href="/archive/">archive</a>. Coverage varies by mission.</p>
+       <p>Filters use documented links in the <a href="/archive/">archive</a>. Only some records have a documented builder or operator.</p>
        <div><button type="button" id="clear-filters">Reset</button><button type="button" id="apply">Show results</button></div>
       </div>
       <div id="matches">

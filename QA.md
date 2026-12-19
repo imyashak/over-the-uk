@@ -1,4 +1,27 @@
-# Release checks · Over the UK 2.3.0
+# Release checks · Over the UK 2.3.1
+
+## Public and specialist review fixes · 19 December 2026
+
+- The flyover, globe and calendar now agree on the predicted ISS sighting window. A London regression covers a pass that emerges from shadow after its peak. With the fixed test elements the visible stretch is 05:40:50–05:44:03 UTC on 20 December. A separate Belfast case checks the lower opening elevation. These are model results for a fixed dataset.
+- Globe search recognises public names and catalogue numbers. The results distinguish the 10° cut-off, a possible sighting and a pass. Mobile visitors can browse the full Archive and Stories section menus.
+- Provider filters preserve all six additional satellite links on flights 2024-149, 2025-276 and 2026-227. The archive separates operating status, orbit-feed membership and documented UK construction, and explains the limits of coverage.
+- The Black Arrow replay gives Waxwing ignition a chapter. Ship and Booster have separate illustrations. OneWeb text follows the selected launch and readers can adjust playback speed. Payload comparisons distinguish evidence and orbit assumptions. The fairing tool explains sample dimensions and preserves custom ones.
+
+### Verification
+
+- `npm run verify` passed all 67 tests and checked 52 files, 960 record views and 1,857 internal targets. A separate local Vercel production build passed its checks and placed the backup CSV at `/api/snapshot.csv`, leaving `/api/orbits.csv` for the live function.
+- Chromium and WebKit covered 27 views at 320, 390, 768, 820, 1024 and 1440 CSS pixels. The interaction tests cover calendar export, search, filters, records, mobile navigation, replay, tools, dated data and feed failure. The separate Chromium tracker suite passed at 320, 390, 768 and 1440 pixels.
+- The 54 standard Chromium axe scans reported no violations under the selected rules. Additional checks covered the pass schedule, selected ISS, historical search and zoomed illustration states. With motion enabled at 390 and 1440 pixels, the first 40 Starship payload symbols cleared the exhaust. Pause and replay also passed.
+- These are local checks. Firefox, physical devices, screen readers and the hosted deployment remain unverified for this revision. The earlier automated Stories design assessment is recorded below and was not repeated.
+
+### Human retest
+
+The original reviews used two independent AI agents. Give new participants the following tasks without guiding them through the interface. Record where they hesitate, what they expect each number to mean and what answer they give.
+
+1. First-time visitor — Choose a nearby location. When and in which direction would you look for the ISS? Save the sighting and compare the calendar entry with the globe.
+2. Space specialist — Reconstruct flight 2024-149. Identify the launch provider, explain the UK connection for each listed satellite and show which sources support its operating status.
+
+## Previous checks · Over the UK 2.3.0
 
 ## Full redesign · 19 December 2026
 

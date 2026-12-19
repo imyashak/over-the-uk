@@ -18,6 +18,12 @@ export async function journeys({browser,watch,origin,shots}){
   await go('/');
   await p.waitForSelector('#timeline.on');
   await click('#more-times');
+  assert.match(await text('#night-guide'),/nearest listed location/);
+  if(await get('#full-schedule').isVisible()){
+    await active('#full-schedule');
+    await active('#sightings-only');
+    assert.match(await text('#passes'),/Full pass/);
+  }
   const download=p.waitForEvent('download');await click('[data-save]');
   const calendar=await download;
   assert.equal(calendar.suggestedFilename(),'pass-25544-london.ics');
@@ -43,7 +49,19 @@ export async function journeys({browser,watch,origin,shots}){
   await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+90,y-25,{steps:4});await p.mouse.up();
   for(const zoom of ['in','out','home'])await click('[data-zoom="'+zoom+'"]');
   for(const area of ['land','above','uk','all'])await active('[data-area="'+area+'"]');
+  assert.match(await text('#counts'),/at least 10°/);
   await click('#following');await click('#previous');
+  for(const q of ['International Space Station','ISS']){
+    await get('#search-sat').fill(q);
+    assert.equal(await get('#targets [data-cat]').first().getAttribute('data-cat'),'25544');
+  }
+  await click('[data-cat="25544"]');await get('#next-prediction span').waitFor();
+  assert.match(await text('#measurements'),/Orbital speed/);
+  await click('#back-list');await get('#search-sat').fill('Prospero');
+  if(await get('#targets .no-matches').count())assert.match(await get('#targets a').getAttribute('href'),/tab=satellites.*q=Prospero/);
+  await get('#search-sat').fill('NovaSAR-1');
+  assert.equal(await get('#targets [data-cat]').first().getAttribute('data-cat'),'43619');
+  await click('#list-reset');
   await click('#filter-btn');await get('#uk-link').selectOption('built');await click('#apply');
   assert.match(await text('#filter-btn'),/1/);
   await click('#list-reset');await get('#search-sat').fill('nonsuchspacecraft');
@@ -69,7 +87,9 @@ export async function journeys({browser,watch,origin,shots}){
   await click('#back-list');assert.ok(!p.url().includes('sat='));
   console.log('Flyover, calendar, city, timeline, globe, filters, deep links passed');
   await go('/#black-arrow');
-  await active('[data-scene="2"]');
+  await active('[data-scene="2"]');await active('[data-scene="4"]');
+  assert.match(await text('#ba-name'),/third stage/);
+  assert.match(await text('#ba-duration'),/^Replay · 00:14 \/ 00:18$/i);
   await get('#ba-seek').fill('1000');assert.match(await text('#ba-play'),/Replay/);
   await click('#ba-rewind');assert.equal(await get('#ba-seek').inputValue(),'0');
   await click('#ba-play');assert.match(await text('#ba-play'),/Pause/);await click('#ba-play');
@@ -85,7 +105,15 @@ export async function journeys({browser,watch,origin,shots}){
   await active('[data-light]');await active('[data-rocket="electron"]');
   await go('/archive/?vehicle=starship');await active('[data-zoom="1"]');
   await get('[data-zoom="1"]').press('ArrowRight');assert.equal(await get('[data-zoom="2"]').getAttribute('aria-pressed'),'true');
-  await go('/archive/');
+  assert.equal(await get('.ar-cutaway use').getAttribute('href'),'#arShipBooster');
+  await go('/archive/?tab=satellites&on=2024-149');
+  await get('select[name=by]').selectOption('spacex');
+  assert.equal(await get('.ar-row').count(),2);
+  await click('.ar-row[href*="sat=60470"]');assert.match(await text('main'),/Transporter-11/);
+  await go('/archive/?tab=satellites&listed=active');
+  await get('select[name=status]').selectOption('Standby');
+  assert.equal(await get('.ar-row').count(),3);
+  await go('/archive/');assert.equal(await get('.ar-trails li').count(),3);
   await active('[data-rocket="soyuz"]');await click('#ar-change');await get('[data-slot="0"]').selectOption('electron');
   assert.equal(await get('[data-rocket="electron"]').count(),1);
   await go('/archive/?tab=satellites');await get('main [name="q"]').fill('43619');
@@ -101,7 +129,12 @@ export async function journeys({browser,watch,origin,shots}){
   await click('.ar-locations [data-region=vandenberg]');assert.equal(await get('.ar-row').count(),8);
   await p.reload();assert.equal(await get('.ar-row').count(),8);
   await go('/stories/');
+  assert.equal(await get('#st-pace').inputValue(),'12000');
+  await get('#st-pace').selectOption('6000');
   const firstHref=await get('#st-flight').getAttribute('href');
+  await get('#st-scrub').fill('3');
+  assert.match(await text('#st-fact'),/21 Mar 2020/);
+  assert.doesNotMatch(await text('#st-fact'),/February/);
   await get('#st-scrub').fill('21');assert.notEqual(await get('#st-flight').getAttribute('href'),firstHref);
   await p.reload();assert.equal(await get('#st-scrub').inputValue(),'21');
   await click('#st-reset');assert.equal(await get('#st-flight').getAttribute('href'),firstHref);
@@ -130,6 +163,7 @@ export async function journeys({browser,watch,origin,shots}){
   assert.equal(await get('#pc-config').inputValue(),'1');
   await click('#pc-notes [data-fairing]');await p.waitForSelector('#tt-profile');
   assert.equal(await get('#tt-profile').inputValue(),'starship');
+  assert.match(await text('#lab-sample'),/Example box/);
   await click('#lab-flip');assert.equal(await text('#fit .tool-value'),'Too wide');
   await active('button[data-view="section"]');assert.equal(await get('#lab-angle').isVisible(),false);
   await active('button[data-view="3d"]');await get('#lab-angle').fill('72');
@@ -177,13 +211,18 @@ export async function journeys({browser,watch,origin,shots}){
   assert.equal(await m.locator('#ld-rack a').count(),3);
   await m.tap('[data-shift="-1"]');assert.match(await m.innerText('#ld-range'),/16–18/);
   for(const [tab,count] of [['providers',3],['sites',2]]){
-    await m.selectOption('#ar-jump',tab);
+    await m.tap('.ar-nav a[href*="tab='+tab+'"]');
     await m.tap('.ar-country a[href*="country=uk"]');
     assert.equal(await m.locator('.ar-row').count(),count);
     await m.reload();
-    assert.equal(await m.inputValue('#ar-jump'),tab);
+    assert.equal(await m.locator('.ar-nav a[aria-current]').getAttribute('href'),'/archive/?tab='+tab);
     assert.equal(await m.locator('.ar-row').count(),count);
   }
+  await m.goto(origin+'/stories/');
+  assert.equal(await m.locator('.st-nav nav a:visible').count(),5);
+  await m.tap('.st-nav a[href="#history"]');await m.waitForSelector('#history h1');
+  await m.goto(origin+'/tools/');assert.ok(await m.locator('.pc-form>p').first().isVisible());
+  await m.tap('.tool-nav a[href="#fit"]');await m.waitForSelector('#fit .tool-intro');
   await phone.close();
   const failure=await browser.newPage();
   failure.setDefaultTimeout(11500);

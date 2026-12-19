@@ -215,3 +215,28 @@ test('OneWeb shares use the complete launch manifest, including since-retired sa
   }
   assert.doesNotMatch(render('compare=electron,starship,falcon-9&select=starship'),/ar-share/);
 });
+
+import {metadata} from '../src/registry.js';
+test('Co-passengers remain discoverable by provider and mission without changing editorial counts',()=>{
+ const other=satellites.filter(s=>s.flight&&!s.record);
+ assert.deepEqual(other.map(s=>s.norad).sort((a,b)=>a-b),[60470,66689,66744,66745,66767,100900]);
+ for(const s of other){
+   const id=flightId(s),m=find('mission',id);
+   assert.equal(m.provider,'spacex');
+   assert.deepEqual(get('satellites','on='+id+'&by=spacex'),get('satellites','on='+id));
+   assert.ok(get('missions','q='+s.norad).includes(m));
+   assert.ok(render('sat='+s.norad).includes('mission='+m.id));
+   assert.equal(metadata([s.norad,s.name,s.international_id,0],0).agency,'SpaceX');
+   assert.ok(m.passengers.includes(s)&&!m.payloads.includes(s));
+ }
+ assert.equal(satellites.filter(s=>s.flight).length,710);
+});
+test('Operating status, archive evidence and orbit-feed membership filter independently',()=>{
+ for(const [status,n] of [['Operational',805],['Partly operational',14],['Standby',3]]){
+   assert.equal(get('satellites','listed=active&status='+encodeURIComponent(status)).length,n);
+ }
+ assert.ok(get('satellites','listed=inactive&status=Operational').some(s=>s.norad===57483));
+ assert.match(render('tab=satellites'),/16 of 882/);
+ assert.match(render('sat=57483'),/separate records/);
+ assert.match(render('vehicle=starship'),/while still attached/);
+});

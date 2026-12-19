@@ -40,3 +40,8 @@
 #ba-seek::-moz-range-thumb{background:#ffcf9f;border:2px solid #07101c;border-radius:50%;width:15px;height:15px}
 @media(max-width:1080px){.ba-layout{column-gap:5%;grid-template-columns:52% 43%}.ba-intro h2{font-size:5vw}.ba-info{margin-top:22px;padding-top:17px}.ba-info p{font-size:15px}.ba-dateline{font-size:11px}}
 @media(max-width:800px){.ba-layout{max-width:580px;display:flex;flex-direction:column;padding-block:48px}.ba-intro,.ba-info,.ba-screen{width:100%}.ba-intro h2{font-size:clamp(39px,9.25vw,60px);margin:14px 0;max-width:17ch}.ba-intro p:nth-child(3){font-size:16px}.ba-actions{margin-top:19px}.ba-screen{margin-top:22px}.ba-info>div:last-child{gap:0 16px}.ba-info a{font-size:14px}.ba-track{padding-top:5px}.ba-readout,#ba-duration{font-size:12px}.ba-index button{font-size:clamp(12px,3.36vw,15px)}.ba-info p{min-height:auto}.ba-dateline{font-size:clamp(9px,2.55vw,12px)}.ba-dateline span{margin-inline:3px}#ba-seek{margin:0}.ba-mark{font-size:9px;left:8px;bottom:6px}}
+@media(max-width:460px),(min-width:801px) and (max-width:935px){
+ .ba-index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+ .ba-index button{font-size:14px}
+ .ba-readout{flex-wrap:wrap}
+}

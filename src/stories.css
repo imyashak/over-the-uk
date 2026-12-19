@@ -821,3 +821,11 @@
 
 /* Let the chapter photograph occupy the full viewport with text on the page margins. */
 .space-stories .st-chapter .st-lead,.space-stories #map .st-lead{width:100vw;margin-inline:calc((100% - 100vw)/2);padding-inline:calc((100vw - 100%)/2);overflow:hidden}
+.space-stories .st-transport{grid-template-columns:92px minmax(0,1fr) 96px 44px;gap:12px}
+.space-stories #st-pace{min-height:44px;padding:0 6px;font:500 14px var(--ui);color:white;background:#112c48;border:1px solid #49647f;border-radius:6px}
+@media(max-width:560px){
+ .space-stories .st-transport{grid-template-columns:1fr 1fr 44px;gap:2px 10px;margin-top:2px}
+ .space-stories .st-ruler{grid-column:1/-1;grid-row:1}
+ .space-stories #st-scrub{min-height:44px}
+ .space-stories #st-pace{padding:0 2px}
+}

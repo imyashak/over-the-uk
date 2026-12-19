@@ -162,7 +162,7 @@ export const capacities = [
       figure('leo', 27200, 'Reference · circular 200 km, 28.7°', vulcan, 'ULA · Vulcan performance'),
       figure('leo', 25800, 'ISS orbit · circular 407 km, 51.6°', vulcan, 'ULA · Vulcan performance'),
       figure('leo', 23900, 'Polar · circular 200 km, 90°', vulcan, 'ULA · Vulcan performance'),
-      figure('sso', 22300, 'VC6L long fairing · circular 555 km, 98.75°',
+      figure('sso', 22300, 'ULA reference case · VC6L long fairing · circular 555 km, 98.75° · compare only at these conditions',
         'https://www.ulalaunch.com/docs/default-source/rockets/2023_vulcan_user_guide.pdf#page=20', 'ULA · Vulcan guide, table 2.2.2-1'),
       figure('gto', 14500, 'Six boosters · 185 × 35,786 km, 27°', vulcan, 'ULA · Vulcan performance')
     ]

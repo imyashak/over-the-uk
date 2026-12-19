@@ -49,7 +49,7 @@ export const additionalDrawings=`
  <path d="M17 1129V1214" fill="none" stroke="#b1b7bc" stroke-width="2"/>
 </g>
 <g id="arShipBell"><path d="M0 0H9L11 20H-2Z" fill="url(#arNozzle)" stroke="#0f1420" stroke-width=".6"/></g>
-<g id="drawing-starship">
+<g id="arShipBody">
  <use href="#arShipFin"/><use href="#arShipFin" transform="translate(128 0) scale(-1 1)"/>
  <use href="#arTank" fill="url(#arSteel)" stroke="#566474" stroke-width="1.2"/>
  <use href="#arTank" fill="url(#arRings)" opacity=".85"/>
@@ -58,6 +58,8 @@ export const additionalDrawings=`
  <path d="M26 109Q26 161 26 170H81M27 180H82M19 234H86M19 239H86M19 355H85M19 468H83" fill="none" stroke="#203048" stroke-width="2.4" opacity=".75"/>
  <path d="M35 185H78Q80 185 80 188V196H33V188Q33 185 35 185Z" fill="#233244"/>
  <path d="M35 188H76M35 191H76" stroke="#b7cad3" stroke-width="1.1"/>
+</g>
+<g id="arShipBooster">
  <path d="M19 478H109V1226H19Z" fill="url(#arSteel)" stroke="#38424c" stroke-width="1"/>
  <path d="M19 478H109V1226H19Z" fill="url(#arRings)"/>
  <path d="M19 486H109V516H19Z" fill="url(#arSlots)"/>
@@ -76,6 +78,13 @@ export const additionalDrawings=`
  <use href="#arShipBell" x="21" y="1224"/><use href="#arShipBell" x="34" y="1224"/><use href="#arShipBell" x="47" y="1224"/>
  <use href="#arShipBell" x="60" y="1224"/><use href="#arShipBell" x="73" y="1224"/><use href="#arShipBell" x="86" y="1224"/><use href="#arShipBell" x="99" y="1224"/>
 </g>
+<g id="arShipUpper">
+ <use href="#arShipBody"/>
+ <path d="M21 478H107V488H21Z" fill="url(#arCeramic)"/>
+ <path d="M27 488H41L45 512H23ZM57 488H71L75 512H53ZM87 488H101L105 512H83Z" fill="url(#arNozzle)" stroke="#243142" stroke-width="1.2"/>
+ <path d="M24 508H44M54 508H74M84 508H104" stroke="#aabcca" stroke-width="2"/>
+</g>
+<g id="drawing-starship"><use href="#arShipBody"/><use href="#arShipBooster"/></g>
 <g id="arHeavyBooster">
  <path d="M3 339V288Q3 268 21 239Q40 268 40 288V685H3Z" fill="url(#oSilver)" stroke="#748292"/>
  <path d="M3 273H40V289H3Z" fill="url(#oCarbon)"/>

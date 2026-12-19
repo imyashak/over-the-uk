@@ -245,6 +245,12 @@ for(const m of missions) {
   m.flightOrg=m.provider==='nsil'?'isro':m.provider;
   for(const s of m.payloads) s.record=m.id;
 }
+// Campaign totals count selected payloads. Derive passenger links separately.
+for(const s of satellites){
+  const m=lookup.get('mission').get(flightId(s));
+  if(m?.launchId===flightId(s)&&m.date===s.launch_date&&m.site===s.site)s.flight=m.id;
+}
+for(const m of missions)m.passengers=satellites.filter(s=>s.flight===m.id);
 lookup.get('site').set('florida',lookup.get('site').get('cape-canaveral'));
 lookup.get('provider').set('rocket-factory-augsburg',lookup.get('provider').get('rfa'));
 export function find(type,id){return lookup.get(type)?.get(String(id))}
@@ -273,20 +279,20 @@ const rowText = m=>[m.name,m.launchId,m.connection,m.date,m.num?'OneWeb flight '
   find('provider',m.provider).name,find('provider',m.flightOrg).name,find('site',m.site).name,m.note];
 const indexes=new Map();
 for(const m of missions){
-  indexes.set(m,[...rowText(m),...(m.lost||[]),...m.payloads.flatMap(s=>[s.name,s.norad,s.international_id])].map(norm));
+  indexes.set(m,[...rowText(m),...(m.lost||[]),...m.passengers.flatMap(s=>[s.name,s.norad,s.international_id])].map(norm));
 }
 for(const s of satellites){
-  const m=find('mission',s.record);
+  const m=find('mission',s.flight);
   indexes.set(s, [s.name,s.norad,s.international_id,s.operator,s.purpose,s.oneweb_batch_id,s.launch_date,find('site',s.site)?.name,...(m?rowText(m):[])].map(norm));
 }
 export function filtered(tab,params){
   const q=norm(params.get('q'));
-  const by=params.get('by'),kind=params.get('kind'),linked=params.get('linked'),listed=params.get('listed'),where=params.get('where'),on=params.get('on');
+  const status=params.get('status'),by=params.get('by'),kind=params.get('kind'),linked=params.get('linked'),listed=params.get('listed'),where=params.get('where'),on=params.get('on');
   const include=row=>!q||indexes.get(row).some(v=>v.includes(q));
   const byAgency=m=>!by||m?.provider===by||m?.flightOrg===by;
   if(tab==='missions')return missions.filter(m=>include(m)&&byAgency(m)&&(!where||m.site===where)&&
     (!kind||(kind==='oneweb'?!!m.num:kind==='uk'?['skyrora','black-arrow'].includes(m.provider):kind==='domestic'?m.site==='cornwall':kind==='attempt'?m.outcome!=='Reached orbit':!m.num)));
-  return satellites.filter(s=>include(s)&&byAgency(find('mission',s.record))&&(!on||flightId(s)===on)&&(!where||s.site===where)&&
+  return satellites.filter(s=>include(s)&&(!status||s.status===status)&&byAgency(find('mission',s.flight))&&(!on||flightId(s)===on)&&(!where||s.site===where)&&
     (!linked||({__proto__:null,built:s.built,register:s.cap2207_pdf_page,supplement:s.cap2208_pdf_page,code:s.owner_code==='UK',operator:s.operator})[linked])&&
     (!listed||({__proto__:null,active:s.in_active_csv,inactive:!s.in_active_csv&&!s.decay_date,decayed:s.decay_date})[listed]));
 }

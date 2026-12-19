@@ -56,6 +56,7 @@ export const controls=`<div class="st-player" role="group" aria-label="OneWeb la
       <input type="range" min="1" max="${nr}" step="1" value="1" id="st-scrub"
         aria-label="OneWeb flight" aria-valuetext="${scrubLabel(campaign[0])}">
     </div>
+    <select id="st-pace" aria-label="Time per flight"><option value="12000">12s each</option><option value="6000">6s each</option><option value="2000">2s each</option></select>
     <button type="button" id="st-reset" aria-label="Reset to the first flight" title="Reset to the first flight">${resetIcon}</button>
   </div>
 </div>`;
@@ -109,8 +110,11 @@ export function connectReplay(one,all,onFlight) {
   button.addEventListener('click',()=>{
     if(timer!==null) return pause();
     if(last())render(campaign[0]);
-    timer=setInterval(()=>render(campaign[current.index+1],'play'),1850);
+    timer=setInterval(()=>render(campaign[current.index+1],'play'),+one('#st-pace').value);
     syncButton();
+  });
+  one('#st-pace').addEventListener('change',()=>{
+    if(timer!==null){pause();button.click()}
   });
   one('#st-reset').addEventListener('click',()=>render(campaign[0]));
   slider.addEventListener('pointerdown',pause);

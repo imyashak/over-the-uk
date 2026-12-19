@@ -10,6 +10,13 @@ export const day=time({day:'numeric',month:'short',weekday:'short'});
 export const stamp=time({day:'numeric',month:'short',year:'numeric'});
 export const hm=time({hour:'2-digit',minute:'2-digit',hour12:false});
 export const hms=time({hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+export const nearestSecond=t=>Math.round(t/1000)*1000;
+export const watchTime=t=>hms(nearestSecond(t));
+export function sightingLabel(w){
+  const a=nearestSecond(w.start),b=nearestSecond(w.finish);
+  const end=day(a)===day(b)?'':day(b)+' ';
+  return day(a)+' · '+hms(a)+'–'+end+hms(b);
+}
 export const dir=a=>['N','NE','E','SE','S','SW','W','NW'][Math.round(a/45)%8];
 export const words=a=>['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(a/45)%8];
 export function countDown(seconds){

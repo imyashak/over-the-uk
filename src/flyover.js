@@ -1,9 +1,31 @@
-import {$,day,stamp,hm,hms,words,countDown,arrow,escape,fmt,dir} from './ui.js';
+import {$,day,stamp,hm,watchTime,nearestSecond,sightingLabel,words,countDown,fmt,dir} from './ui.js';
 import {icon} from './illustrations.js';
 import {project} from './orbits.js';
+// A UK observing night runs from local noon to the next local noon.
+// Shift calendar labels, not UTC timestamps, across daylight-saving changes.
+const localHour=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',hourCycle:'h23'});
+export function nightOf(t){
+  const hour=+localHour.format(t);
+  // Anchor in the afternoon of the appropriate date, away from clock changes.
+  return stamp(t+(hour<12?-9-hour:15-hour)*3600000);
+}
+const direction=w=>dir(w.az1)+' to '+dir(w.az2);
+const look=w=>'Look '+words(w.az1)+' at '+Math.round(w.el1)+'°';
+export function eventText(object,city,p,now){
+  const stampUTC=t=>new Date(nearestSecond(t)).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const station=object.id===25544,w=station&&p.sighting,slot=w||p;
+  const title=station?'ISS':object.name.replace(/[^\w -]/g,'');
+  const note=w?`Possible in clear skies. ${look(w)}. Ends ${words(w.az2)} at ${Math.round(w.el2)}°. Times are estimates.`:
+    (station?'Unlikely to be visible. ':'May be too faint to see. ')+`Above 10 degrees from ${direction(p)}. Peak ${Math.round(p.peak)} degrees.`;
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Over the UK//Satellite pass//EN','BEGIN:VEVENT',
+    'UID:'+object.id+'-'+p.best+'-'+city.id+'@over-the-uk','DTSTAMP:'+stampUTC(now),'DTSTART:'+stampUTC(slot.start),
+    'DTEND:'+stampUTC(slot.finish),'SUMMARY:'+title+' pass over '+city.name,'DESCRIPTION:'+note,
+    'END:VEVENT','END:VCALENDAR',''];
+  return lines.map(line=>line.replace(/(.{65})(?=.)/gu,'$1\r\n ')).join('\r\n');
+}
 export function flyover(){
   const play=$('play'),slider=$('scrubber'),ship=$('ship'),schedule=$('schedule');
-  let passes=[],city,object,pass,animation,portion=.28,clock,previousSelection,focus=0;
+  let passes=[],city,object,pass,animation,portion=.28,clock,focus=0;
   function place(node,[x,y]){
     node.style.left=x/8.2+'%';node.style.top=y/6.2+'%';
   }
@@ -17,10 +39,10 @@ export function flyover(){
     const track=pass.points,k=portion*(track.length-1),i=Math.min(track.length-2,Math.floor(k)),p=track[i].map((n,j)=>n+(track[i+1][j]-n)*(k-i));
     const t=pass.from+portion*(pass.to-pass.from);
     const target=project(p);place(ship,target);
-    $('pass-time').textContent='Preview · '+hms(t);
+    $('pass-time').textContent='Preview · '+watchTime(t);
     $('pass-date').textContent=stamp(t)+' · UK time';
     $('pass-orbit').innerHTML=`<b>${fmt(Math.round(p[2]))}</b> km altitude <span>·</span> <b>${p[5].toFixed(2)}</b> km/s`;
-    slider.setAttribute('aria-valuetext',hms(t)+' UK time');
+    slider.setAttribute('aria-valuetext',watchTime(t)+' UK time');
     slider.value=Math.round(portion*1000);
     $('progress').style.width=portion*100+'%';
   }
@@ -34,13 +56,23 @@ export function flyover(){
     ship.style.setProperty('--tilt',(tilt>90?tilt-180:tilt< -90?tilt+180:tilt)+'deg');
     ship.innerHTML=icon(object.id===25544?0:1);
     const station=object.id===25544;
-    const desc=station?(pass.possible?'It may be visible in clear skies.':'This pass is unlikely to be visible.'):'It may be too faint to see by eye.';
+    const w=station&&pass.sighting;
     const prefix=clock.replay?'Replay · ':'';
-    $('pass-text').innerHTML=`<strong>${prefix}${day(pass.start)} · Starts ${hm(pass.start)} UK</strong> <span id="wait-time"></span><br>${station&&pass.possible?'Look '+words(pass.az1)+'. ':''}${station?'The station':'The satellite'} reaches <b>${Math.round(pass.peak)}°</b> above the horizon at <b>${hm(pass.best)}</b>. ${desc}`;
+    const desc=w?`${look(w)}. In clear skies you may see a light moving ${words(w.az2)}.`:
+      `Peak ${Math.round(pass.peak)}° at ${hm(pass.best)}. ${station?'Unlikely to be visible.':'It may be too faint to see by eye.'}`;
+    const when=w?`${sightingLabel(w)} UK`:`${day(pass.start)} · Starts ${hm(pass.start)} UK`;
+    $('pass-text').innerHTML=`<strong>${prefix}${when}</strong> <span id="wait-time"></span><br>${desc}`;
+    $('schedule-label').textContent=station&&!clock.replay?'What can I see tonight?':'Pass schedule';
+    const bar=$('sighting-bar');
+    bar.hidden=!w;
+    if(w){
+      bar.style.left=100*(w.start-pass.from)/(pass.to-pass.from)+'%';
+      bar.style.width=100*(w.finish-w.start)/(pass.to-pass.from)+'%';
+    }
     $('start-time').textContent=hm(pass.from);$('peak-time').textContent='Peak '+hm(pass.best);$('end-time').textContent=hm(pass.to);
     slider.disabled=play.disabled=$('more-times').disabled=false;
     $('timeline').classList.add('on');ship.hidden=false;
-    position(station ? .27 : .23);label(false);
+    position(w?(w.start-pass.from)/(pass.to-pass.from):station ? .27 : .23);label(false);
   }
   function clear(message){
     stop();passes=[];pass=null;
@@ -51,29 +83,53 @@ export function flyover(){
     $('timeline').classList.remove('on');
   }
   function calendar(p){
-    const stampUTC=t=>new Date(t).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
-    const title=object.id===25544?'ISS':object.name.replace(/[^\w -]/g,'');
-    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Over the UK//Satellite pass//EN','BEGIN:VEVENT',
-      'UID:'+object.id+'-'+p.best+'-'+city.id+'@over-the-uk','DTSTAMP:'+stampUTC(Date.now()),'DTSTART:'+stampUTC(p.start),
-      'DTEND:'+stampUTC(p.finish),'SUMMARY:'+title+' pass over '+city.name,'DESCRIPTION:Estimated. Look '+words(p.az1)+'. Peak elevation '+Math.round(p.peak)+' degrees.',
-      'END:VEVENT','END:VCALENDAR',''];
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([eventText(object,city,p,Date.now())],{type:'text/calendar;charset=utf-8'}));
     a.download='pass-'+object.id+'-'+city.id+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
   }
   $('more-times').onclick=()=>{
     stop();
-    $('schedule-title').textContent='Passes over '+city.name;
-    $('schedule-object').textContent=$('target-name').textContent+' · UK time';
-    $('passes').innerHTML=passes.map((p,i)=>`<div class="schedule-entry" ${i===focus?'data-chosen':''}>
-    <button data-show="${i}"><b>${day(p.start)} · ${hm(p.start)} – ${hm(p.finish)}</b>
-    <span>${dir(p.az1)} to ${dir(p.az2)} · Peak ${Math.round(p.peak)}°${object.id===25544&&p.possible?' · Potential sighting':''}</span></button>
-    ${clock.replay?'':`<button data-save="${i}" aria-label="Save ${hm(p.start)} pass on ${day(p.start)} to calendar">Save .ics</button>`}</div>`).join('');
-    $('visibility-note').textContent=(clock.replay?'Dated replay. ':'')+'Choose a pass to preview it. Times cover the part above 10°.'+(object.id===25544?' Potential sightings include passes with a sunlit station and a dark sky at the peak, up to seven days ahead. Clouds can hide it.':' Small satellites can be too faint to see by eye.');
+    const station=object.id===25544;
+    const now=clock.replay?clock.start:Date.now();
+    const valid=passes.map((p,i)=>({p,i,w:station&&p.sighting?.finish>now?p.sighting:null})).filter(row=>row.p.finish>now);
+    const possible=valid.filter(row=>row.w);
+    const tonight=possible.filter(({w})=>nightOf(Math.max(w.start,now))===nightOf(now));
+    const next=tonight[0]||possible[0];
+    $('schedule-title').textContent=(station?'Spot the ISS in ':'Passes over ')+city.name;
+    $('schedule-object').textContent=(clock.replay?'Dated replay · ':'')+$('target-name').textContent+' · UK time';
+    const morning=+localHour.format(now)<12;
+    const evening=possible.find(({w})=>nightOf(w.start)===stamp(now));
+    $('night-guide').innerHTML=station?`<h3>${clock.replay?'On this date':morning?'Before noon':'Tonight and overnight'}</h3>
+      ${tonight.length?'':'<p>No remaining sighting expected before noon.</p>'}
+      ${next?`<p><b>${tonight.length?'Possible sighting':'Next chance'}<br>${sightingLabel(next.w)}</b></p>
+      <p>${look(next.w)}. Follow the steady light towards the ${words(next.w.az2)}. Straight up is 90°.</p>`:'<p>No sighting found in the seven-day forecast.</p>'}
+      ${morning&&!clock.replay?`<p><b>Tonight</b> · ${evening?sightingLabel(evening.w):'No sighting expected overnight.'}</p>`:''}
+      <p>Use the nearest listed location. Clouds and buildings can block the view.</p>`:'';
+    const entry=({p,w,i})=>`<div class="schedule-entry" ${i===focus?'data-chosen':''}>
+      <button data-show="${i}"><b>${w?sightingLabel(w):day(p.start)+' · '+hm(p.start)+' – '+hm(p.finish)}</b>
+      <span>${w?`${direction(w)} · Starts ${Math.round(w.el1)}° up`:direction(p)+' · Peak '+Math.round(p.peak)+'°'+(station?' · Unlikely to see':'')}</span>
+      ${w?`<span>Full pass · ${hm(p.start)} – ${hm(p.finish)} · Peak ${Math.round(p.peak)}°</span>`:''}</button>
+      ${clock.replay?'':`<button data-save="${i}" aria-label="Add ${watchTime((w||p).start)} on ${day((w||p).start)} to calendar">Add to calendar</button>`}</div>`;
+    const tabs=$('schedule-views');
+    tabs.hidden=!possible.length;
+    const setView=all=>{
+      $('sightings-only').setAttribute('aria-pressed',!all);
+      $('full-schedule').setAttribute('aria-pressed',all);
+      $('passes').innerHTML=(all?valid:possible).map(entry).join('');
+    };
+    $('sightings-only').onclick=()=>setView(false);
+    $('full-schedule').onclick=()=>setView(true);
+    setView(!possible.length);
+    $('visibility-note').textContent='Select a time to preview the pass above 10°.'+(station?' The highlighted part of the timeline and calendar times for sightings cover the sunlit stretch under a dark sky.':' Small satellites can be too faint to see by eye. Choose your closest location for an estimate.');
     schedule.showModal();
+    schedule.scrollTop=0;
   };
   $('passes').onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.save!=null)calendar(passes[+b.dataset.save]);
+    if(b.dataset.save!=null){
+      const p=passes[+b.dataset.save];
+      if((p.sighting||p).finish>Date.now())calendar(p);
+      else b.textContent='Ended';
+    }
     if(b.dataset.show!=null){show(+b.dataset.show);tick();schedule.close()}
   };
   $('close-schedule').onclick=()=>schedule.close();
@@ -91,9 +147,10 @@ export function flyover(){
   function tick(){
     if(!pass)return;
     const now=clock.replay?clock.start:Date.now();
-    const label=clock.replay?'':now>pass.finish?'Past pass':countDown((pass.start-now)/1000);
+    const slot=pass.sighting||pass;
+    const label=clock.replay?'':now>slot.finish?'Ended':countDown((slot.start-now)/1000);
     if($('wait-time').textContent!==label)$('wait-time').textContent=label;
-    return now>pass.finish&&!animation&&!schedule.open;
+    return now>slot.finish&&!animation&&!schedule.open;
   }
   return {tick,clear,stop,prepare(location){
     clear('Finding the next pass above your horizon…');
@@ -106,7 +163,7 @@ export function flyover(){
     if(!rows?.length)return clear('No reliable pass was found in the next three days. Choose another spacecraft.');
     clock=mode;city=location;object=info;passes=rows;
     const visible=object.id===25544?passes.findIndex(p=>p.possible):-1;
-    const initial=visible>=0&&passes[visible].start-passes[0].start<24*3600000?visible:0;
+    const initial=visible>=0?visible:0;
     show(initial);tick();
   }};
 }

@@ -58,7 +58,7 @@ function notes({m,f}){
  return `<div class="pc-sources"><p>${esc(m.note)} ${m.noteSource?source(m.noteSource,'Flight record'):''}</p>
  <p>${f?esc(f.condition)+' · '+source(f.source,f.label):source(m.source,m.provider)}</p></div>
  <div class="pc-links"><a href="/archive/?vehicle=${m.id}">Rocket profile ${arrow}</a>
- ${['starship','electron','falcon-heavy','falcon-9'].includes(m.id)?`<a href="#fit" data-fairing="${m.id==='electron'?'standard':m.id==='starship'?'starship':'falcon'}">Test dimensions ${arrow}</a>`:''}</div>`;
+ ${['starship','electron','falcon-heavy','falcon-9'].includes(m.id)?`<a href="#fit" data-fairing="${m.id==='electron'?'standard':m.id==='starship'?'starship':'falcon'}">Test example dimensions ${arrow}</a>`:''}</div>`;
 }
 const initial=compare(defaults).find(x=>x.m.id==='starship');
 function rows(data,plan,scope){
@@ -68,14 +68,18 @@ function rows(data,plan,scope){
  const select=(row)=>{
   const {m,f,stats,variants}=row;
   return `<button type="button" class="pc-row" data-inspect="${m.id}" data-config="${row.index}" aria-pressed="${plan.vehicle===m.id&&row.index===plan.config}">
-    <span class="pc-launcher"><b>${esc(m.name)}</b><small>${esc(m.provider)}${variants.length>1?' · '+esc(f.condition):''}</small></span>
+    <span class="pc-launcher"><b>${esc(m.name)}</b><small>${esc(m.provider)}${f?' · '+destinations[f.orbit][1]+' · '+esc(f.condition):''}</small></span>
     <span class="pc-reference">${reference(f)}<small>${tag(f)}${variants.length>1?' · '+variants.length+' options':''}</small></span>
     <span class="pc-bar" aria-hidden="true"><i style="width:${100*(f?.kg||0)/max}%"></i></span>
     <span class="pc-answer">${verdict(stats)}</span>${arrow}</button>`;
  };
  const missing=displayed.filter(r=>!r.f);
  return `<div class="pc-table-header" aria-hidden="true"><span>Vehicle</span><span>Reference mass</span><span>Relative capacity</span><span>Mass check</span></div>
-  ${results.map(select).join('')||'<p class="pc-none">No figures match. Try another filter or destination.</p>'}
+  ${['published','target','demonstrated','historical'].map(kind=>{
+      const group=results.filter(r=>r.f.kind===kind);
+      const title={published:'Provider capacities',target:'Design targets',demonstrated:'Flown loads',historical:'Historical capacities'}[kind];
+      return group.length?`<h3 class="pc-evidence">${title} · ${destinations[plan.orbit][1]}</h3>`+group.map(select).join(''):'';
+    }).join('')||'<p class="pc-none">No figures match. Try another filter or destination.</p>'}
   ${missing.length?`<details class="pc-unknown"><summary>${missing.length} without a ${destinations[plan.orbit][1]} figure</summary><p>These vehicles have no comparable figure here. Select one for its data notes.</p>${missing.map(select).join('')}</details>`:''}`;
 }
 export const capacityPanel=`<section id="capacity" class="tool-panel" aria-labelledby="pc-title">
@@ -84,7 +88,7 @@ export const capacityPanel=`<section id="capacity" class="tool-panel" aria-label
   <div class="pc-form">
    <div class="tool-context">Launch vehicles  /  ${count} rockets</div>
    <h2 id="pc-title">Payload capacity</h2>
-   <p>Choose a payload and an orbit. See how many flights each rocket would need.</p>
+   <p>A payload is the cargo a rocket carries. Set its mass and destination to estimate the flights needed.</p>
    <form id="pc-controls" novalidate autocomplete="off">
     <div class="pc-samples" role="group" aria-label="Example loads">${examples.map(([label],i)=>`<button type="button" data-example="${i}" aria-pressed="${i===1}">${label}</button>`).join('')}</div>
     <div class="pc-fields">${number('unit','kg')}${number('units','')}</div>
@@ -152,9 +156,10 @@ export function wirePayload(){
   for(let i=0;i<n;i++){
     const craft=document.createElement('i');$('particles').append(craft);
     const k=(i+.5)/n,small=scene.clientWidth<490;
+    craft.style.opacity='0';
     craft.style.left=((small?72:65)+(small?16:23)*Math.sin(k*2.25))+'%';
     craft.style.top=(9+72*k)+'%';
-    animate(craft,[{opacity:0,transform:'translate(62px,-55px) rotate(26deg) scale(.3)'},{opacity:1,transform:'rotate('+(-24+k*44)+'deg) scale('+(n>30?.56:1)+')'}],1200,1970+i*32);
+    animate(craft,[{opacity:0,transform:'translate(62px,-55px) rotate(26deg) scale(.3)'},{opacity:1,transform:'rotate('+(-24+k*44)+'deg) scale('+(n>30?.56:1)+')'}],1200,3210+i*32);
   }
  }
  function draw(sync=true){
@@ -215,7 +220,7 @@ export function wirePayload(){
   $('play').dataset.label=$('play').querySelector('span').textContent=plan.orbit==='suborbital'?'Play ascent':first===1?'Launch 1 payload':row.stats.flights>1?'Launch first '+fmt(first):'Launch '+fmt(first)+(first<=99?' payloads':'');
   $('play').disabled=!row.stats.perFlight;
   $('play').hidden=!row.stats.perFlight;
-  $('context').textContent=mass(row.stats.load)+' · '+destinations[plan.orbit][0]+'. '+destinations[plan.orbit][2]+' Bars compare each figure with the largest shown. Select a row to see its assumptions.';
+  $('context').textContent=mass(row.stats.load)+' · '+destinations[plan.orbit][0]+'. '+destinations[plan.orbit][2]+' Bars share a mass scale. Orbit and recovery assumptions vary. A flown load is one example, and targets are estimates.';
   $('rows').innerHTML=rows(data,plan,$('scope').value);
   const q=new URLSearchParams();
     for(const [k,v] of Object.entries(plan))if(defaults[k]!==v||k==='vehicle'||k==='orbit'||plan.orbit==='suborbital')q.set(k,String(v));

@@ -6,7 +6,8 @@ const stages=[
  ['Lift-off','Black Arrow lifts off','The first stage carries the upper stages, their propellant and the spacecraft away from the Australian desert.'],
  ['Staging','Leaving the first stage behind','The spent first stage falls away. With less weight to carry, the second stage accelerates towards space.'],
  ['Fairing','Uncovering Prospero','Above the thickest air, the two halves of the nose cone split apart. The satellite no longer needs its protective shell.'],
- ['Orbit','A place in orbit','The final stage, Waxwing, gives Prospero the speed to stay in orbit. The satellite separates and begins its experiments.']
+ ['Waxwing','The third stage ignites','After roughly five minutes of coasting, the solid-fuel Waxwing motor fires. It gives Prospero the final push into orbit.'],
+ ['Orbit','Prospero flies free','Prospero separates and begins testing how different surfaces withstand conditions in space. This was Black Arrow’s last flight.']
 ];
 const nose='<path d="M-23 -212V-262Q-23 -300 0 -324Q23 -300 23 -262V-212Z" fill="url(#ba-red)" stroke="#852f28"/>';
 const body=(offset,h,y)=>`<svg x="-64" y="${y}" width="128" height="${h*3.2}" viewBox="44 ${offset} 40 ${h}" overflow="hidden"><use href="#drawing-black-arrow"/></svg>`;
@@ -19,7 +20,7 @@ export const feature=`<section id="black-arrow" aria-label="Black Arrow flight r
   <div class="ba-intro">
    <p class="ba-dateline">28 October 1971 <span>/</span> Woomera, Australia</p>
    <h2>Britain’s first orbital rocket</h2>
-   <p>Black Arrow took a satellite built in Farnborough into orbit. Watch an illustrated replay from lift-off to Prospero’s release.</p>
+   <p>The programme had already been cancelled when Black Arrow got one last flight. Its fourth launch carried Prospero, a satellite built in Farnborough, into orbit.</p>
    <div class="ba-actions"><button id="ba-play" class="btn" type="button"><svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M1 1L13 8L1 15Z" fill="currentColor"/></svg><span>Launch Black Arrow</span></button>
    <button type="button" id="ba-rewind" aria-label="Reset flight" title="Reset flight"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M4 4v6h6M4 10a8 8 0 1 1 0 5"/></svg></button></div>
   </div>
@@ -51,10 +52,10 @@ export const feature=`<section id="black-arrow" aria-label="Black Arrow flight r
    <div class="ba-track">
     <div class="ba-index" role="group" aria-label="Flight chapters">${stages.map(([title],i)=>`<button type="button" data-scene="${i}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
     <input type="range" min="0" max="1000" value="0" id="ba-seek" aria-label="Flight replay progress">
-    <div class="ba-readout"><span id="ba-caption">Black Arrow waits on the launch pad.</span><time id="ba-duration">00:00 / 00:18</time></div>
+    <div class="ba-readout"><span id="ba-caption">Black Arrow waits on the launch pad.</span><time id="ba-duration">Replay · 00:00 / 00:18</time></div>
    </div>
   </div>
-  <div class="ba-info"><div role="status" aria-atomic="true"><span id="ba-count">01 / 05</span><h3 id="ba-name">${stages[0][1]}</h3><p id="ba-line">${stages[0][2]}</p></div>
+  <div class="ba-info"><div role="status" aria-atomic="true"><span id="ba-count">01 / 06</span><h3 id="ba-name">${stages[0][1]}</h3><p id="ba-line">${stages[0][2]}</p></div>
     <div><a href="/archive/?mission=prospero">Mission record ${arrow}</a><a href="/archive/">Compare rockets ${arrow}</a></div>
   </div>
 </div></section>`;
@@ -63,7 +64,7 @@ export function setupFlight(){
  const stepButtons=Array.from(document.querySelectorAll('[data-scene]'));
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const stars=document.querySelector('.ba-stars'),earth=document.querySelector('.ba-earth');
- const boundaries=[0,.06,.32,.55,.82],jump=[0,.184,.406,.67,1];
+ const boundaries=[0,.06,.32,.55,.74,.83],jump=[0,.184,.406,.67,.784,1];
  const clamp=x=>Math.min(1,Math.max(0,x)),curve=x=>x*x*(3-2*x);
  let current=-1,t=0,raf=0;
  function show(f){
@@ -72,13 +73,13 @@ export function setupFlight(){
   const idx=boundaries.filter(x=>x<=t).length-1;
   if(idx!==current){
     current=idx;
-    $('caption').textContent=['Black Arrow waits on the launch pad.','The service arms swing clear as Black Arrow rises.','The empty first stage falls away.','The nose cone opens to reveal Prospero.','Prospero separates and orbits Earth.'][idx];
-    $('count').textContent='0'+(idx+1)+' / 05';
+    $('caption').textContent=['Black Arrow waits on the launch pad.','The service arms swing clear as Black Arrow rises.','The empty first stage falls away.','The nose cone opens to reveal Prospero.','Waxwing fires after a long coast.','Prospero separates and orbits Earth.'][idx];
+    $('count').textContent='0'+(idx+1)+' / 06';
     $('name').textContent=stages[idx][1];$('line').textContent=stages[idx][2];
     stepButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));
   }
   const elapsed=Math.floor(t*18.5);
-  $('duration').textContent='00:'+String(elapsed).padStart(2,'0')+' / 00:18';
+  $('duration').textContent='Replay · 00:'+String(elapsed).padStart(2,'0')+' / 00:18';
   $('seek').style.setProperty('--elapsed',100*t+'%');
   $('seek').value=Math.round(t*1000);$('seek').setAttribute('aria-valuetext',stages[idx][0]);
   const rise=to(.062,.30)**2,turn=ease(.17,.91),thrust=to(.033,.09)*(1-to(.295,.325));
@@ -88,14 +89,14 @@ export function setupFlight(){
   xf('ground',`translate(0 ${rise*460})`);
   const x=322-265*turn,y=301-14*ease(.06,.17)+45*ease(.17,.32)+16*turn;
   xf('stack',`translate(${x} ${y}) rotate(${turn*72}) scale(${.865+.26*ease(.31,.72)})`);
-  const drop=to(.32,.515),second=to(.725,.87),split=to(.55,.76);
+  const drop=to(.32,.515),second=to(.69,.81),split=to(.55,.76);
   xf('bottom',`translate(${-42*drop} ${730*drop**1.5}) rotate(${drop*28})`);
   xf('middle',`translate(0 ${740*second**1.4}) rotate(${-16*second})`);
   xf('last',`translate(0 ${550*to(.85,1)**1.5}) rotate(${8*to(.85,1)})`);
   for(const n of [-1,1])xf(n===1?'right':'left',`translate(${n*440*split} ${split**2*300-258}) rotate(${n*113*split}) translate(0 258)`);
   const release=ease(.827,.996);
   xf('prospero',`translate(${-35*release} ${-264-18*release}) rotate(${release*88}) scale(${.55+2.9*release})`);
-  $('jet').style.opacity=thrust;$('jet2').style.opacity=to(.325,.355)*(1-to(.699,.723));$('jet3').style.opacity=to(.74,.76)*(1-to(.796,.831));
+  $('jet').style.opacity=thrust;$('jet2').style.opacity=to(.325,.355)*(1-to(.67,.69));$('jet3').style.opacity=to(.74,.76)*(1-to(.796,.831));
   const burst=to(.034,.22);
   $('haze').style.opacity=to(.034,.08)*(1-to(.175,.255));
   [...$('haze').children].forEach((el,i)=>{

@@ -44,10 +44,14 @@ body:not([data-page=home]){background:#030811}
  .st-chapter:not([hidden]) .st-lead :is(h2,p),.tool-panel:not([hidden]) :is(.pc-grid,.tool-desk),.methodology header,.ar-hangar .ar-summary,.ar-page .ar-intro,.ld-heading{animation:page-in .38s ease-out}
 }
 
-#archive #ar-jump{display:none}
-@media(max-width:625px){
- #archive .ar-nav .wrap{display:flex;justify-content:space-between}
- #archive .ar-section-title{display:block}
- #archive .ar-nav a{display:none}
- #archive #ar-jump{display:block;font:500 16px var(--ui);color:var(--frost);min-height:46px;width:166px;margin:0;background:#112235;border:none}
+@media(max-width:780px){
+ .space-stories .st-nav .stories-name{display:none}
+ .space-stories[data-ready] .st-nav nav,.space-stories .st-nav nav{display:flex;flex-wrap:wrap;gap:0;width:100%;justify-content:center}
+ .space-stories .st-nav nav a{min-height:44px;justify-content:center;flex:1 0 33%;font-size:14px}
+ .space-stories .st-nav nav a[aria-current]{background:#162637}
+}
+@media(max-width:390px){
+ .space-stories .st-nav nav a{font-size:13px}
+ .space-stories .st-nav nav a:nth-child(3){flex-basis:38%}
+ .space-stories .st-nav nav a:nth-child(-n+2){flex-basis:30%}
 }

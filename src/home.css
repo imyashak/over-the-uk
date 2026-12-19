@@ -131,3 +131,16 @@
 }
 @media(max-height:740px) and (min-width:901px){.hero-wrap{min-height:max(565px,calc(100svh - var(--nav)));padding-bottom:10px}.hero-text{padding:10px 0}.hero h1{font-size:min(5vw,64px);margin:4px 0 14px}.hero-actions{margin-top:12px}.pass-info{min-height:112px}.planet-shell{width:min(95%,120vh);right:-5%}#pass-text{font-size:16px}}
 @media(max-height:800px) and (min-width:631px) and (max-width:900px){.hero-wrap{min-height:728px}.hero-text{padding-top:5px}.hero h1{font-size:46px}.planet-shell{width:85vw;right:-8%;bottom:48px}}
+
+#sighting-bar{position:absolute;top:50%;height:6px;transform:translateY(-50%);border-radius:4px;background:#ffc363;pointer-events:none}
+#schedule h2{margin-bottom:14px}
+#night-guide:not(:empty){padding:15px 18px;background:#e9f5fc;border-left:3px solid #1a65a6;color:#123656;margin-bottom:14px}
+#schedule h3{font:700 16px/1.4 var(--sans);letter-spacing:-.02em}
+#night-guide p{font-size:14px;line-height:1.5;margin-top:5px}
+#night-guide p:last-child{color:#40566b;font-size:13px}
+#schedule-views{display:flex;align-items:stretch;gap:6px}
+#schedule-views button{min-height:44px;font-weight:700;flex:1;font-size:14px;line-height:1.3;padding:5px;color:var(--muted);border-bottom:3px solid transparent}
+#schedule-views button[aria-pressed=true]{color:#164b98;border-color:#1b65b5}
+.schedule-entry button:first-child{min-height:44px}
+.schedule-entry [data-save]{flex:0 0 104px;text-align:right}
+@media(max-width:490px){#schedule>div{padding:26px 16px}#night-guide:not(:empty){padding:10px 12px}.schedule-entry [data-save]{flex-basis:70px}.schedule-entry{font-size:14px}}

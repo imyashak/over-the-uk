@@ -44,6 +44,33 @@ export function nightPass(sat,obs,t){
   const sinEl=Math.cos(obs.latitude)*(local.x*Math.cos(obs.longitude)+local.y*Math.sin(obs.longitude))+local.z*Math.sin(obs.latitude);
   return sinEl<Math.sin(-6*rad)&&!!v?.position&&lit(v.position,s);
 }
+// Find partial sightings, including shadow exit after culmination. Work in UTC.
+// Bracket both edges at one second, then refine to the same precision as AOS/LOS.
+export function viewingWindows(sat,obs,start,finish){
+  const result=[];
+  const eligible=t=>nightPass(sat,obs,t);
+  let open=eligible(start)?start:null;
+  function add(end){
+    const a=state(sat,obs,new Date(open)),b=state(sat,obs,new Date(end));
+    if(a&&b&&end-open>=1000)result.push({start:open,finish:end,az1:a[4],az2:b[4],el1:a[3],el2:b[3]});
+  }
+  for(let t=start;t<finish;){
+    const next=Math.min(finish,t+1000);
+    const on=eligible(next);
+    if(on!==(open!==null)){
+      let lo=t,hi=next;
+      while(hi-lo>125){
+        const mid=Math.floor((lo+hi)/2);
+        if(eligible(mid)===on)hi=mid;else lo=mid;
+      }
+      if(on)open=hi;
+      else{add(lo);open=null}
+    }
+    t=next;
+  }
+  if(open!==null)add(finish);
+  return result;
+}
 export function predict(sat,obs,now,{days=2,visible=false,max=1}={}){
   // Bound the look-ahead by both the observation window and the age of the elements.
   const end=Math.min(now+days*DAY,sat.epoch+14*DAY),out=[];
@@ -81,10 +108,13 @@ export function predict(sat,obs,now,{days=2,visible=false,max=1}={}){
       if(at(x)>at(y))b=y;else a=x;
     }
     best=Math.round((a+b)/2);
-    if(finish<now||(visible&&!nightPass(sat,obs,best)))continue;
+    if(finish<now)continue;
+    const windows=sat.id===25544?viewingWindows(sat,obs,start,finish):[];
+    const sighting=windows.find(w=>w.finish>now);
+    if(visible&&!sighting)continue;
     const p=state(sat,obs,new Date(best));
     const rise=state(sat,obs,new Date(start)),set=state(sat,obs,new Date(finish));
-    if(p&&rise&&set)out.push({start,finish,best,peak:p[3],az1:rise[4],az2:set[4],possible:nightPass(sat,obs,best)});
+    if(p&&rise&&set)out.push({start,finish,best,peak:p[3],az1:rise[4],az2:set[4],possible:!!sighting,windows,sighting});
   }
   return out;
 }

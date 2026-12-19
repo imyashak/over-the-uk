@@ -36,7 +36,7 @@ export function sources(refs,extra=[]){
   return `<section class="ar-sources"><h2>Sources</h2><ul>${[...extra,...refsMarkup].map(([address,label])=>`<li><a href="${esc(address)}" rel="noopener noreferrer" target="_blank">${esc(label)} ${iconPath('M5 19 19 5M6 5h13v13')}</a></li>`).join('')}</ul></section>`;
 }
 const fact=(label,body)=>`<div><dt>${esc(label)}</dt><dd>${body}</dd></div>`;
-const nav=active=>`<nav class="ar-nav" aria-label="Archive"><div class="wrap section-nav"><span class="ar-section-title">Archive</span><select id="ar-jump" aria-label="Archive section">${keys(sections).map(k=>`<option value="${k}"${k===active?' selected':''}>${sections[k]}</option>`).join('')}</select>${keys(sections).map(tab=>`<a href="${tab==='compare'?href():href({tab})}"${tab===active?' aria-current="page"':''}>${sections[tab]}</a>`).join('')}</div></nav>`;
+const nav=active=>`<nav class="ar-nav" aria-label="Archive"><div class="wrap section-nav"><span class="ar-section-title">Archive</span>${keys(sections).map(tab=>`<a href="${tab==='compare'?href():href({tab})}"${tab===active?' aria-current="page"':''}>${sections[tab]}</a>`).join('')}</div></nav>`;
 
 function summary({roster,selected,oneweb}){
   const v=find('vehicle',selected),a=find('provider',v.company),entries=flightsFor(selected);
@@ -53,7 +53,7 @@ function summary({roster,selected,oneweb}){
   return `<div class="ar-summary">
     <p class="ar-kicker">${oneweb?'Launch providers  /  2019–26':esc(a.name)+' · '+esc(a.country)}</p>
     <h1>${oneweb?'OneWeb’s <em>launch fleet</em>':esc(v.name)}</h1>
-    <p class="ar-copy">${oneweb?text[a.id]+' Select a rocket to see how many OneWeb satellites it carried.':esc(v.note)}</p>
+    <p class="ar-copy">${oneweb?'OneWeb is a UK-based satellite broadband network. '+text[a.id]+' Select a rocket to explore its flights.':esc(v.note)}</p>
     <dl class="ar-stats" aria-label="${esc(aria)}">${oneweb?
       fact(v.name+' flights',entries.length)+fact('Satellites',sum('all'))+fact('Listed active',sum('active')):
       fact('Height',v.height+' m')+(isSaxavord(roster)?fact('UK launch licence',link('site','saxavord')):fact('Height of '+reference.name,proportion+'×'))}</dl>
@@ -97,6 +97,12 @@ function compare(params,open=false){
     <div class="ar-footnote">${oneweb?`<p>“Listed active” means included in <a href="/about/#archive-data">CelesTrak’s active list</a> on ${dateLabel}. Some may be on standby.</p>`:isSaxavord(roster)?'<p>These are the three rockets licensed to launch from SaxaVord. <a href="/stories/#future">Explore UK launch plans</a></p>':'<p>Choose a rocket to see how tall it stands beside its neighbours. Heights use the configurations in each profile.</p>'}
       <div>${action(launchCapacity(selected),find('vehicle',selected).name+' capacity')}${action(href({tab:'vehicles'}),'All '+vehicles.length+' rockets')}</div>
     </div>
+    <section class="ar-trails" aria-label="Explore the archive">
+      <h2>Follow a spacecraft</h2>
+      <p>Trace a broadband satellite from the launch pad to its position above Earth.</p>
+      <ol><li>${action(url('mission','renewal'),'The OneWeb launch')}</li><li>${action(url('sat',101636),'Meet OneWeb-1034')}</li><li>${action('/?sat=101636#globe','Find it in orbit')}</li></ol>
+      <nav class="ar-discover" aria-label="UK collections">${action(href({tab:'providers',country:'uk'}),'UK launch companies')}${action(href({tab:'missions',view:'map',kind:'uk'}),'British rockets abroad')}${action(href({tab:'satellites',linked:'built'}),'Built in the UK')}</nav>
+    </section>
   </section>`;
 }
 
@@ -108,7 +114,7 @@ function missionRow(m){
   return row(url('mission',m.id),m.name,pretty(m.date)+' · '+find('site',m.site).name,flightLabel(m)+' · '+find('provider',m.provider).name,payloads);
 }
 function satelliteRow(s){
-  const label=s.decay_date?'Re-entered':s.in_active_csv?'Listed active':s.status;
+  const label=s.decay_date?'Re-entered':s.status;
   return row(url('sat',s.id),s.name,`NORAD ${s.norad} · ${s.international_id}`,pretty(s.launch_date),label);
 }
 function vehicleRow(v){
@@ -151,7 +157,7 @@ function results(tab,params){
   const isMap=tab==='missions'&&params.get('view')==='map';
   const clear=action(href(isMap?{tab,view:'map'}:{tab}),'Clear filters');
   const pagination=last>1?`<nav aria-label="Pages" class="ar-pages">${page>1?pagelink(page-1,'Previous'):'<span></span>'}<span>Page ${page} of ${last}</span>${page<last?pagelink(page+1,'Next'):'<span></span>'}</nav>`:'';
-  return `${isMap?mapView(params):''}<div class="ar-toolbar ar-total"><p role="status">${counts(records.length,tab)}${last>1?' · Page '+page+' of '+last:''}</p>${['kind','q','by','linked','listed','where','on'].some(k=>params.get(k))?clear:''}</div>${items.length?rows(items,tab==='missions'?missionRow:satelliteRow):'<p class="ar-empty">No matches. Try a shorter name or clear the filters.</p>'}${pagination}`;
+  return `${isMap?mapView(params):''}<div class="ar-toolbar ar-total"><p role="status">${counts(records.length,tab)}${last>1?' · Page '+page+' of '+last:''}</p>${['kind','q','by','linked','listed','status','where','on'].some(k=>params.get(k))?clear:''}</div>${items.length?rows(items,tab==='missions'?missionRow:satelliteRow):'<p class="ar-empty">No matches. Try a shorter name or clear the filters.</p>'}${pagination}`;
 }
 function search(tab,params){
   const launches=tab==='missions';
@@ -159,15 +165,17 @@ function search(tab,params){
   const other=new URLSearchParams(params);other.delete('page');
   if(isMap)other.delete('view');else other.set('view','map');
   const head=launches?'Launch archive':'Satellite records';
-  const description=launches?'Selected flights with a UK connection. The payload counts cover spacecraft profiled here, including the nine lost on the Cornwall flight.':'Spacecraft with UK register, licensing or catalogue evidence. Includes three recorded re-entries. The active list is a snapshot, so availability on the globe may differ.';
+  const description=launches?'Selected flights with a UK connection. The payload counts cover spacecraft profiled here, including the nine lost on the Cornwall flight.':'These records have a UK registration, licensing or catalogue link. “Listed active” means an orbit was published. Catalogue status describes the spacecraft’s reported use.';
   const filters=launches?select(params,'kind','Collection',[['oneweb','OneWeb'],['other','Beyond OneWeb'],['uk','British launchers'],['domestic','From the UK'],['attempt','Failed or suborbital']]):
     select(params,'linked','UK connection',[['built','UK-built'],['operator','UK owner or operator'],['register','Main register'],['supplement','Supplementary list'],['code','UK catalogue code']])+
-    select(params,'listed','Status',[['active','Listed active'],['inactive','Outside active list¹'],['decayed','Re-entered']]);
+    select(params,'listed','Orbit feed',[['active','Listed active'],['inactive','Outside active list¹'],['decayed','Re-entered']])+
+    select(params,'status','Catalogue status',[...new Set(satellites.map(s=>s.status))].sort().map(label=>[label,label]));
   const where=params.get('where'), on=params.get('on');
   return `<section class="wrap ar-page ar-directory" data-collection="${tab}">
     ${heading(head,stamp,description)}
     ${launches?`<div class="ar-map-switch"><a href="${href(other)}">${isMap?iconPath('M4 6H20M4 12H20M4 18H20'):iconPath('M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M2 12H22M12 2C5 7 5 17 12 22C19 17 19 7 12 2Z')}${isMap?'List only':'Show launch map'}</a></div>`:''}
     ${(where||on)&&!isMap?`<p class="ar-restrict">Showing ${where?esc(find('site',where)?.name||'unknown site'):'flight '+esc(on.slice(0,16))}</p>`:''}
+    ${launches?'':`<p class="ar-coverage">UK construction is documented for <b>${satellites.filter(s=>s.built).length} of ${satellites.length}</b> spacecraft. Others may also qualify. <a href="/about/#archive-data">How we classify them</a></p>`}
     <form class="ar-search" role="search" method="get" action="/archive/">
       <input type="hidden" name="tab" value="${tab}">
       ${isMap?'<input type="hidden" name="view" value="map">':''}
@@ -176,6 +184,7 @@ function search(tab,params){
       ${select(params,'by','Provider',optionsOf(agencies.filter(a=>related('provider',a.id).length)))}
       ${filters}
     </form>
+    ${launches?'':`<nav class="ar-discover" aria-label="Satellite collections">${action(url('sat',5580),'Prospero’s experiments')}${action(url('sat',43619),'Radar from Guildford')}${action(url('sat',64546),'A factory in orbit')}</nav>`}
     <div id="ar-results">${results(tab,params)}</div>
     <p class="ar-small">${launches?'Company, country of take-off and spacecraft connections are separate. ISRO includes the flights commercially arranged by NSIL.':'¹ Outside the active list excludes recorded re-entries. UK build, operator and provider filters show documented examples only. Other records may still qualify.'} <a href="/about/">Data and coverage</a></p>
   </section>`;
@@ -201,7 +210,7 @@ function missionDetail(m){
     <h2>${m.lost?'Payloads lost':m.num?'OneWeb satellites':'Payloads'}</h2><p class="ar-copy">${esc(payloadText)}</p>
     ${count?rows(m.payloads,satelliteRow):''}
     ${m.lost?`<ul class="ar-lost">${m.lost.map(name=>`<li>${esc(name)}</li>`).join('')}</ul>`:''}
-    ${m.launchId&&satellites.some(s=>flightId(s)===m.launchId&&!m.ids.includes(s.norad))?action(href({tab:'satellites',on:m.launchId}),'All archive matches on this flight'):''}
+    ${m.passengers.length>count?`<h2>Also on this flight</h2><p class="ar-copy">These spacecraft share launch ID ${esc(m.launchId)}, date and site.</p>${rows(m.passengers.filter(s=>!s.record),satelliteRow)}${action(href({tab:'satellites',on:m.launchId}),'All archive matches on this flight')}`:''}
     ${sources(m.sources,m.lost?[[archiveSources.main+'#page=382','CAA lost payloads · PDF p. 382']]:[])}`;
 }
 function vehicleDetail(v){
@@ -211,7 +220,7 @@ function vehicleDetail(v){
   const flights=related('vehicle',v.id);
   const siteInfo=licensed?fact('UK launch licence',link('site','saxavord')):'';
   return `<div class="ar-feature ar-technical">
-    <div>${heading(v.name,v.role,v.id==='starship'?'Super Heavy lifts the stack off the pad. After separation, the upper stage fires its own engines and carries the payload into orbit. Select Ship or Booster for a closer look.':v.note)}
+    <div>${heading(v.name,v.role,v.id==='starship'?'Super Heavy lifts the stack off the pad. The ship lights its Raptor engines while still attached, then separates. This is called hot staging. Select either stage to see how it works.':v.note)}
       <dl class="ar-data">
         ${fact('Height',v.height+' m')}${fact('Provider in this archive',link('provider',v.company))}
         ${v.id==='lvm3'?fact('Flight organisation',link('provider','isro')):''}${siteInfo}
@@ -222,7 +231,7 @@ function vehicleDetail(v){
     ${inspect(v)}
   </div>
   ${flights.length?`<h2>Launches in this archive</h2>${rows(flights,missionRow)}`:''}
-  ${sources(v.sources)}`;
+  ${sources(v.sources,v.id==='starship'?[['https://www.nasa.gov/missions/artemis/nasa-artemis-mission-progresses-with-spacex-starship-test-flight/','NASA · Starship hot staging']]:[])}`;
 }
 // The small caption follows the camera and names the part in frame.
 const details={
@@ -245,11 +254,22 @@ const details={
   neutron:['5 m fairing','Archimedes engines'],
   'firefly-alpha':['2.2 m fairing','First stage']
 };
+// Each view uses native SVG coordinates. No enlarged compositor screenshots.
+const stages=[
+  ['-26 -4 180 1252','drawing-starship','Separation joint','The ship ignites here before the booster falls away.',39],
+  ['-26 -6 180 524','arShipUpper','Upper stage','The ship carries the payload towards orbit.',32],
+  ['-26 474 180 776','arShipBooster','Super Heavy','The engines at the base lift both stages off the pad.',92]
+];
+function stageIllustration(part){
+  const [box,id,label,note,y]=stages[part];
+  return `<span class="ar-cutaway" style="--joint:${y}%"><svg aria-hidden="true" viewBox="${box}"><use href="#${id}"/></svg>
+      <i aria-hidden="true"></i><em><b>${label}</b>${note}</em></span>`;
+}
 const inspect=v=>{
   const sections=v.id==='starship'?['Full stack','Ship','Booster']:['Full rocket','Top','Base'];
   return `<div class="ar-stage ar-inspect" data-part="0" data-vehicle="${v.id}">
     ${scenery}${stageHeader(v.height+' m · '+esc(v.name))}
-    <button type="button" class="ar-examine" aria-label="Zoom in on ${esc(v.name)}"><span>${rocket(v)}</span></button>
+    <button type="button" class="ar-examine" aria-label="Zoom in on ${esc(v.name)}">${v.id==='starship'?stageIllustration(0):`<span>${rocket(v)}</span>`}</button>
     <div class="ar-zoom" role="group" aria-label="Rocket view">${sections.map((label,i)=>`<button type="button" data-zoom="${i}" aria-pressed="${i===0}">${i===1?iconPath('M15 15L21 21M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M7 10H13M10 7V13'):''}${label}</button>`).join('')}</div>
   </div>`;
 };
@@ -300,6 +320,7 @@ function satelliteIntro(s,m){
     40074:'A satellite built in the UK to test technology in orbit. The UK register names the UK Space Agency as its owner or operator.'
   };
   if(description[s.norad])return description[s.norad];
+  if(m&&!s.record)return `This spacecraft shared a ${find('vehicle',m.vehicle).name} launch with ${m.payloads[0].name}. Their international identifiers begin with ${m.launchId}.`;
   if(m?.id==='hydrognss')return 'One of two Guildford-built satellites that listen for navigation signals reflected from Earth. The echoes help scientists track water on land.';
   if(m?.id==='c28')return 'Surrey Satellite Technology built three matching spacecraft to take optical images of Earth. Each weighed 447 kg at launch.';
   if(m?.num){
@@ -315,7 +336,7 @@ function satelliteIntro(s,m){
   return `CelesTrak gives this ${noun} a UK owner code. The catalogue does not say where it was built.`;
 }
 function satelliteDetail(s){
-  const m=find('mission',s.record);
+  const m=find('mission',s.flight);
   const evidence=[];
   const references=[];
   const refs=['status','definitions','satcat'];
@@ -334,7 +355,7 @@ function satelliteDetail(s){
   if(tags[s.norad]) refs.push(...tags[s.norad]);
   const other=flightId(s);
   const more=satellites.some(row=>row!==s&&flightId(row)===other);
-  const note=s.decay_date?`Re-entered on ${pretty(s.decay_date)}.`:s.in_active_csv?`In CelesTrak’s active list on ${dateLabel}. This does not guarantee service today.`:`Outside CelesTrak’s active list on ${dateLabel}. No re-entry date was recorded.`;
+  const note=s.decay_date?`Re-entered on ${pretty(s.decay_date)}.`:s.in_active_csv?`In CelesTrak’s active list on ${dateLabel}. This does not guarantee service today.`:`Outside CelesTrak’s active list on ${dateLabel}. No re-entry date was recorded. Orbit availability and operating status come from separate records and can differ.`;
   return `<div class="ar-feature${s.orbit?'':' ar-solo'}">
     <div>
       ${heading(s.name,`NORAD ${s.norad} · ${s.international_id}`,satelliteIntro(s,m))}
@@ -447,6 +468,20 @@ export function mount(){
     move(caption,[{opacity:0},{opacity:1}],300);
     for(const option of inspection.querySelectorAll('[data-zoom]'))pressed(option,Number(option.dataset.zoom)===index);
     const button=inspection.querySelector('.ar-examine');
+    if(v.id==='starship'){
+      button.innerHTML=stageIllustration(index);
+      const next=['View the ship','View the booster','Show the full rocket'][index];
+      button.setAttribute('aria-label',stages[index][2]+'. '+stages[index][3]+' '+next);
+      move(button.querySelector('svg'),[{opacity:.1},{opacity:1}],320);
+      return;
+    }
+    // Render a true detail view so vector edges stay sharp at every scale.
+    const model=button.querySelector('svg');
+    const [left,,width]=model.getAttribute('viewBox').split(' ').map(Number);
+    const height=v.height*10;
+    model.setAttribute('viewBox',[left,index===2?height*.63:0,width,index?height*.37:height].join(' '));
+    model.setAttribute('overflow','hidden');
+    move(model,[{opacity:.25},{opacity:1}],280);
     button.setAttribute('aria-label',['Zoom in on the top','View the base','Show the full rocket'][index]);
   };
   let swipe=null,suppressUntil=0;
@@ -539,11 +574,6 @@ export function mount(){
   root.addEventListener('compositionend',e=>{if(e.target.matches('.ar-search input[type="search"]'))searchNow()});
   root.addEventListener('submit',e=>{if(e.target.matches('.ar-search')){e.preventDefault();searchNow()}});
   root.addEventListener('change',e=>{
-    if(e.target.id==='ar-jump'){
-      const next=e.target.value;
-      history.pushState(null,'',next==='compare'?href():href({tab:next}));
-      render();window.scrollTo({top:0,behavior:'instant'});focus(root.querySelector('#ar-jump'));return;
-    }
     // Text input changes on blur, after pointerdown on a result. Re-rendering
     // that result before pointerup would discard the click.
     if(e.target.matches('.ar-search select')){searchNow();return}
