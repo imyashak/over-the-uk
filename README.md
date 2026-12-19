@@ -1,4 +1,4 @@
-# Over the UK · 2.4.2
+# Over the UK · 2.4.3
 
 Track spacecraft from 21 UK locations and follow them back to the launches, vehicles, companies and sites that put them in orbit. This version keeps the globe and moves research, comparisons and calculators onto their own pages.
 
@@ -115,7 +115,7 @@ For a faster pass over navigation and replay controls, run `CONTROLS_ONLY=1 npm 
 
 Browser tests launch a temporary local server and write screenshots and axe findings to `qa/`. Set `QA_DIR` per browser to keep separate runs. Chromium runs the automated accessibility checks. Use `JOURNEYS_ONLY=1` for just the interactions. For a Cloudflare smoke test, run `npx wrangler dev --local --port 8797` and, in another terminal, `npm run test:worker`. No deployment is needed.
 
-`node scripts/coast.js` regenerates the UK land outlines. `node scripts/stories-maps.mjs` rebuilds the map backgrounds. Run `npm run social` after building and installing Chromium to render the share card. Rebuild to copy changed artwork into `dist/`.
+`node scripts/coast.js` regenerates the UK land outlines. `node scripts/stories-maps.mjs` rebuilds the map backgrounds. The header, footer and share card use the satellite symbol and name in `src/brand.js` and `src/brand.css`. The build makes the adaptive SVG favicon, PNG fallback and touch icon. Run `npm run social` after building and installing Chromium to render the share card when the logo changes. Rebuild to copy changed artwork into `dist/`.
 
 ## Credits and intended use
 

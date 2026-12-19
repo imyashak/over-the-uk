@@ -1,7 +1,6 @@
 import {arrow,escape,iconPath,x} from './ui.js';
 import {feature} from './flight.js';
-export const logo='<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 21A14 14 0 0 1 24 5M32 15a14 14 0 0 1-20 16M2 26Q18 14 34 10M6 30Q19 20 31 17"/><circle stroke="none" fill="currentColor" cx="29" cy="5" r="2.7"/></svg>';
-const brand=`<a href="/" class="brand" aria-label="Over the UK home">${logo}Over the UK</a>`;
+import {brand} from './brand.js';
 export const pages={
   home:['Satellite tracker and space archive','Watch a satellite pass over your UK city, turn a 3D globe and trace British spacecraft back to the rockets that launched them.'],
   archive:['Rocket and satellite archive','Compare launch vehicles at scale and browse UK-linked satellites, launch providers, spaceports and mission records.'],
@@ -52,7 +51,9 @@ export function layout({page,css,js,theme,engine,html,origin}){
 <title>${escape(title)}</title><meta name="description" content="${escape(desc)}">
 <meta name="page-type" content="software"><meta name="site-kind" content="software">
 <meta name="theme-color" content="#030811">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg?v=2" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(desc)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Over the UK"><meta property="og:locale" content="en_GB">
 <meta property="og:image" content="${origin}/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">

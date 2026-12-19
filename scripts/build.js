@@ -1,5 +1,7 @@
 import fs from 'node:fs/promises';
-import {layout,logo,pages} from '../src/shell.js';
+import {layout,pages} from '../src/shell.js';
+import {favicon,iconSvg,symbol} from '../src/brand.js';
+import sharp from 'sharp';
 import {build} from 'esbuild';
 import {checkFeed,bundled} from '../src/feeds.js';
 import {fileURLToPath} from 'node:url';
@@ -29,7 +31,7 @@ const engine=await bundle('compute','js',"import './src/compute.js';");
 for(const page of Object.keys(pages)){
   const {html}=await import('../src/'+page+'.js');
   const styles=page==='home'?['site','home','tracker','feature']:page==='missing'?['site']:page==='archive'?['site','archive','flight-map','skyline']:page==='tools'?['site','tools','payload','lab']:['site',page];
-  styles.push('edition');
+  styles.push('brand','edition');
   if(['home','stories','tools'].includes(page))styles.push('controls');
   styles.push('theme');
   if(['home','stories','archive','tools'].includes(page))styles.push('theme-'+page);
@@ -40,7 +42,11 @@ for(const page of Object.keys(pages)){
   if(folder)await fs.mkdir('dist/'+folder,{recursive:true});
   await write(folder+(page==='missing'?'404':'index')+'.html',output);
 }
-await write('favicon.svg',logo.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replaceAll('currentColor','#377ef8'));
+await write('favicon.svg',favicon);
+const rasterIcon=(svg,size)=>sharp(Buffer.from(svg)).resize(size,size).png().toBuffer();
+await write('favicon-32.png',await rasterIcon(iconSvg(symbol('#286adf','#286adf',true)),32));
+const touchIcon=iconSvg('<rect x="-18" y="-18" width="136" height="136" fill="#030811"/>'+symbol('#a4e5ff','#fff'),'-18 -18 136 136');
+await write('apple-touch-icon.png',await rasterIcon(touchIcon,180));
 let seed=367;
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
 await write('art/stars.svg','<svg width="1024" height="780" xmlns="http://www.w3.org/2000/svg">'+Array.from({length:370},()=>`<circle fill="#ddeaff" cx="${Math.round(rnd()*1024)}" cy="${Math.round(rnd()*780)}" r="${(.38+rnd()**4*1.25).toFixed(2)}" opacity="${(.18+rnd()*.59).toFixed(2)}"/>`).join('')+'</svg>');

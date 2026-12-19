@@ -1,4 +1,13 @@
-# Release checks · Over the UK 2.4.2
+# Release checks · Over the UK 2.4.3
+
+## Satellite logo · 19 December 2026
+
+- The shared home links, favicon and 1200 × 630 link preview use the same satellite and open O. The small icon cut widens the gaps between the body and panels. PNG dimensions and the adaptive SVG rule are checked during verification.
+- The header and footer matched at 32 viewport widths from 320 to 1600 pixels in Chromium and WebKit in both themes. The checks measured the available space beside the menu, navigation, theme toggle and footer columns. The footer home link returned to the flyover.
+- Both themes passed 648 layout checks across 27 views, six widths and two engines. The page checks now compare the size, weight, icon colours and home links of the header and footer. The 108 Chromium axe scans reported no violations under the selected rules.
+- `npm run verify` passed all 67 tests and checked 47 build files, 960 record views and 1,856 internal targets. The share card was regenerated and inspected. Browser tab chrome, installation on a physical device, Firefox, screen readers and the hosted site remain unverified.
+
+## Previous checks · Over the UK 2.4.2
 
 ## Flyover typography · 19 December 2026
 

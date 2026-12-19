@@ -23,6 +23,15 @@ async function assess(page,key,width){
   await page.evaluate(()=>document.fonts.ready);
   const state=await page.evaluate(()=>{
     const issues=[];
+    const brands=[...document.querySelectorAll('.brand')];
+    const identity=brands.map(link=>{
+      const svg=link.querySelector('svg'),css=getComputedStyle(link);
+      const colours=['path','rect'].map(tag=>getComputedStyle(svg.querySelector(tag)).fill);
+      if(link.pathname!=='/'||link.getAttribute('aria-label')!=='Over the UK home'||colours[0]===colours[1])
+        issues.push(['Invalid home link or logo contrast',colours]);
+      return [css.fontSize,css.fontWeight,getComputedStyle(svg).width,...colours].join('|');
+    });
+    if(identity.length!==2||identity[0]!==identity[1])issues.push(['Header and footer logo mismatch',identity]);
     // Verify the actual loaded family, including labels, controls and chapter titles.
     const faces=[...document.fonts].filter(face=>face.status==='loaded');
     if(!faces.some(face=>face.family==='Manrope'))issues.push(['Manrope did not load']);

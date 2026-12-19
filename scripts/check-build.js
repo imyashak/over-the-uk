@@ -34,6 +34,12 @@ for(const f of files){
   const ids=[...content.matchAll(/\sid="([^"]+)"/g)].map(x=>x[1]);
   assert.equal(ids.length,new Set(ids).size,'Duplicate id in '+path+': '+ids.filter((x,i)=>ids.indexOf(x)!==i));
 }
+for(const [file,side] of [['favicon-32.png',32],['apple-touch-icon.png',180]]){
+  const png=readFileSync(join(dir,file));
+  assert.equal(png.toString('ascii',1,4),'PNG',file);
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[side,side],file);
+}
+assert.match(read('favicon.svg'),/prefers-color-scheme:dark/);
 for(const asset of ['/share.jpg','/art/marble.webp','/art/night.webp','/art/stars.svg','/api/orbits.csv'])refs.add(asset);
 let records=0;
 for(const [type,items] of Object.entries({vehicle:vehicles,provider:agencies,site:sites,mission:missions,sat:satellites})){
