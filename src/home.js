@@ -75,17 +75,32 @@ export const html=`
      <button data-area="uk" aria-pressed="true">UK-linked</button><button data-area="above" aria-pressed="false">Above me</button><button data-area="land" aria-pressed="false">Over UK land</button><button data-area="all" aria-pressed="false">All</button>
     </div>
     <p id="scope-help"></p>
+    <p id="local-status" role="status" hidden></p>
     <div id="world">
 
       <canvas class="surface" aria-hidden="true"></canvas>
-      <canvas class="objects" role="img" tabindex="0" aria-label="Interactive 3D globe. Use arrow keys to rotate. Plus and minus zoom. Home recentres. Select a satellite from the list for details."></canvas>
+      <canvas class="objects" role="img" tabindex="0" aria-label="Interactive 3D globe. Use arrow keys to rotate. Plus and minus zoom. Home opens your local view. Select a satellite from the list for details."></canvas>
       <div class="pointer-tag" hidden></div><span class="texture-alert" hidden>Earth imagery unavailable</span>
       <div class="map-buttons">
         <button type="button" data-zoom="in" aria-label="Zoom in">${iconPath('M5 12H19M12 5V19')}</button>
         <button type="button" data-zoom="out" aria-label="Zoom out">${iconPath('M5 12H19')}</button>
-        <button type="button" data-zoom="home" aria-label="Centre on your location">${iconPath('M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M12 1V6M12 18V23M1 12H6M18 12H23M11 12H13')}</button>
+        <button type="button" data-zoom="home" aria-label="Zoom to my location" title="Zoom to my location">${iconPath('M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M12 1V6M12 18V23M1 12H6M18 12H23M11 12H13')}</button>
+      </div>
+      <div id="local-view" hidden>
+        <canvas id="local-map" aria-hidden="true"></canvas>
+        <canvas id="local-points" role="img" tabindex="0" aria-label="Local satellite view"></canvas>
+        <div class="local-actions">
+          <button id="back-globe" type="button">${iconPath('M20 12H4M10 6L4 12L10 18')} Globe</button>
+          <button id="local-toggle" type="button">Sky view</button>
+        </div>
+        <div id="area-zoom" class="map-buttons">
+          <button type="button" id="nearer" aria-label="Zoom local map in">${iconPath('M5 12H19M12 5V19')}</button>
+          <button type="button" id="farther" aria-label="Zoom local map out">${iconPath('M5 12H19')}</button>
+          <button type="button" id="locate-again" aria-label="Update my location" title="Update my location">${iconPath('M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M12 1V6M12 18V23M1 12H6M18 12H23M11 12H13')}</button>
+        </div>
       </div>
     </div>
+    <p id="local-hint"></p>
     <div class="map-key"><span class="legend"><i></i>UK-linked</span><span class="legend"><i></i>Other</span><span class="legend"><i></i>Station</span><span class="legend"><i></i>City</span><span>Drag to rotate</span></div>
    </div>
    <div class="browser-pane">

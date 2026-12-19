@@ -132,3 +132,31 @@
 #next-prediction span{display:block;margin-top:4px}
 #targets .no-matches a{display:flex;align-items:center;justify-content:start;gap:8px;color:var(--sky);min-height:44px}
 #selected .sat-title h3{overflow-wrap:anywhere}
+
+/* The local panels use the same viewing area as the globe. */
+#local-status,#local-hint{font-size:14px;text-align:center;color:var(--pale);text-wrap:balance;line-height:1.45}
+#local-status{margin:8px 0 10px}
+#local-status:not([hidden])~#world{border-radius:16px;box-shadow:inset 0 0 0 1px var(--rule)}
+#scope-help:has(+ #local-status:not([hidden])),#world:not(.local)+#local-hint,#world.local~.map-key,
+#world.local::before,#world.local>:not(#local-view){display:none}
+#world.local{min-height:340px}
+#local-hint{margin:9px 0 0;font-size:14px;font-weight:650;color:inherit;overflow-wrap:anywhere}
+#local-view,#local-view canvas{position:absolute;inset:0;width:100%;height:100%}
+#local-view{background:#08182c}
+#local-points{outline-offset:-3px;touch-action:pan-y}
+.local-actions{display:flex;align-items:center;gap:2px;position:absolute;left:10px;top:10px;background:#071629ed;border-radius:28px;padding:0 3px;box-shadow:0 1px 8px #07162929}
+.local-actions button{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 12px;min-height:44px;font-size:14px;font-weight:700;color:white;border-radius:25px}
+.local-actions button:hover{color:var(--sky)}
+.local-actions button+button{color:var(--sky)}
+#area-zoom{right:10px;bottom:10px}
+#area-zoom button:disabled{opacity:.5}
+.daylight .local-actions{background:#fffffff5}
+.daylight .local-actions button:first-child{color:#122743}
+.daylight #local-view{background:#e8f3fb}
+@media(prefers-reduced-motion:no-preference){
+ #local-view{animation:local-open .36s cubic-bezier(.2,.6,.35,1)}
+ @keyframes local-open{from{transform:scale(.86);opacity:.1}to{transform:scale(1);opacity:1}}
+}
+
+#local-visibility:empty{display:none}
+#selected #local-visibility{margin:0 0 6px;font-size:14px;color:inherit;font-weight:650}

@@ -1,4 +1,13 @@
-# Release checks · Over the UK 2.4.3
+# Release checks · Over the UK 2.4.4
+
+## Local location target · 19 December 2026
+
+- Chromium and WebKit passed the new local-view suite at 320, 390, 820 and 1440 pixels with simulated locations. The tests exercised a selected OneWeb satellite, compass bearings, map zoom, the sky view, both themes, denied location access, a delayed fix after changing city, keyboard return and a single map download. The sample coordinates did not appear in request URLs, page URLs or browser storage.
+- Both engines passed the tracker suite at 320, 390, 768 and 1440 pixels. The Chromium browser suite passed 162 default-theme route and viewport combinations plus interaction checks with no reported accessibility flags. The new local suite also ran axe at 390 and 1440 in Chromium.
+- Five added unit tests cover site validation, orientation and distance, sky angles, lighting against the existing ISS calculation and the location policy. Test local behaviour with `npm run test:local` or `BROWSER=webkit npm run test:local`.
+- A real phone, actual GPS quality, hosted permissions and observed spacecraft visibility still need field checks. The sample position is simulated. The map has no street-level detail.
+
+## Previous checks · Over the UK 2.4.3
 
 ## Satellite logo · 19 December 2026
 

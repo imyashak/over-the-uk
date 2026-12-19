@@ -1,6 +1,7 @@
 import {gstime} from 'satellite.js';
 import {DAY,readOrbit,checkFeed,bundled,clockMode} from './feeds.js';
-import {init,observer,state,path,isUK,predict} from './orbits.js';
+import {init,observer,state,path,isUK,predict,darkSun} from './orbits.js';
+import {deviceSite} from './local-geometry.js';
 import {cities} from './cities.js';
 export function prepare(text,stamp,now){
   const mode=clockMode(stamp,now);
@@ -19,19 +20,19 @@ export function prepare(text,stamp,now){
 }
 export function positions(db,city,t){
   const n=db.sats.length,obs=observer(city),date=new Date(t),gm=gstime(date);
-  const buffer=new Float32Array(n*8);
+  const buffer=new Float32Array(n*8),light=new Uint8Array(n),s=darkSun(obs,t,gm);
   let up=0,uk=0,valid=0;
   for(let i=0;i<n;i++){
     const sat=db.sats[i],j=8*i;
     if(Math.abs(sat.epoch-t)>14*DAY)continue;
-    const row=state(sat,obs,date,gm);
+    const row=state(sat,obs,date,gm,s,light,i);
     if(!row)continue;
     valid++;
     if(row[3]>=10)up++;
     if(isUK(row[0],row[1])){uk++;buffer[j+7]=1}
     buffer.set(row,j);
   }
-  return {buffer,up,uk,valid};
+  return {buffer,light,up,uk,valid};
 }
 export function lookup(db,id,city,t,kind){
   const sat=db.byId.get(id),obs=observer(city);
@@ -72,4 +73,11 @@ export async function renew(db,now,read=boot){
   const next=clockMode(db.stamp,now);
   return next.replay===db.mode.replay?db:{...db,mode:next};
 }
-export function locate(id){return cities.find(c=>c.id===id)||cities.find(c=>c.id==='london')}
+export function locate(id,site){
+  if(id==='device'){
+    const point=deviceSite(site);
+    if(!point)throw Error('Invalid device position');
+    return point;
+  }
+  return cities.find(c=>c.id===id)||cities.find(c=>c.id==='london');
+}

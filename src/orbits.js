@@ -19,13 +19,14 @@ export function isUK(la,lo){
     if(inside)return true;
   }return false;
 }
-export function state(sat,obs,date,gmst=gstime(date)){
+export function state(sat,obs,date,gmst=gstime(date),sunVector,lights,index){
   const v=propagate(sat.rec,date);
   if(!v?.position)return;
   const p=v.position;
   const g=eciToGeodetic(p,gmst);
   if(!(g.height>60&&g.height<1000000))return;
   const a=ecfToLookAngles(obs,eciToEcf(p,gmst));
+  if(lights&&a.elevation>=0)lights[index]=!sunVector?1:lit(p,sunVector)?3:2;
   return [g.latitude/rad,g.longitude/rad,g.height,a.elevation/rad,a.azimuth/rad,Math.hypot(v.velocity.x,v.velocity.y,v.velocity.z),a.rangeSat];
 }
 // Compact low precision solar ephemeris. Direction in the same inertial frame as the SGP4 output.
@@ -39,10 +40,16 @@ export function lit(p,s){
   const dot=p.x*s.x+p.y*s.y+p.z*s.z;
   return dot>=0||(p.x*p.x+p.y*p.y+p.z*p.z-dot*dot)>6378.137**2;
 }
-export function nightPass(sat,obs,t){
-  const date=new Date(t),s=sun(t),local=eciToEcf(s,gstime(date)),v=propagate(sat.rec,date);
+export function darkSun(obs,t,gmst){
+  const s=sun(t),local=eciToEcf(s,gmst);
   const sinEl=Math.cos(obs.latitude)*(local.x*Math.cos(obs.longitude)+local.y*Math.sin(obs.longitude))+local.z*Math.sin(obs.latitude);
-  return sinEl<Math.sin(-6*rad)&&!!v?.position&&lit(v.position,s);
+  return sinEl<Math.sin(-6*rad)?s:null;
+}
+export function nightPass(sat,obs,t){
+  const date=new Date(t),s=darkSun(obs,t,gstime(date));
+  if(!s)return false;
+  const v=propagate(sat.rec,date);
+  return !!v?.position&&lit(v.position,s);
 }
 // Find partial sightings, including shadow exit after culmination. Work in UTC.
 // Bracket both edges at one second, then refine to the same precision as AOS/LOS.

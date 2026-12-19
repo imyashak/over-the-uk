@@ -1,6 +1,8 @@
 import {$,iconPath,onChange,remember,stored,param,escape,stamp,day,hms,hm,dir,sightingLabel,fmt,arrow,x} from './ui.js';
 import {flyover} from './flyover.js';
 import {globe} from './globe.js';
+import {localView} from './local-view.js';
+import {deviceSite,mapped,viewHint} from './local-geometry.js';
 import {cities} from './cities.js';
 import {metadata,filterSats} from './registry.js';
 import {DAY} from './feeds.js';
@@ -9,13 +11,70 @@ export function startTracker(){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const cityBy=id=>cities.find(c=>c.id===id);
   let city=cityBy(params.get('city'))||cityBy(stored('city'))||cityBy('london');
-  const viewer=globe($('world'),select),hero=flyover();
+  let site=city,gpsRequest=0;
+  const viewer=globe($('world'),select,findMe),hero=flyover();
+  const local=localView(select,()=>leaveLocal(true),findMe);
+  // Only the globe receives a device fix. The static flyover uses the chosen UK city.
+  function observerMessage(){
+    const msg={city:site.id};
+    if(site.id==='device')msg.site={latitude:site.lat,longitude:site.lon};
+    return msg;
+  }
+  function changeSite(next,message){
+    site=next;epoch++;focusReq++;frame=null;page=0;
+    $('world-city').querySelector('[value=device]')?.remove();
+    if(site.id==='device')$('world-city').add(new Option('Your location','device'),0);
+    $('world-city').value=site.id;
+    if(local.open){
+      local.show(site);
+      $('local-status').textContent=message;
+    }
+    $('counts').textContent='Checking your local horizon…';
+    if(active){
+      $('local-visibility').textContent='';
+      $('measurements').textContent='Checking position…';
+      $('next-prediction').textContent='Checking passes…';
+      focusData();
+    }
+    requestFrame(true);
+  }
+  function findMe(){
+    const token=++gpsRequest;
+    const status=$('local-status');
+    status.hidden=false;status.textContent='Finding your location…';
+    local.show(site);
+    if(!active){
+      setArea('above');page=0;toggleFilters(false);
+    }
+    render();
+    $('local-points').focus({preventScroll:true});
+    function finish(fix,reason){
+      if(token!==gpsRequest||!local.open)return;
+      const point=fix&&deviceSite(fix.coords);
+      const label=point?(mapped(point)?'Using your device location':'Local sky · map detail is available in the UK'):
+        (reason?.code===1?'Location off':'Location unavailable')+' · using '+city.name+' centre';
+      const precision=point&&fix.coords.accuracy>=1000?' · within about '+Math.ceil(fix.coords.accuracy/1000)+' km':'';
+      changeSite(point||city,label+precision);
+    }
+    if(!navigator.geolocation){finish();return}
+    try{
+      navigator.geolocation.getCurrentPosition(finish,error=>finish(null,error),
+        {enableHighAccuracy:true,maximumAge:60000,timeout:10000});
+    }catch{finish()}
+  }
+  function leaveLocal(focus=false){
+    if(!local.open)return;
+    gpsRequest++;local.hide();$('local-status').hidden=true;
+    viewer.reset(site);
+    if(focus)document.querySelector('[data-zoom=home]').focus({preventScroll:true});
+    render();
+  }
   const appearance=$('globe-theme');
   function setLight(on){
     $('globe').classList.toggle('daylight',on);
     appearance.setAttribute('aria-pressed',on);
     appearance.title=on?'Switch globe to dark mode':'Switch globe to light mode';
-    viewer.lightMode(on);
+    viewer.lightMode(on);local.theme(on);
   }
   const preferredLight=()=>(stored('globe')||document.documentElement.dataset.theme)==='light';
   setLight(preferredLight());
@@ -46,7 +105,7 @@ export function startTracker(){
     city=cityBy(id)||cityBy('london');
     $('world-city').value=$('place').value=city.id;
     remember('city',city.id);param('city',city.id);
-    epoch++;passes();viewer.reset(city);requestFrame(true);if(active)focusData();
+    gpsRequest++;changeSite(city,city.name+' centre');passes();viewer.reset(city);
   }
   $('world-city').value=$('place').value=city.id;
   onChange('world-city',setCity);onChange('place',setCity);onChange('target',passes);
@@ -57,7 +116,7 @@ export function startTracker(){
       at=now()+DAY*2;setSpeed(0,false);
       showMessage('The simulation stops two days ahead. Use the time reset to return.');
     }
-    busy=true;lastRequest=Date.now();worker.postMessage({kind:'frame',city:city.id,at,token:epoch});
+    busy=true;lastRequest=Date.now();worker.postMessage({kind:'frame',...observerMessage(),at,token:epoch});
   }
   function setSpeed(n,redraw=true){
     if(redraw)showMessage('');
@@ -104,6 +163,7 @@ export function startTracker(){
   $('list-reset').onclick=()=>{reset();toggleFilters(false)};
   for(const id of Object.values(control))onChange(id,filters);
   for(const b of document.querySelectorAll('[data-area]'))b.onclick=()=>{
+    if(b.dataset.area!=='above')leaveLocal();
     if(active)close();
     setArea(b.dataset.area);page=0;toggleFilters(false);render();
   };
@@ -123,7 +183,7 @@ export function startTracker(){
     const total=Math.ceil(sub.length/perPage),data=frame.buffer;
     page=Math.min(Math.max(page,0),Math.max(0,total-1));
     const rows=sub.slice(page*perPage,(page+1)*perPage);
-    const label=fmt(sub.length)+' '+(filter.q||more()?(sub.length===1?'match':'matches'):({uk:'UK-linked worldwide',all:'satellites worldwide',above:'above '+city.name,land:'over UK land'})[filter.area]);
+    const label=fmt(sub.length)+' '+(filter.q||more()?(sub.length===1?'match':'matches'):({uk:'UK-linked worldwide',all:'satellites worldwide',above:site.id==='device'?'above you':'above '+site.name,land:'over UK land'})[filter.area]);
     $('results-total').textContent=label;
     $('list-reset').hidden=!(filter.q||more()||filter.area!=='uk');
     const sig=rows.map(o=>o.id).join(',')||'empty:'+filter.q;
@@ -135,7 +195,11 @@ export function startTracker(){
         <span class="cell-alt"></span>${arrow}</button>`).join('')||`<p class="no-matches">No live match. ${filter.q.trim()?`<a href="/archive/?tab=satellites&amp;${new URLSearchParams({q:filter.q.trim()})}">Search the historical archive ${arrow}</a>`:''}<button data-clear>Show all satellites</button></p>`;
       if(focusId)$('targets').querySelector('[data-cat="'+focusId+'"]')?.focus({preventScroll:true});
     }
-    rows.forEach((m,i)=>{$('targets').children[i].querySelector('.cell-alt').textContent=fmt(Math.round(data[m.index*8+2]))+' km'});
+    rows.forEach((m,i)=>{
+      const j=m.index*8;
+      $('targets').children[i].querySelector('.cell-alt').textContent=local.open?
+        (data[j+3]<0?'Below horizon':Math.floor(data[j+3])+'° '+dir(data[j+4])):fmt(Math.round(data[j+2]))+' km';
+    });
     $('previous').disabled=page===0;$('following').disabled=page>=total-1;
     const str=total?'Page '+fmt(page+1)+' of '+fmt(total):'No matches';
     if(lastTotal!==str)$('page-number').textContent=lastTotal=str;
@@ -143,13 +207,16 @@ export function startTracker(){
   function render(){
     if(!frame)return;
     sub=filterSats(names,frame.buffer,filter);
-    const where=city.name;
-    $('counts').textContent=fmt(frame.up)+' at least 10° above '+where+'’s horizon · '+fmt(frame.uk)+' directly over UK land';
+    const where=site.id==='device'?'you':site.name;
+    const horizon=site.id==='device'?'your horizon':where+'’s horizon';
+    $('counts').textContent=fmt(frame.up)+' at least 10° above '+horizon+' · '+fmt(frame.uk)+' directly over UK land';
     $('world-time').textContent=(mode.replay?'Replay · ':speed===0?'Paused · ':speed!==1?'Simulation · ':'')+day(time)+' · '+hms(time)+' UK';
-    viewer.update(frame.buffer,sub,city,time);
+    if(local.open)local.render(frame.buffer,sub,active,frame.light);
+    else viewer.update(frame.buffer,sub,site,time);
     if(!active){list();return}
     const k=active.index*8,d=frame.buffer;
     if(!d[k+2]){
+      $('local-visibility').textContent='';
       $('measurements').textContent='Position unavailable at this time.';
       return;
     }
@@ -157,12 +224,13 @@ export function startTracker(){
       <div><dt>Orbital speed</dt><dd>${d[k+5].toFixed(2)} km/s</dd></div>
       <div><dt>Above ${where}</dt><dd>${d[k+3]>=0?Math.floor(d[k+3])+'° '+dir(d[k+4]):'Below horizon'}</dd></div>
       <div><dt>Distance</dt><dd>${fmt(Math.round(d[k+6]))} km</dd></div>`;
+    $('local-visibility').textContent=local.open||d[k+3]<0?'':viewHint(d[k+3],frame.light[active.index]);
     if(Math.abs(time-lastLine)>Math.min(60000,speed>1?40000:60000))focusData();
   }
   function focusData(){
-    if(!active||!ready)return;
+    if(!active||!ready||!time)return;
     lastLine=time;
-    worker.postMessage({kind:'focus',id:active.id,at:time,city:city.id,token:++focusReq});
+    worker.postMessage({kind:'focus',id:active.id,at:time,...observerMessage(),token:++focusReq});
   }
   function close(){
     const m=active;active=null;pending=0;focusReq++;viewer.focus(null);
@@ -176,22 +244,22 @@ export function startTracker(){
     $('explore-list').hidden=true;$('selected').hidden=false;
     const desc=[m.status,m.built?'UK-built':null,m.purpose].filter(Boolean);
     $('selected').innerHTML=`<button class="back-list" id="back-list">${arrow} Satellite list</button>
-      <div class="sat-title"><h3>${escape(m.display)}</h3><button id="recentre" aria-label="Centre on satellite">${iconPath('M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M12 1V6M12 18V23M1 12H6M18 12H23M11 12H13')}</button></div>
+      <div class="sat-title"><h3>${escape(m.display)}</h3><button id="recentre" aria-label="Centre on satellite" title="Find satellite on globe">${iconPath('M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12')}</button></div>
       <p>NORAD ${m.id} · ${escape(m.cospar)}</p>
       ${desc.length?`<p class="categories">${desc.map(escape).join(' · ')}</p>`:''}
-      <dl id="measurements"></dl>
+      <dl id="measurements"></dl><p id="local-visibility"></p>
       <div id="next-prediction">Checking passes…</div>
       ${m.agency?`<p>Provider or agency · ${escape(m.agency)}</p>`:''}
       <p>Orbit epoch · ${stamp(m.epoch)}, ${hm(m.epoch)} UK</p>
       <div class="sat-links">${m.linked?`<a href="/archive/?sat=${m.id}">Archive record ${arrow}</a>`:''}<button id="copy-link">Copy link</button></div>`;
     $('back-list').onclick=close;
-    $('recentre').onclick=()=>{viewer.focus(m);focusData()};
+    $('recentre').onclick=()=>{leaveLocal();viewer.focus(m);focusData()};
     $('copy-link').onclick=async e=>{
       const b=e.currentTarget;
       try{await navigator.clipboard.writeText(location.href);b.textContent='Link copied'}
       catch{b.textContent='Use the address bar'}
     };
-    viewer.focus(m);focusData();render();
+    viewer.focus(m,[],!local.open);focusData();render();
     if(!fromLink)$('back-list').focus({preventScroll:true});
     if(!fromLink&&matchMedia('(max-width:800px)').matches)$('selected').scrollIntoView({block:'nearest'});
   }
@@ -208,8 +276,8 @@ export function startTracker(){
     if(msg.kind==='failed'){
       if(msg.command==='init')fail();
       else if(msg.command==='frame'){busy=false;showMessage('Position calculation failed. Reload the page to retry.')}
-      else if(msg.command==='pass')hero.clear('No reliable pass prediction is available.');
-      else if(active)$('next-prediction').textContent='Pass prediction unavailable.';
+      else if(msg.command==='pass'&&msg.token===passReq)hero.clear('No reliable pass prediction is available.');
+      else if(msg.command==='focus'&&msg.token===focusReq&&active)$('next-prediction').textContent='Pass prediction unavailable.';
       return;
     }
     if(msg.kind==='init'){
@@ -239,7 +307,7 @@ export function startTracker(){
     }
     if(msg.kind==='frame'){
       busy=false;
-      if(msg.token!==epoch||msg.city!==city.id){requestFrame(true);return}
+      if(msg.token!==epoch||msg.city!==site.id){requestFrame(true);return}
       frame=msg;time=msg.at;
       render();
       if(pending){
@@ -253,7 +321,7 @@ export function startTracker(){
       }
     }else if(msg.kind==='pass'&&msg.token===passReq){
       hero.update(msg.passes,city,ids.get(msg.id),mode);
-    }else if(msg.kind==='focus'&&msg.token===focusReq&&msg.city===city.id&&active?.id===msg.id){
+    }else if(msg.kind==='focus'&&msg.token===focusReq&&msg.city===site.id&&active?.id===msg.id){
       const p=msg.pass,w=msg.sighting;
       const desc=p?.continuous?'Continuously above 10° in this window':p?(p.start<=time?'Passing now':'Next pass · '+day(p.start)+' at '+hm(p.start))+' · '+Math.round(p.peak)+'° peak':'No pass found above 10° in the next 48 hours';
       $('next-prediction').textContent=desc;

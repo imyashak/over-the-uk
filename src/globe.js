@@ -11,7 +11,7 @@ async function texture(url){
   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
   return ctx.getImageData(0,0,2048,1024).data;
 }
-export function globe(root,pick){
+export function globe(root,pick,local){
   const earth=root.querySelector('.surface'),canvas=root.querySelector('.objects'),tip=root.querySelector('.pointer-tag');
   const ctx=canvas.getContext('2d'),ec=earth.getContext('2d');
   const noMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -191,12 +191,12 @@ export function globe(root,pick){
       case 'ArrowUp':lat=clamp(lat+d,-88,88);break;case 'ArrowDown':lat=clamp(lat-d,-88,88);break;
       case 'ArrowLeft':lon=wrap(lon-d);break;case 'ArrowRight':lon=wrap(lon+d);break;
       case '+':case '=':updateZoom(zoom*1.4);break;case '-':updateZoom(zoom/1.4);break;
-      case 'Home':goHome();break;default:return;
+      case 'Home':local();break;default:return;
     }e.preventDefault();refresh(true)
   });
   root.querySelector('[data-zoom="in"]').onclick=()=>updateZoom(zoom*1.4);
   root.querySelector('[data-zoom="out"]').onclick=()=>updateZoom(zoom/1.4);
-  root.querySelector('[data-zoom="home"]').onclick=goHome;
+  root.querySelector('[data-zoom="home"]').onclick=local;
   new ResizeObserver(resize).observe(root);
   return {
     lightMode(on){pale=on;refresh()},

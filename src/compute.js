@@ -1,7 +1,7 @@
 import {boot,renew,locate,positions,lookup} from './engine.js';
 let state;
 self.onmessage=async e=>{
-  const {kind,city,id,at,token}=e.data;
+  const {kind,city,id,at,token,site}=e.data;
   try{
     if(kind==='init'){
       state=await boot();
@@ -19,10 +19,10 @@ self.onmessage=async e=>{
       return;
     }
     if(kind==='frame'){
-      const r=positions(state,locate(city),at);
-      postMessage({kind,city,at,token,...r},[r.buffer.buffer]);
+      const r=positions(state,locate(city,site),at);
+      postMessage({kind,city,at,token,...r},[r.buffer.buffer,r.light.buffer]);
     }else{
-      const r=lookup(state,id,locate(city),at,kind);
+      const r=lookup(state,id,locate(city,site),at,kind);
       postMessage({kind,city,id,token,at,...r});
     }
   }catch{

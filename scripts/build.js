@@ -50,7 +50,7 @@ await write('apple-touch-icon.png',await rasterIcon(touchIcon,180));
 let seed=367;
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
 await write('art/stars.svg','<svg width="1024" height="780" xmlns="http://www.w3.org/2000/svg">'+Array.from({length:370},()=>`<circle fill="#ddeaff" cx="${Math.round(rnd()*1024)}" cy="${Math.round(rnd()*780)}" r="${(.38+rnd()**4*1.25).toFixed(2)}" opacity="${(.18+rnd()*.59).toFixed(2)}"/>`).join('')+'</svg>');
-let notices=['Over the UK — third-party notices','Textures via Three Globe (MIT), https://github.com/vasturiano/three-globe. Coastlines and boundaries via Natural Earth.','CelesTrak GP and SATCAT data, https://celestrak.org. CAA register links in the archive.'];
+let notices=['Over the UK — third-party notices','Textures via Three Globe (MIT), https://github.com/vasturiano/three-globe. Geographic layers via Natural Earth. UK place labels filtered and rounded from GeoNames https://www.geonames.org/ (CC BY 4.0 https://creativecommons.org/licenses/by/4.0/).','CelesTrak GP and SATCAT data, https://celestrak.org. CAA register links in the archive.'];
 for(const file of ['node_modules/satellite.js/LICENSE.md','node_modules/world-atlas/LICENSE','node_modules/topojson-client/LICENSE','public/fonts/manrope.txt','public/three-globe.txt'])notices.push(file+'\n'+await read(file));
 await write('licences.txt',notices.join('\n\n'));
 await write('robots.txt','User-agent: *\nAllow: /\n'+(origin?'Sitemap: '+origin+'/sitemap.xml\n':''));

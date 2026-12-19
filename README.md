@@ -1,6 +1,6 @@
-# Over the UK · 2.4.3
+# Over the UK · 2.4.4
 
-Track spacecraft from 21 UK locations and follow them back to the launches, vehicles, companies and sites that put them in orbit. This version keeps the globe and moves research, comparisons and calculators onto their own pages.
+Track spacecraft from 21 UK locations or your device position and follow them back to the launches, vehicles, companies and sites that put them in orbit. This version keeps the globe and moves research, comparisons and calculators onto their own pages.
 
 ## Start locally
 
@@ -56,7 +56,7 @@ To update a static release, run `npm run refresh` followed by `npm run verify` a
 
 ## What updates and what stays dated
 
-- **Orbit data.** The included CSV was retrieved on 19 December 2026 at 13:23:22 UTC. It contains 16,954 rows, including six-digit catalogue numbers. The Cloudflare scheduled job checks format, size, sample rows, ISS recency and unexpected shrinkage. The browser validates the file and propagates usable elements using satellite.js in a dedicated worker. Element age, missing fields and propagation failures can reduce the plotted total. No tracking or GPS service is used.
+- **Orbit data.** The included CSV was retrieved on 19 December 2026 at 13:23:22 UTC. It contains 16,954 rows, including six-digit catalogue numbers. The Cloudflare scheduled job checks format, size, sample rows, ISS recency and unexpected shrinkage. The browser validates the file and propagates usable elements using satellite.js in a dedicated worker. Element age, missing fields and propagation failures can reduce the plotted total. No background location tracking is used.
 - **Time.** Calculations are in UTC. The interface uses Europe/London including summer time. Playback is an accelerated preview of a pass. The globe has its own clock. A tab checks for updated files every three hours while visible. After 72 hours without fresh data it falls back to dated replay and hides calendar export. A wrong device clock can also trigger replay.
 - **Viewing conditions.** Rising and setting times refer to a 10° threshold above the selected horizon. A possible ISS sighting requires a sunlit station while the local Sun is below −6°. We check at one-second intervals across the full pass, refine shadow and twilight crossings, and use the predicted viewing interval for the preview, the globe and calendar exports. The schedule also lists geometric passes. Earth shadow is approximated by a cylinder. Atmospheric effects, buildings, cloud and manoeuvres can change visibility. These are predictions. No camera or radar observations are being streamed.
 - **Map.** The hero uses a fixed night view to make Britain legible. The interactive globe rotates and supports dark and light modes. Height is compressed for display. The land test uses a simplified Natural Earth boundary and can differ near coasts. The separate launch map groups 32 selected missions into nine launch areas. A mission can be UK-linked through the payload, provider or place of departure.
@@ -67,6 +67,16 @@ To update a static release, run `npm run refresh` followed by `npm run verify` a
 - **Fairings.** The rotatable model compares one centred box against two Rocket Lab Electron outlines, a simplified test cylinder within the Falcon barrel or the figure 4 envelope in the [March 2020 Starship concept guide](https://web.mit.edu/2.70/Reading%20Materials/SpaceX%20%20Starship_users_guide_v1.pdf#page=3). Camera rotation is independent of the box orientation. A positive result only establishes geometric clearance in the chosen model.
 - **Costs and periods.** Pricing is an editable US-dollar example for a shared flight to Sun-synchronous orbit. The budget tool rounds affordable mass down to the nearest tenth within 0.1 to 300 kg. The orbit player models a prograde circular equatorial orbit with an Earth-fixed reference point.
 - **Illustrations.** Black Arrow replays its final flight in six illustrated chapters over about 18 seconds. The replay clock measures playback time. The directory uses one height scale alongside [Parliament’s 96 m Elizabeth Tower](https://www.parliament.uk/about/living-heritage/building/palace/big-ben/facts-figures/). The gallery shows a common baseline and a moving dimension line. The Woomera replay interprets the hardware and paintwork visible in [the R3 launch photograph](https://journal.sciencemuseum.ac.uk/article/black-arrow-r4-the-object-behind-the-screen/). The drawings are schematic. The OneWeb story uses all 21 profiled flights in chronological order.
+
+## Local map and sky
+
+On the globe, press the target under the zoom controls or focus the globe and press Home. The map opens on the chosen city while the browser requests one position. With permission the globe uses that position for the horizon, look angles, range, lighting and passes. If the request is denied or times out, it labels the city fallback. The map opens with 48 km on its short side and can zoom to 12 km. The separate button beside a satellite name takes you back to its position on the globe.
+
+The local map is a simplified view of UK geography. Its rings are ground distances. Sky view plots elevation and bearing with north up and east right. It works beyond UK map coverage. A satellite directly overhead sits at the centre. The outer edge represents the horizon. The list shows objects at or above 10° in Above me. A selected object can still be below that threshold. Sunlight and darkness are estimates and cannot account for brightness, cloud or obstacles.
+
+Use HTTPS or loopback for device positioning. Both hosting configurations permit same-origin geolocation. The site keeps the fix in page memory, passes it to the local orbit worker and excludes coordinates from URLs, storage and network requests. Clipboard links identify the satellite and may include a chosen city. A city change or reload returns the globe to a city centre. Flyover keeps its separate UK city.
+
+The site loads one static map file on first local use. To regenerate it, save [GeoNames GB.zip](https://download.geonames.org/export/dump/GB.zip) and the [Natural Earth 1:10m GeoJSON layers](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson) in one source directory. Keep GB.zip intact. Remove the ne_10m_ prefix from land, urban_areas, lakes, rivers_lake_centerlines and roads, retaining the .geojson extensions. Run `python3 scripts/local-map.py /path/to/source-directory` from the repository root. UK place labels are filtered and rounded from GeoNames under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the attribution in About and the build notices.
 
 ## Quick tour
 
@@ -104,6 +114,8 @@ To update a static release, run `npm run refresh` followed by `npm run verify` a
 npm run verify
 npx playwright install chromium webkit firefox
 npm run test:tracker
+npm run test:local
+BROWSER=webkit npm run test:local
 npm run test:browser
 BROWSER=webkit npm run test:browser
 THEME=light npm run test:browser
