@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 610" role="img" aria-label="A silver Sputnik above a thin, sunlit arc of Earth">
+  <defs>
+    <linearGradient id="sky" x2=".78" y2="1">
+      <stop stop-color="#010a16"/><stop offset=".52" stop-color="#0a2445"/><stop offset="1" stop-color="#15479a"/>
+    </linearGradient>
+    <linearGradient id="steel" x2=".4" y2="1">
+      <stop stop-color="#b4e7ff"/><stop offset=".16" stop-color="#334765"/><stop offset=".31" stop-color="#060c20"/><stop offset=".58" stop-color="#03081b"/><stop offset=".634" stop-color="#33558e"/><stop offset=".651" stop-color="#9aefff"/>
+      <stop offset=".664" stop-color="#daffff"/><stop offset=".68" stop-color="#7caef4"/><stop offset=".72" stop-color="#1754aa"/><stop offset=".83" stop-color="#3e82d9"/><stop offset=".92" stop-color="#82b6eb"/><stop offset="1" stop-color="#d6fdff"/>
+    </linearGradient>
+    <radialGradient id="rim">
+      <stop offset=".6" stop-color="#001244" stop-opacity="0"/><stop offset=".84" stop-color="#071534" stop-opacity=".14"/><stop offset=".978" stop-color="#cdebff" stop-opacity=".42"/><stop offset=".991" stop-color="#e6faff"/>
+      <stop offset="1" stop-color="#8b96ad" stop-opacity=".6"/>
+    </radialGradient>
+    <radialGradient id="light" cx=".12" cy=".25" r=".56">
+      <stop stop-color="#fff"/><stop offset=".07" stop-color="#eefaff"/><stop offset=".22" stop-color="#b5f2fe" stop-opacity=".4"/><stop offset="1" stop-color="#1b406c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sea" gradientUnits="userSpaceOnUse" cx="91" cy="1707" r="1300">
+      <stop offset=".6" stop-color="#0e285e"/><stop offset=".9" stop-color="#1751a0"/>
+      <stop offset=".97" stop-color="#135fc2"/><stop offset=".991" stop-color="#428bde"/><stop offset="1" stop-color="#85dbfb"/>
+    </radialGradient>
+    <linearGradient id="cloud" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#e2ecff" stop-opacity=".02"/>
+    </linearGradient>
+    <linearGradient id="rod" x2="1" y2=".25">
+      <stop stop-color="#8291a2"/><stop offset=".08" stop-color="#dedfeb"/><stop offset=".11" stop-color="#7c95ac"/><stop offset=".23" stop-color="#fff"/><stop offset="1" stop-color="#8bafd8"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="17"/></filter>
+    <g id="bolt">
+      <path d="M0 0H31L45 4 48 12 21 14 12 18 1 17Z" fill="url(#rod)" stroke="#142146" stroke-width="1.5"/>
+      <path d="M10 14H44L45 10H17Z" fill="#1e354c"/>
+      <path d="M24 3V13M28 3V13M33 4V13" stroke="#304867"/>
+      <circle cx="9" cy="7" r="5" fill="#182e53" stroke="#e7fbff"/>
+    </g>
+    <pattern id="stars" width="312" height="271" patternUnits="userSpaceOnUse">
+      <g fill="#fff" opacity=".55">
+        <circle cx="76" cy="48" r="1.35"/><circle cx="127" cy="258" r=".7"/><circle cx="175" cy="136" r=".92"/>
+        <circle cx="142" cy="77" r=".7"/><circle cx="182" cy="130" r="1.6"/><circle cx="285" cy="176" r=".8"/>
+        <circle cx="252" cy="235" r="1.2"/><circle cx="283" cy="13" r=".9"/><circle cx="14" cy="126" r="1"/>
+        <circle cx="298" cy="103" r="1"/><circle cx="62" cy="191" r=".9"/><circle cx="132" cy="198" r=".8"/>
+        <circle cx="63" cy="114" r=".9"/><circle cx="101" cy="45" r=".85"/><circle cx="22" cy="223" r="1.1"/>
+      </g>
+    </pattern>
+  </defs>
+  <path d="M0 0H720V610H0Z" fill="url(#sky)"/>
+  <path d="M0 0H720V610H0Z" fill="url(#stars)"/>
+  <path d="M-4 410Q340 380 725 567" fill="none" stroke="#37beff" stroke-width="35" filter="url(#glow)"/>
+  <circle cx="91" cy="1707" r="1300" fill="url(#sea)" stroke="#bcfcff" stroke-width="4"/>
+  <path d="M0 418Q75 406 166 414L197 421 117 419 183 423 213 430 100 427 129 430 69 432 174 442 135 447 230 451 158 452 60 443 147 458 84 461 0 454ZM277 426Q467 453 609 517L544 495 602 520 529 496 505 493 478 477 416 471 441 482 411 470 397 469 415 479 378 463 405 467 372 455 304 440 358 447 328 438ZM576 526L652 540 696 565 629 546 699 583 649 563 627 549 548 523Z" fill="url(#cloud)" opacity=".85"/>
+  <g fill="url(#cloud)" opacity=".57">
+    <path d="M0 556 104 578 51 560 168 589 110 570 186 591 112 559 51 554 8 541 32 556 0 535ZM240 445 316 451 277 450 312 456 298 456 363 468 351 474 384 478 428 490 383 485 403 492 326 472 354 474 260 455 303 460 244 451ZM228 483Q321 489 383 533L349 516 388 547 319 513 291 513 350 542 284 521 280 518 244 502 270 508 254 493 227 487ZM56 483 132 490 82 490 109 496 17 485 61 493 8 492 0 481Z"/>
+    <path d="M0 503 62 508 96 521 152 538 108 529 171 551 92 541 6 511 36 515ZM380 503 462 516 516 545 469 526 411 510 446 523 360 502ZM570 580 626 601 598 598 586 606 538 582 563 588 543 579ZM143 467 212 467 183 470 203 476 161 472ZM407 540 486 571 461 566 431 551 387 538Z"/>
+  </g>
+  <g fill="none" stroke="#9fdbff" stroke-width="1.75" opacity=".63">
+    <path d="M147 121Q91 168 111 243M116 98Q44 160 75 253M83 76Q0 156 37 263"/>
+  </g>
+  <g transform="translate(259 208)">
+    <path d="M92-43L444-76M82 47 429 202" stroke="url(#rod)" stroke-width="3" fill="none"/>
+    <use href="#bolt" transform="translate(80 -52) rotate(-4)"/>
+    <use href="#bolt" transform="translate(78 38) rotate(25)"/>
+    <circle r="117" fill="url(#steel)"/>
+    <path d="M-117-3Q-72-43 31-3L87 21 96 30 28 4Q-66-29-117 2Z" fill="#202e4b"/>
+    <path d="M25 5L59 13 46 11 89 24 79 25 96 34 48 18 76 34 71 34 21 14 37 18ZM-67-16-40-17-55-13-19-13 3-7-55-12-32-8-79-12ZM-31-3 0 2 19 12 12 10 19 17 14 15-8 7-5 2Z" fill="white" opacity=".8"/>
+    <g stroke="#d4e8ff" stroke-width="1.1" fill="none" opacity=".7">
+      <path d="M48-107Q-74-51-59 98M52-105Q-69-49-54 101"/>
+      <path d="M54-103Q-61-49-50 104" stroke="#1c2b44" stroke-width="2"/>
+    </g>
+    <circle r="117" fill="url(#rim)"/>
+    <circle r="117" fill="url(#light)"/>
+    <path d="M40-71L391-162M23 58 350 295" stroke="#102345" stroke-width="6" fill="none"/>
+    <path d="M40-72L391-163M23 57 350 294" stroke="url(#rod)" stroke-width="3.5" fill="none"/>
+    <use href="#bolt" transform="translate(20 -77) rotate(-14)"/>
+    <use href="#bolt" transform="translate(13 38) rotate(36)"/>
+    <circle cx="111" cy="-15" r="4.5" stroke="#f6f8ff" fill="#455273"/>
+  </g>
+</svg>

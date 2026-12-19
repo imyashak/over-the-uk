@@ -173,7 +173,7 @@ export function startTracker(){
       <div id="next-prediction">Checking passes…</div>
       ${m.agency?`<p>Provider or agency · ${escape(m.agency)}</p>`:''}
       <p>Orbit epoch · ${stamp(m.epoch)}, ${hm(m.epoch)} UK</p>
-      <div class="sat-links"><button id="copy-link">Copy link</button></div>`;
+      <div class="sat-links">${m.linked?`<a href="/archive/?sat=${m.id}">Archive record ${arrow}</a>`:''}<button id="copy-link">Copy link</button></div>`;
     $('back-list').onclick=close;
     $('recentre').onclick=()=>{viewer.focus(m);focusData()};
     $('copy-link').onclick=async e=>{
@@ -187,11 +187,11 @@ export function startTracker(){
   }
   function fail(){
     ready=false;busy=false;worker?.terminate();clearInterval(timer);
-    hero.clear('The orbit file could not be loaded. Reload to try again.');
+    hero.clear('The orbit file could not be loaded. The archive, stories and tools are still available.');
     $('counts').textContent='Orbit estimates unavailable';
     $('data-state').textContent='How orbit data works';
-    showMessage('Reload to retry or check the data guide.');
-    $('error-notice').insertAdjacentHTML('beforeend',' <a href="/">Reload</a> · <a href="/about/#orbits">Data guide</a>');
+    showMessage('Reload to retry, or open the archive for dated records.');
+    $('error-notice').insertAdjacentHTML('beforeend',' <a href="/">Reload</a> · <a href="/archive/">Archive</a>');
   }
   function receive(e){
     const msg=e.data;
@@ -237,7 +237,7 @@ export function startTracker(){
         if(m&&frame.buffer[m.index*8+2])select(m,true);
         else{
           showMessage('That object has no usable position in this orbit file.');
-          if(Number.isSafeInteger(pending)&&pending>0)$('error-notice').insertAdjacentHTML('beforeend',' <a href="/about/#orbits">About the catalogue</a>');
+          if(Number.isSafeInteger(pending)&&pending>0)$('error-notice').insertAdjacentHTML('beforeend',' <a href="/archive/?sat='+pending+'">Check its archive record</a>');
         }
         pending=0;
       }

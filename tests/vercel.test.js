@@ -103,6 +103,7 @@ test('Missing shared cache cannot trigger a wave of upstream requests', async ()
 test('Deployment uses a separate static snapshot and carries the site security headers', () => {
   const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
   assert.equal(config.outputDirectory, 'dist');
+  assert.equal(config.git.deploymentEnabled['codex/full-site-redesign'], false);
   assert.equal(config.functions['api/orbits.js'].includeFiles, 'public/api/orbits.csv');
   assert.equal(config.rewrites[0].has[0].key, 'snapshot');
   assert.equal(config.rewrites[0].destination, '/api/snapshot.csv');

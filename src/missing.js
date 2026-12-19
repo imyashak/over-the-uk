@@ -1,1 +1,1 @@
-export const html='<div class="wrap" style="padding-block:12vh"><p>Error 404</p><h1 style="margin-block:24px;font-size:clamp(40px,6vw,88px)">Page not found</h1><p><a href="/">Return to the flyover</a> or <a href="/#globe">explore the globe</a>.</p></div>';export function mount(){}
+export const html='<div class="wrap" style="padding-block:12vh"><p>Error 404</p><h1 style="margin-block:24px;font-size:clamp(40px,6vw,88px)">Page not found</h1><p><a href="/">Return to the flyover</a> or <a href="/archive/">browse the archive</a>.</p></div>';export function mount(){}

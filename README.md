@@ -1,14 +1,12 @@
-# Over the UK
+# Over the UK · 2.3.0
 
-[Watch a flyover](https://over-the-uk.vercel.app/) · [Explore the globe](https://over-the-uk.vercel.app/#globe)
+Track spacecraft from 21 UK locations and follow them back to the launches, vehicles, companies and sites that put them in orbit. This version keeps the globe and moves research, comparisons and calculators onto their own pages.
 
-Pick a UK city to see when the International Space Station or another satellite will pass above it. Play the pass, check its direction and peak height, or save the time to your calendar. Switch the globe between dark and light, rotate Earth, speed up time and select a spacecraft to follow its orbit.
+## Start locally
 
-The tracker uses published orbital elements to calculate positions on your device. The UK filters distinguish spacecraft above British land from records with a UK registration or ownership link. A satellite above the horizon can still be invisible. The [data guide](https://over-the-uk.vercel.app/about/) explains visibility, coverage and limitations.
+Use Node.js 22.16 or newer. In a release folder containing `dist/`, run `npm run preview` and open [the preview](http://127.0.0.1:4173). The Git checkout contains source files. The downloadable package also contains the compiled site. Use HTTP at the site root. Opening `index.html` directly cannot load the orbital worker and root-relative assets.
 
-## Run the tracker
-
-Use Node.js 22.16 or later. From a fresh checkout, run the following commands.
+For development or a fresh checkout, run the following commands from the folder containing `package.json`.
 
 ```sh
 npm ci
@@ -16,20 +14,107 @@ npm run verify
 npm run preview
 ```
 
-Open [localhost](http://127.0.0.1:4173/). Set `PORT` to select another port. For a local rebuild and preview together, use `npm run dev`. This release replaces the original single HTML file with a build that emits the website in `dist/` and a dedicated browser worker for orbit calculations.
+`npm run dev` builds and serves the site. Rebuild after changing source files. The included preview server listens on the loopback address only. Set `PORT` to choose another port. Deploy only the contents of `dist/` as public files. The build replaces `dist/` each time.
 
-`npm run verify` rebuilds the site and runs the orbit and server tests offline. To run the optional browser checks, install a Playwright browser with `npx playwright install chromium`, then run `npm run test:browser` after the build. Set `BROWSER=webkit` or `BROWSER=firefox` to test those engines after installing them. The script uses a temporary local server unless `TEST_URL` names a running site. Chromium checks include automated accessibility scans.
+## Preview locally and choose a hosting target
 
-## Hosting
+This branch keeps the tracker from version 2.2 and adds the launch archive, stories, calculators and Black Arrow replay. Switch the globe between light and dark using the button beside the Satellite globe heading. The browser remembers your choice and the selected city.
 
-The original site used Vercel’s Git integration with `main` as its production branch. The repository now includes `vercel.json` for the build, security headers, orbit function and routes. With the repository root selected in Vercel, the build runs `node scripts/build-vercel.js` and publishes `dist/`. The wrapper uses the deployment hostname for shared links. Set `SITE_URL` to override the canonical HTTPS origin.
+Automatic Vercel Git deployments are disabled for `codex/full-site-redesign` in [the branch configuration](https://vercel.com/docs/project-configuration/git-configuration). Review this build locally before publishing. The setting applies only to this branch. For a public site, choose one source of automatic orbit updates to avoid duplicate requests to CelesTrak.
 
-The production function at `/api/orbits.csv` uses a single region and [Vercel’s runtime cache](https://vercel.com/docs/runtime-cache). On the first request after three hours, it checks [CelesTrak’s active GP catalogue](https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=csv). Requests share a compressed, validated copy of the data. The `X-Orbits-As-Of` header identifies when the returned file was retrieved. Failed downloads retain the last usable file or the bundled snapshot and its original date. The cache is temporary and can be evicted.
+| Host | Build and routing | Orbit catalogue |
+| --- | --- | --- |
+| Vercel | `node scripts/build-vercel.js` with `vercel.json` | Production function checks for updates on demand, at most once per three hours under normal cache operation. |
+| Cloudflare Workers | `npm run deploy` after the account checks below | Scheduled refresh every three hours using Workers KV. |
+| Cloudflare Pages or another static host | `npm run build` then serve `dist/` | Bundled snapshot only. |
 
-An upstream HTTP error pauses refreshes in the cache. Review the function logs and [CelesTrak’s usage policy](https://celestrak.org/usage-policy.php) before clearing that cache. The browser can request the static backup directly via `/api/orbits.csv?snapshot=1` even if the function fails. After 72 hours without fresh data, the tracker labels the view as a historical replay and disables calendar export.
+### Vercel
 
-Local and preview builds use the bundled catalogue. For static hosting, run `npm run build` and publish the contents of `dist/` at the domain root. This path needs no server function and cannot refresh the feed automatically. Run `npm run refresh` when a new snapshot is needed, then `npm run verify`. Keep `public/api/orbits.csv` and its retrieval date in `src/feeds.js` together. Coordinate downloads with any production refresh and respect the provider’s minimum interval.
+For a future deployment, confirm the intended project, Git source and production branch in Vercel. Use the repository root. The build wrapper runs the standard build before moving the fallback CSV to `dist/api/snapshot.csv`. This prevents static files from shadowing the live route. The wrapper uses the Vercel hostname for share links unless `SITE_URL` supplies a canonical HTTPS origin. Run `npm run build` again before using the local static preview after testing the wrapper.
 
-## Credits
+In production, `/api/orbits.csv` uses [Vercel’s runtime cache](https://vercel.com/docs/runtime-cache) and a single function region. The function serves a validated copy and reports its retrieval time in `X-Orbits-As-Of`. A failed download leaves the previous usable record or the bundled file in place. The browser can request `/api/orbits.csv?snapshot=1` independently when the function is unavailable. Previews always use the bundled data.
 
-Built by Yash Kumar. Orbital elements and satellite catalogue data come from [CelesTrak](https://celestrak.org/). [satellite.js](https://github.com/shashwatak/satellite-js) provides SGP4 propagation. Earth imagery is from [Three Globe](https://github.com/vasturiano/three-globe), with boundaries from [Natural Earth](https://www.naturalearthdata.com/). The build includes third-party notices in `/licences.txt`.
+An upstream HTTP error pauses requests via the runtime cache. Investigate the project’s function logs and the [CelesTrak usage policy](https://celestrak.org/usage-policy.php) before clearing that cache. Cached data can be evicted. After a future release, check the home page, the data timestamp and the backup route on the intended host.
+
+### Cloudflare Workers
+
+Use the Worker for a public tracker. It serves the static files, sets the absolute share image URL and reads a shared KV namespace. A scheduled job checks for fresh orbital elements at 00:23, 03:23, 06:23 and every three hours thereafter in UTC. This avoids a request to CelesTrak from every visitor. No third-party API key or client token is required.
+
+1. Install the locked dependencies with `npm ci`. Run `npm run dry-run` to validate the build and preview Wrangler’s bindings.
+2. Authenticate with `npx wrangler login` and confirm the target account with `npx wrangler whoami`. Review `name` in `wrangler.jsonc` before the first deploy. An existing Worker of that name in the selected account may be replaced.
+3. Run `npm run deploy`. This runs verification before Wrangler publishes. The configuration requests a Workers KV binding called `ORBITS` through [automatic provisioning](https://developers.cloudflare.com/workers/wrangler/configuration/#automatic-provisioning). Keep the namespace ID if Wrangler writes it to the configuration. If that feature is disabled in the account, create a namespace in the dashboard and set its ID on the ORBITS binding.
+4. Open the resulting workers.dev URL and test a station pass. Run `npm run test:worker -- https://YOUR-HOST` using the actual origin, first after deployment and again after the next scheduled run. The current response should eventually have a newer `X-Orbits-As-Of` timestamp than the `?snapshot=1` response. Check the Worker’s scheduled events, errors, KV usage and request limits in the dashboard.
+5. For a custom domain, attach the domain to this Worker in Cloudflare and deploy with `SITE_URL=https://YOUR-HOST npm run deploy`. Replace YOUR-HOST with the real domain. This builds canonical links, absolute preview metadata, robots.txt and a sitemap. Leave SITE_URL unset for a host-independent build. Deploy at the domain root.
+
+If the scheduled download fails, the last good KV copy remains available. On a new deployment with an empty namespace, the site serves the included file until the first successful refresh. Check access to the upstream feed and the job logs before announcing live updates. A Worker deployment can be rolled back using [Cloudflare’s version history](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/). Preserve the previous release and avoid deleting the namespace during a rollback.
+
+## Publish a snapshot with Pages
+
+The separate Pages ZIP has `index.html` at its root. Use [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) to upload that ZIP or the `dist` folder. This version works without a Worker or database. It cannot run the scheduled refresh. The orbit view switches to a labelled historical replay after 72 hours. For a fixed deployment with reliable social previews, rebuild with `SITE_URL=https://YOUR-HOST npm run verify` and upload that `dist` folder.
+
+To update a static release, run `npm run refresh` followed by `npm run verify` and re-upload the compiled files. This fetches the current [CelesTrak active GP catalogue](https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=csv), validates it and updates both the file and retrieval time. Keep those changes together. Respect the [CelesTrak usage policy](https://celestrak.org/usage-policy.php). Reuse recent data, request compressed data and avoid duplicate refresh jobs.
+
+## What updates and what stays dated
+
+- **Orbit data.** The included CSV was retrieved on 19 December 2026 at 13:23:22 UTC. It contains 16,954 rows, including six-digit catalogue numbers. The Cloudflare scheduled job checks format, size, sample rows, ISS recency and unexpected shrinkage. The browser validates the file and propagates usable elements using satellite.js in a dedicated worker. Element age, missing fields and propagation failures can reduce the plotted total. No tracking or GPS service is used.
+- **Time.** Calculations are in UTC. The interface uses Europe/London including summer time. Playback is an accelerated preview of a pass. The globe has its own clock. A tab checks for updated files every three hours while visible. After 72 hours without fresh data it falls back to dated replay and hides calendar export. A wrong device clock can also trigger replay.
+- **Viewing conditions.** Rising and setting times refer to a 10° threshold above the selected horizon. A possible ISS sighting requires a sunlit station at peak and a local Sun below −6°. Earth shadow is approximated by a cylinder. Atmospheric effects, buildings, cloud and manoeuvres can change visibility. These are predictions. No camera or radar observations are being streamed.
+- **Map.** The hero uses a fixed night view to make Britain legible. The interactive globe rotates and supports dark and light modes. Height is compressed for display. The land test uses a simplified Natural Earth boundary and can differ near coasts. The separate launch map groups 32 selected missions into nine launch areas. A mission can be UK-linked through the payload, provider or place of departure.
+- **Archive.** The 18 December 2026 edition contains 882 satellite records, 32 launches, 18 launch vehicles, 14 providers and 14 sites. Its historical status counts are fixed. The CAA documents are August 2026 editions. A licence, UK catalogue code, registration, place of manufacture and launch provider describe different relationships. The globe’s UK labels use the edition’s known IDs and designators. New spacecraft can appear in the global catalogue before they are researched for UK inclusion. A catalogue listing does not prove current service.
+- **Editorial maintenance.** Check the [CAA registers](https://www.caa.co.uk/space/about-the-space-team/licences-granted-and-registers-of-space-objects/), catalogue, provider handbooks and sources on the relevant detail pages when issuing a new edition. Update `content/snapshot.json`, `content/highlights.json`, `content/tags.json`, `src/archive-orbits.json`, `src/archive-model.js`, stories, dates, tests and related copy together. Reconcile both object identifiers, group payloads by launch, review for losses or re-entry and verify register page links. Never infer manufacture from the owner field. Updating the GP file alone leaves this edition intact.
+- **Payload comparisons.** The 18 rocket profiles have 45 sourced mission figures across four destinations. The calculator uses integer tenths of a kilogram, whole payloads and a new adapter or dispenser for each flight. One flight is a mass-only result. A minimum and a flown example cannot rule out a heavier load. There is no single comparable SR75 limit in this edition.
+- **Starship.** The [SpaceX presentation, slide 25](https://content.spacex.com/cms-assets/FINAL_Documents%20and%20Updates/SpaceX%20IPO%20Roadshow%20Presentation.pdf#page=25) gives 100 t for V3 reusable and 200 t for a future vehicle. These are design expectations. The [Flight 14 record](https://www.spacex.com/launches/starship-flight-14/) describes an actual deployment. Neither mass figure is inferred from that flight.
+- **Fairings.** The rotatable model compares one centred box against two Rocket Lab Electron outlines, a simplified test cylinder within the Falcon barrel or the figure 4 envelope in the [March 2020 Starship concept guide](https://web.mit.edu/2.70/Reading%20Materials/SpaceX%20%20Starship_users_guide_v1.pdf#page=3). Camera rotation is independent of the box orientation. A positive result only establishes geometric clearance in the chosen model.
+- **Costs and periods.** Pricing is an editable US-dollar example for a shared flight to Sun-synchronous orbit. The budget tool rounds affordable mass down to the nearest tenth within 0.1 to 300 kg. The orbit player models a prograde circular equatorial orbit with an Earth-fixed reference point.
+- **Illustrations.** Black Arrow replays its final flight in about 18 seconds. The directory uses one height scale alongside [Parliament’s 96 m Elizabeth Tower](https://www.parliament.uk/about/living-heritage/building/palace/big-ben/facts-figures/). The gallery shows a common baseline and a moving dimension line. The Woomera replay interprets the hardware and paintwork visible in [the R3 launch photograph](https://journal.sciencemuseum.ac.uk/article/black-arrow-r4-the-object-behind-the-screen/). The drawings are schematic. The OneWeb story uses all 21 profiled flights in chronological order.
+
+## Quick tour
+
+| Path | Activity |
+| --- | --- |
+| `/#black-arrow` | Launch, pause, scrub and jump to the deployment of Prospero |
+| `/archive/?tab=vehicles` | Compare rocket heights with Elizabeth Tower and search by rocket or provider |
+| `/archive/?compare=electron,starship,falcon-9&select=starship` | Compare heights and switch between night and day |
+| `/archive/?vehicle=starship` | Inspect Starship and Super Heavy separately |
+| `/tools/` | Choose an orbit, vary the load, animate the first batch and export a CSV |
+| `/tools/?vehicle=rfa-one#capacity` | Follow 40 payloads across six illustrative flights |
+| `/tools/?vehicle=skylark-l#capacity` | Explore a suborbital experiment |
+| `/tools/?vehicle=starship#fit` | Rotate the box, find its best orientation and check the cross-section |
+| `/tools/#cost` | Drag along the price plot or set a budget |
+| `/tools/#orbit` | Compare one day at 400 km with one at geostationary altitude |
+| `/stories/#map` | Play the OneWeb deployment record |
+
+## Project map
+
+| Location | Purpose |
+| --- | --- |
+| `src/home.js`, `flyover.js`, `tracker.js`, `globe.js` | Home, pass player and interactive Earth |
+| `src/compute.js`, `engine.js`, `orbits.js`, `feeds.js` | Worker messages, prediction, propagation and feed validation |
+| `src/archive*.js`, `skyline.js`, `westminster.js`, `flight-map.js`, `content/` | Search, rocket drawings, regional map, profile records and provenance |
+| `src/stories*.js`, `flight.js`, `woomera.js`, `about.js` | Story maps, Black Arrow and source notes |
+| `src/capacities.js`, `payload*.js`, `tools*.js`, `lab.js` | Provider references, models, visualisations and export |
+| `public/` | Artwork, local fonts, data, security headers and preview image |
+| `api/orbits.js`, `vercel.json`, `scripts/build-vercel.js` | Vercel orbit cache, static fallback and route configuration |
+| `worker.js`, `wrangler.jsonc` | Cloudflare application, schedule and storage bindings |
+| `scripts/`, `tests/` | Build pipeline, local server, browser journeys, data checks and tests |
+
+## Verification
+
+```sh
+npm run verify
+npx playwright install chromium webkit firefox
+npm run test:tracker
+npm run test:browser
+BROWSER=webkit npm run test:browser
+BROWSER=firefox npm run test:browser
+```
+
+Browser tests launch a temporary local server and write screenshots and axe findings to `qa/`. Set `QA_DIR` per browser to keep separate runs. Chromium runs the automated accessibility checks. Use `JOURNEYS_ONLY=1` for just the interactions. For a Cloudflare smoke test, run `npx wrangler dev --local --port 8797` and, in another terminal, `npm run test:worker`. No deployment is needed.
+
+`node scripts/coast.js` regenerates the UK land outlines. `node scripts/stories-maps.mjs` rebuilds the map backgrounds. Run `npm run social` after building and installing Chromium to render the share card. Rebuild to copy changed artwork into `dist/`.
+
+## Credits and intended use
+
+Photography comes from the [NASA Image and Video Library](https://images.nasa.gov/). The [data guide](src/about.js) credits the individual images, including work by Mike Fossum, Reid Wiseman, Terry Virts and Frank Michaux. The photographs illustrate the subjects discussed in each chapter.
+
+Created for Yash Kumar’s [Over the UK](https://github.com/imyashak/over-the-uk). Data sources and reference dates appear on the site. Preserve the generated `/licences.txt` and the attribution links for CelesTrak, the CAA, Natural Earth, Three Globe, satellite.js, Manrope, Space Grotesk, Instrument Sans, IBM Plex Mono and Source Serif 4. The site is an independent educational guide. It is unsuitable for operational tracking, flight design or collision avoidance.

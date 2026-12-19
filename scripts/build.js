@@ -24,7 +24,8 @@ async function bundle(name,loader,contents){
 const engine=await bundle('compute','js',"import './src/compute.js';");
 for(const page of Object.keys(pages)){
   const {html}=await import('../src/'+page+'.js');
-  const styles=page==='home'?['site','home','tracker']:page==='missing'?['site']:['site',page];
+  const styles=page==='home'?['site','home','tracker','feature']:page==='missing'?['site']:page==='archive'?['site','archive','flight-map','skyline']:page==='tools'?['site','tools','payload','lab']:['site',page];
+  styles.push('edition');
   const css=await bundle(page,'css',styles.map(name=>'@import "./src/'+name+'.css";').join('\n'));
   const js=await bundle(page,'js',`import './src/common.js';import {mount} from './src/${page}.js';mount();`);
   const output=layout({page,origin,engine,css,js,html});
@@ -37,8 +38,8 @@ let seed=367;
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
 await write('art/stars.svg','<svg width="1024" height="780" xmlns="http://www.w3.org/2000/svg">'+Array.from({length:370},()=>`<circle fill="#ddeaff" cx="${Math.round(rnd()*1024)}" cy="${Math.round(rnd()*780)}" r="${(.38+rnd()**4*1.25).toFixed(2)}" opacity="${(.18+rnd()*.59).toFixed(2)}"/>`).join('')+'</svg>');
 let notices=['Over the UK — third-party notices','Textures via Three Globe (MIT), https://github.com/vasturiano/three-globe. Coastlines and boundaries via Natural Earth.','CelesTrak GP and SATCAT data, https://celestrak.org. CAA register links in the archive.'];
-for(const file of ['node_modules/satellite.js/LICENSE.md','public/fonts/manrope.txt','public/fonts/space.txt','public/three-globe.txt'])notices.push(file+'\n'+await read(file));
+for(const file of ['node_modules/satellite.js/LICENSE.md','node_modules/world-atlas/LICENSE','node_modules/topojson-client/LICENSE','public/fonts/manrope.txt','public/fonts/space.txt','public/fonts/instrument-sans.txt','public/fonts/source-serif-4.txt','public/fonts/ibm-plex-mono.txt','public/three-globe.txt'])notices.push(file+'\n'+await read(file));
 await write('licences.txt',notices.join('\n\n'));
 await write('robots.txt','User-agent: *\nAllow: /\n'+(origin?'Sitemap: '+origin+'/sitemap.xml\n':''));
-if(origin)await write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['','about/'].map(p=>'<url><loc>'+origin+'/'+p+'</loc></url>').join('')+'</urlset>');
-console.log('Built tracker and guide, 404 page and orbit worker.',feed.count,'GP rows. Canonical origin:',origin||'host-relative preview');
+if(origin)await write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['','archive/','stories/','tools/','about/'].map(p=>'<url><loc>'+origin+'/'+p+'</loc></url>').join('')+'</urlset>');
+console.log('Built 5 routes, 404 page and orbit worker.',feed.count,'GP rows. Canonical origin:',origin||'host-relative preview');

@@ -1,3 +1,4 @@
+import {setupFlight} from './flight.js';
 import {cities} from './cities.js';
 import {arrow,down,iconPath,x} from './ui.js';
 import {icon} from './illustrations.js';
@@ -92,7 +93,7 @@ export const html=`
        <label>Launch provider or agency<select id="agency"><option value="">Any</option></select></label>
        <label>Mission<select id="purpose"><option value="">Any</option></select></label>
        <label>Altitude<select id="altitude"><option value="">All heights</option><option value="low">Under 2,000 km</option><option value="med">2,000 to &lt;30,000 km</option><option value="high">30,000 km and up</option></select></label>
-       <p>Filters use documented links in the <a href="/about/#archive-data">UK records</a>. Coverage varies by mission.</p>
+       <p>Filters use documented links in the <a href="/archive/">archive</a>. Coverage varies by mission.</p>
        <div><button type="button" id="clear-filters">Reset</button><button type="button" id="apply">Show results</button></div>
       </div>
       <div id="matches">
@@ -111,4 +112,4 @@ export const html=`
   <p id="error-notice" role="alert" hidden></p>
  </div>
 </section>`;
-export function mount(){startTracker()}
+export function mount(){startTracker();setupFlight()}

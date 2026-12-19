@@ -3,6 +3,7 @@ import {AxeBuilder} from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {listen} from './serve.js';
+import {bundled} from '../src/feeds.js';
 const name=process.env.BROWSER||'chromium';
 const out=(process.env.QA_DIR||'qa')+'/'+name;
 await mkdir(out,{recursive:true});
@@ -15,6 +16,16 @@ try{
   const ctx=await browser.newContext({viewport:{width,height},locale:'en-GB',reducedMotion:'reduce',hasTouch:width<500});
   const p=await ctx.newPage();
   p.setDefaultTimeout(22000);
+  // Keep local calendar tests valid after the bundled file ages into replay.
+  // Real hosts keep their own clock and feed.
+  if(server){
+    const when=Date.parse(bundled)+3600000;
+    await p.clock.setFixedTime(when);
+    await p.route('**/assets/compute-*.js',async route=>{
+      const response=await route.fetch();
+      await route.fulfill({response,body:'Date.now=()=>'+when+';\n'+await response.text()});
+    });
+  }
   const get=s=>p.locator(s).first(),click=s=>get(s).click();
   const shot=async(label)=>{
    await p.evaluate(()=>document.fonts.ready);

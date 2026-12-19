@@ -1,0 +1,399 @@
+/* Desks share a common paper colour with the archive's scale drawings. */
+.space-tools {
+  --tt-danger: #ae3717;
+  --tt-rule: #bfccde;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--sans);
+  padding: clamp(24px, 3.6vw, 60px) 0 clamp(56px, 7vw, 110px);
+  font-variant-numeric: tabular-nums;
+}
+.space-tools [hidden] { display: none !important }
+.space-tools :is(h1,h2,p,dl,dd,fieldset,legend,form) { margin: 0; padding: 0; border: 0 }
+.space-tools :is(input,button,fieldset) { min-width: 0; color: inherit; font: inherit }
+.space-tools :is(button,summary,a,input[type="range"],label:has(input[type="radio"])) { cursor: pointer }
+.space-tools button { padding: 0; border: 0; background: none }
+.space-tools a { text-underline-offset: .22em }
+.space-tools :is(a,button,summary) { transition: color .16s, background .16s, transform .16s }
+.space-tools button:active { transform: translateY(1px) }
+.space-tools .tool-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.space-tools .tool-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  border-bottom: 1px solid var(--line);
+}
+.space-tools .tool-nav h1 {
+  font: 650 clamp(28px, 2.5vw, 38px)/1.16 var(--display);
+  letter-spacing: -.05em;
+  padding: 0 0 20px;
+}
+.space-tools .tool-nav nav {
+  display: flex;
+  align-self: stretch;
+  gap: clamp(22px, 3vw, 50px);
+}
+.space-tools .tool-nav nav a {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding-bottom: 14px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 16px;
+  min-height: 46px;
+  text-decoration: none;
+}
+.space-tools .tool-nav nav a::after {
+  content: '';
+  position: absolute;
+  background: currentColor;
+  inset: auto 0 -1px;
+  height: 3px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .18s;
+}
+.space-tools .tool-nav nav a:is([aria-current],:hover) { color: var(--blue) }
+.space-tools .tool-nav nav a:is([aria-current],:hover)::after { transform: scaleX(1) }
+.space-tools .tool-panel { scroll-margin-top: 260px }
+.space-tools .tool-desk {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(38px, 6vw, 100px);
+  padding: clamp(30px, 3.4vw, 60px) 0 0;
+}
+.space-tools .tool-entry { padding-top: clamp(4px, 1vw, 18px) }
+.space-tools .tool-entry h2 {
+  color: var(--ink);
+  font: 650 clamp(40px, 4.3vw, 70px)/1.02 var(--display);
+  letter-spacing: -.065em;
+  text-wrap: balance;
+  max-width: 18ch;
+}
+.space-tools .tool-intro {
+  color: var(--muted);
+  max-width: 30em;
+  margin: 19px 0 clamp(22px, 2.4vw, 36px);
+  line-height: 1.55;
+  font-weight: 550;
+  font-size: clamp(16px, 1.2vw, 18px);
+  text-wrap: pretty;
+}
+.space-tools .tool-field { min-width: 0 }
+.space-tools .tool-field label,
+.space-tools .tool-options legend {
+  display: block;
+  font: 700 14px/1.35 var(--sans);
+  margin-bottom: 9px;
+}
+.space-tools .tool-number {
+  border: 1px solid #899bb4;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  transition: border-color .16s;
+  padding: 0 clamp(10px, 1vw, 18px);
+  gap: 4px;
+}
+.space-tools .tool-number > span {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+}
+.space-tools .tool-number input {
+  display: block;
+  box-sizing: border-box;
+  flex: 1;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  min-height: 52px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 24px/1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.space-tools .tool-number input::-webkit-inner-spin-button,
+.space-tools .tool-number input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
+.space-tools .tool-number:focus-within:not(:has(:focus-visible)) { outline: 2px solid var(--blue); outline-offset: 2px; border-color: var(--blue) }
+.space-tools .tool-number input:focus-visible { outline:2px solid var(--blue);outline-offset:-2px;border-radius:3px }
+
+.space-tools .tool-number:has([aria-invalid=true]) { border-color: var(--tt-danger) }
+.space-tools .tool-issue {
+  color: var(--tt-danger);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 8px;
+}
+.space-tools .tool-slide { margin: 2px 0 14px }
+.space-tools .tool-slide input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  min-height: 44px;
+  background: transparent;
+  accent-color: var(--blue);
+  cursor: ew-resize;
+}
+.space-tools .tool-slide div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font: 550 13px/1.4 var(--display);
+  margin-top: -4px;
+}
+.space-tools .tool-slide strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+.space-tools .tool-controls {
+  display: block;
+  max-width: 500px;
+  position: relative;
+}
+.space-tools .tool-rates { border-top: 1px solid var(--line); margin-top: 20px }
+.space-tools .tool-rates summary { max-width: calc(100% - 80px) }
+.space-tools .tool-rates + .tool-reset { position: absolute; right: 0; bottom: 0 }
+.space-tools .tool-rates[open] + .tool-reset { position: static; display: flex; margin-left: auto }
+.space-tools details summary, .space-tools .tool-reset {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  font: 700 14px/1.5 var(--sans);
+  color: var(--blue);
+  min-height: 46px;
+}
+.space-tools details summary { list-style: none }
+.space-tools details summary::-webkit-details-marker { display: none }
+.space-tools details summary::before {
+  content: '';
+  display: block;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin: 0 4px 0 2px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform .14s;
+}
+.space-tools details[open] summary::before { transform: rotate(45deg) translateY(-2px) }
+.space-tools .tool-reset { color: var(--muted); min-width: 64px }
+.space-tools .tool-reset svg { transition: transform .24s }
+.space-tools .tool-reset:hover svg { transform: rotate(-45deg) }
+.space-tools .tool-reset:hover, .space-tools details summary:hover { color: var(--ink) }
+.space-tools .tool-prices {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  padding: 7px 0 10px;
+}
+.space-tools .tool-prices .tool-field {
+  display: grid;
+  grid-template-columns: 1fr minmax(172px, 57%);
+  align-items: center;
+  column-gap: 10px;
+}
+.space-tools .tool-prices .tool-field label { margin: 0 }
+.space-tools .tool-prices .tool-field .tool-issue { grid-column: 1 / -1 }
+.space-tools .tool-prices .tool-number input { min-height: 44px; font-size: 18px }
+.space-tools .tool-dims {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.space-tools .tool-dims input { font-size: clamp(17px, 1.5vw, 22px); min-height: 46px }
+.space-tools .tool-dims .tool-number { padding: 0 9px }
+.space-tools .tool-dims .tool-number span { font-size: 12px }
+.space-tools .tool-options { display: flex; margin-bottom: 22px; gap: 24px }
+.space-tools .tool-options legend { margin-bottom: 0 }
+.space-tools .tool-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.space-tools .tool-options input { width: 19px; height: 19px; margin: 0; accent-color: var(--blue) }
+.space-tools .tool-options input:checked + span { color: var(--blue) }
+.space-tools .tool-presets {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 22px 0 10px;
+}
+.space-tools .tool-presets button {
+  min-height: 44px;
+  font: 600 clamp(12px, 1vw, 15px)/1.3 var(--display);
+  color: var(--muted);
+  border-radius: 5px;
+  border: 1px solid var(--line);
+}
+.space-tools .tool-presets button:hover { color: var(--blue); border-color: var(--blue) }
+.space-tools .tool-presets button[aria-pressed=true] {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.space-tools .tool-sheet {
+  background: var(--paper);
+  padding: clamp(24px, 2.45vw, 44px) clamp(24px, 3.2vw, 52px);
+  min-width: 0;
+  border-radius: 12px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.space-tools .tool-result-label {
+  font: 650 15px/1.4 var(--sans);
+  color: var(--muted);
+}
+.space-tools .tool-value {
+  font: 630 clamp(34px, 3.65vw, 58px)/1.1 var(--display);
+  color: var(--blue);
+  letter-spacing: -.055em;
+  margin: 5px 0 9px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.space-tools .tool-warning { color: var(--tt-danger) }
+.space-tools .tool-hint {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 550;
+  text-wrap: pretty;
+}
+.space-tools .tool-diagram { width: 100%; margin: auto 0; padding: clamp(18px, 2vw, 34px) 0 }
+.space-tools :is(.tool-diagram,.tool-facts):empty { display: none }
+.space-tools .tool-plot { width: 100%; display: block; height: auto; color: var(--blue) }
+.space-tools .tool-plot text {
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  letter-spacing: -.015em;
+  font-weight: 550;
+}
+.space-tools .tool-plot .tool-axis { fill: #435571 }
+.space-tools .tool-plot .tool-degrees { font-size: 38px; font-weight: 650; letter-spacing: -.045em }
+.space-tools .tool-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  padding-top: 20px;
+  border-top: 1px solid var(--tt-rule);
+  gap: 14px;
+}
+.space-tools .tool-facts > div { max-width: 100% }
+.space-tools .tool-facts dt { font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--muted) }
+.space-tools .tool-facts dd {
+  font: 600 clamp(17px, 1.42vw, 23px)/1.3 var(--display);
+  color: var(--ink);
+  margin-top: 4px;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+.space-tools .tool-note {
+  color: var(--muted);
+  padding: 22px 0;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 550;
+  text-wrap: pretty;
+}
+.space-tools .tool-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.space-tools .tool-bottom details p {
+  line-height: 1.6;
+  max-width: 70ch;
+  font-size: 15px;
+  color: var(--muted);
+  margin: 12px 0 0;
+  text-wrap: pretty;
+}
+.space-tools .tool-bottom a { color: var(--blue) }
+.space-tools .tool-links { display: flex; gap: clamp(18px, 3vw, 44px); flex-wrap: wrap }
+.space-tools .tool-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+.space-tools .tool-links svg { transition: transform .18s }
+.space-tools .tool-links a:hover svg { transform: translateX(4px) }
+.space-tools .tool-links a:hover { color: var(--ink) }
+
+@media (min-width: 811px) and (max-width: 1040px) {
+  .space-tools .tool-desk { gap: 32px; grid-template-columns: minmax(0, .92fr) minmax(0, 1fr) }
+  .space-tools .tool-presets { grid-template-columns: repeat(2, 1fr) }
+  .space-tools .tool-dims { gap: 6px }
+  .space-tools .tool-dims .tool-number { padding: 0 6px }
+}
+@media (max-width: 1040px) {
+  .space-tools .tool-bottom { grid-template-columns: 1fr; gap: 8px }
+  .space-tools .tool-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start }
+  .space-tools .tool-facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+  .space-tools .tool-facts dd { margin: 0; text-align: right }
+  .space-tools .tool-plot text { font-size: 16px }
+}
+@media (max-width: 810px) {
+  .space-tools .tool-desk { display: block; padding: 24px 0 0 }
+  .space-tools .tool-nav { flex-direction: column; align-items: start; gap: 8px }
+  .space-tools .tool-nav h1 { padding: 0 }
+  .space-tools .tool-nav nav { gap: 0; justify-content: space-between; max-width: 420px }
+  .space-tools .tool-nav nav a { font-size: clamp(13px, 3.6vw, 16px); padding: 0 }
+  .space-tools .tool-sheet { margin-top: 10px; padding: clamp(18px, 4vw, 30px) }
+  .space-tools .tool-controls { max-width: none }
+  .space-tools .tool-entry h2 { font-size: clamp(34px, 8vw, 48px); max-width: 24ch }
+  .space-tools .tool-intro { font-size: 15px; max-width: 48em; margin: 13px 0 20px }
+  .space-tools .tool-diagram { max-width: 460px; align-self: center }
+  .space-tools .tool-links { gap: 0 26px }
+  .space-tools .tool-options { margin-bottom: 12px }
+  .space-tools .tool-slide { margin-bottom: 3px }
+  .space-tools .tool-rates { margin-top: 10px }
+  .space-tools .tool-presets { margin-top: 14px }
+  .space-tools .tool-presets button { font-size: 13px }
+  .space-tools .tool-plot text { font-size: 17px }
+}
+@media (max-width: 460px) {
+  .space-tools .tool-dims { gap: 6px }
+  .space-tools .tool-dims .tool-number { padding: 0 6px; gap: 2px }
+  .space-tools .tool-dims input { font-size: 16px }
+  .space-tools .tool-dims .tool-number span { font-size: 11px }
+  .space-tools .tool-result-label, .space-tools .tool-hint { font-size: 14px }
+  .space-tools .tool-value { font-size: clamp(29px, 8.05vw, 34px) }
+  .space-tools .tool-presets { grid-template-columns: repeat(2, 1fr) }
+  .space-tools .tool-prices .tool-field { grid-template-columns: 1fr minmax(156px, 56%) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .space-tools *, .space-tools *::after, .space-tools *::before { transition: none !important }
+}

@@ -1,10 +1,14 @@
 import {arrow,escape,iconPath} from './ui.js';
+import {feature} from './flight.js';
 export const logo='<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 21A14 14 0 0 1 24 5M32 15a14 14 0 0 1-20 16M2 26Q18 14 34 10M6 30Q19 20 31 17"/><circle stroke="none" fill="currentColor" cx="29" cy="5" r="2.7"/></svg>';
 const brand=`<a href="/" class="brand" aria-label="Over the UK home">${logo}Over the UK</a>`;
 export const pages={
-  home:['Satellite tracker','Watch a satellite pass over your UK city, turn a 3D globe and see which satellites are above the horizon.'],
-  about:['Data and methods','Find out how we estimate satellite passes and identify UK-linked spacecraft.'],
-  missing:['Page not found','Return to the flyover or explore the satellite globe.']
+  home:['Satellite tracker and space archive','Watch a satellite pass over your UK city, turn a 3D globe and trace British spacecraft back to the rockets that launched them.'],
+  archive:['Rocket and satellite archive','Compare launch vehicles at scale and browse UK-linked satellites, launch providers, spaceports and mission records.'],
+  stories:['Space stories and maps','Follow OneWeb around the world, chart the history of spaceflight and explore the factories and launch sites behind British space.'],
+  tools:['Spaceflight calculators','Compare payloads across 18 rockets including Starship, estimate launch cost, rotate a packed satellite and play back an orbit.'],
+  about:['Data and methods','Find out how we estimate satellite passes and how UK launch and licensing records connect to spacecraft in orbit.'],
+  missing:['Page not found','Find a satellite, browse the launch archive or return to Over the UK.']
 };
 function header(page){
  const home=page==='home';
@@ -14,14 +18,22 @@ function header(page){
   <nav id="navigation" aria-label="Main">
     <a href="${home?'#flyover':'/'}" id="nav-fly" ${home?'aria-current="location"':''}>Flyover</a>
     <a href="${home?'#globe':'/#globe'}" id="nav-earth">Globe</a>
-    ${['about'].map(label=>`<a href="/${label}/" ${page===label?'aria-current="page"':''}>${label[0].toUpperCase()+label.slice(1)}</a>`).join('')}
+    ${['archive','stories','tools','about'].map(label=>`<a href="/${label}/" ${page===label?'aria-current="page"':''}>${label[0].toUpperCase()+label.slice(1)}</a>`).join('')}
   </nav>
   <div class="nav-clock">${iconPath('M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M12 6V12L15 14')}<time id="uk-time"></time><span>UK time</span></div>
  </div></header>`;
 }
+const links=[
+ ['Archive',['Rocket comparison','/archive/'],['Launch map','/archive/?tab=missions&view=map'],['Satellites','/archive/?tab=satellites'],['Spaceports','/archive/?tab=sites']],
+ ['Stories',['OneWeb flights','/stories/#map'],['Space history','/stories/#history'],['Satellite factories','/stories/#factories'],['UK launch plans','/stories/#future']],
+ ['Tools',['Payload capacity','/tools/#capacity'],['Launch cost','/tools/#cost'],['Fairing fit','/tools/#fit'],['Orbit calculator','/tools/#orbit']]
+];
 const footer=`<footer class="closing"><div class="wrap">
- <div class="byline"><span>© ${new Date().getUTCFullYear()} Over the UK · Yash Kumar</span>
- <a href="/about/#sources">Data &amp; credits</a><a href="/about/#privacy">Privacy</a><a href="https://github.com/imyashak/over-the-uk">GitHub</a></div>
+ <div class="footnav">
+  <div>${brand}<p>An independent guide to Britain’s place in space, by Yash Kumar.</p></div>
+  ${links.map(([title,...items])=>`<div><h3>${title}</h3>${items.map(([label,url])=>`<a href="${url}">${label}</a>`).join('')}</div>`).join('')}
+ </div>
+ <div class="byline"><span>© ${new Date().getUTCFullYear()} Over the UK</span><a href="/about/#sources">Data &amp; image credits</a><a href="/about/#privacy">Privacy &amp; use</a><a href="https://github.com/imyashak/over-the-uk">GitHub</a></div>
 </div></footer>`;
 export function layout({page,css,js,engine,html,origin}){
   const [name,desc]=pages[page],home=page==='home',title=home?'Over the UK · '+name:name+' · Over the UK';
@@ -41,7 +53,7 @@ export function layout({page,css,js,engine,html,origin}){
 <meta name="twitter:card" content="summary_large_image">
 ${page==='missing'?'<meta name="robots" content="noindex">':origin?`<link rel="canonical" href="${origin+path}"><meta property="og:url" content="${origin+path}">`:''}
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-${home?'<link rel="preload" href="/art/earth.webp" as="image" imagesrcset="/art/earth-small.webp 900w, /art/earth.webp 1640w" imagesizes="(max-width:630px) min(145vw, 59svh), (max-width:900px) 100vw, 86vw" fetchpriority="high">':'<link rel="preload" href="/fonts/space.woff2" as="font" type="font/woff2" crossorigin>'}
+${home?'<link rel="preload" href="/art/earth.webp" as="image" imagesrcset="/art/earth-small.webp 900w, /art/earth.webp 1640w" imagesizes="(max-width:630px) min(145vw, 59svh), (max-width:900px) 100vw, 86vw" fetchpriority="high">':'<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>'}
 <link rel="stylesheet" href="${css}">
 <script type="module" src="${js}"></script>
 </head>
@@ -50,7 +62,7 @@ ${header(page)}
 <main id="main">
 ${page!=='missing'&&page!=='about'?'<noscript><p>Enable JavaScript for interactive tracking, records and calculations. <a href="/about/">Read the data guide</a>.</p></noscript>':''}
 ${html}
-
+${home?feature:''}
 </main>
 ${footer}
 </body>

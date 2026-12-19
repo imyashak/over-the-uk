@@ -16,10 +16,20 @@ window.addEventListener('pageshow',()=>setMenu(false));
 const sky=document.getElementById('globe');
 if(sky){
   const fly=document.getElementById('nav-fly'),globe=document.getElementById('nav-earth');
-  new IntersectionObserver(es=>{
-    const yes=es[0].isIntersecting;
-    (yes?fly:globe).removeAttribute('aria-current');(yes?globe:fly).setAttribute('aria-current','location');
-  },{rootMargin:'-35% 0px -35% 0px'}).observe(sky);
+  const replay=document.getElementById('black-arrow');
+  function indicateSection(){
+    const centre=innerHeight*.5;
+    const watching=replay&&replay.getBoundingClientRect().top<=centre;
+    const onGlobe=sky.getBoundingClientRect().top<=centre;
+    for(const link of [fly,globe]){
+      if(!watching&&link===(onGlobe?globe:fly))link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  indicateSection();
+  window.addEventListener('scroll',indicateSection,{passive:true});
+  window.addEventListener('resize',indicateSection);
+  window.addEventListener('pageshow',indicateSection);
 }
 const time=document.getElementById('uk-time');
 const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});

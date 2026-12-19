@@ -1,0 +1,128 @@
+# Release checks · Over the UK 2.3.0
+
+## Full redesign · 19 December 2026
+
+The flyover remains the entry point. The globe now has a saved daylight setting. The new Black Arrow sequence, Archive, Stories and Tools are available from the same build. Image credits and data sources are in [About](/about/).
+
+- All 62 Node tests passed. The build checker verified 52 files, 960 record views and 1,842 distinct internal targets.
+- Chromium and WebKit passed 324 layout checks across 27 views at 320, 390, 768, 820, 1024 and 1440 CSS pixels. Neither browser reported page errors. The Chromium tracker suite also passed at 320, 390, 768 and 1440 pixels.
+- The interaction checks covered city selection, the pass calendar and playback, globe themes, UK launch directory filters, vehicle comparisons, OneWeb replay, story navigation, payload, fairing and cost tools, plus dated, damaged and unavailable orbit data.
+- Across 54 Chromium axe scans at 390 and 1440 pixels there were no reported violations under the selected rules. Manual testing on physical devices and with screen readers remains useful.
+- Firefox could not open its test profile for this build. Run the Firefox suite in a working Playwright environment before claiming coverage.
+- These checks ran locally. Verify the staged deployment, orbit feed timestamp and fallback before assigning the production domain.
+
+### Stories design review
+
+GATE: OPEN 20 (rounds used up)
+
+After three rounds the design checker reported 20 open findings and six warnings. No waivers were applied. It treats Stories as a software landing page. The chapter uses its own headline, a photograph extending to the page edges and a map with an inset site description. Several findings apply to this same map and text alignment. Inspect the chapter at desktop width and the privacy link at 390 pixels when reviewing the design. These findings are separate from the functional and accessibility checks above.
+
+| Rule | Element and viewport width |
+| --- | --- |
+| copy-headline | h1#st-map "OneWeb’s six launch sites"  [1440] |
+| moment-none | (the page)  [1440] |
+| hero-screen | main#main > div.space-stories "Stories Launch mapSpace historyManufactu"  [1440] |
+| section-height | footer.closing "Over the UKAn independent guide to Brita"  [1440] |
+| section-height | main#main > div.space-stories "Stories Launch mapSpace historyManufactu"  [1440] |
+| one-section | main#main > div.space-stories "Stories Launch mapSpace historyManufactu"  [1440] |
+| one-section | article#map > div.st-lead "OneWeb / 2019–2026 OneWeb’s six launch s"  [1440] |
+| one-heading | div#st-fact > h2 "Kourou"  [1440] |
+| container-edges | main#main > div.space-stories > div.wrap "Stories Launch mapSpace historyManufactu"  [1440] |
+| container-edges | article#map > div.st-lead "OneWeb / 2019–2026 OneWeb’s six launch s"  [1440] |
+| container-edges | article#map > div.st-lead > div.st-cover  [1440] |
+| container-edges | div#st-fact > p.st-eyebrow "French Guiana"  [1440] |
+| container-edges | div#st-fact > h2 "Kourou"  [1440] |
+| split-pair | article#map > div.st-spread.st-places "Kourou Baikonur Vostochny Sriharikota Fl"  [1440] |
+| off-grid | footer.closing > div.wrap > div.byline > a:nth-of-type(2) "Privacy & use"  [390] |
+| edge-left | div.space-stories p.st-eyebrow "French Guiana"  [1440] |
+| edge-left | div.space-stories h2 "Kourou"  [1440] |
+| edge-left | div.space-stories p.st-total "6 satellites on this flight"  [1440] |
+| edge-left | div.space-stories p.st-vehicle "Soyuz rocket · Arianespace"  [1440] |
+| edge-left | div.space-stories p.st-copy "A French factory, a South Americ"  [1440] |
+
+---
+
+## Previous checks · 2.1.1
+
+## Rocket illustrations and scale comparison · 19 December 2026
+
+The gallery, comparison views and Black Arrow replay were tested locally. There was no public deployment. The previous release’s full browser matrix is recorded separately below.
+
+- All 54 Node tests passed. The build checker verified 39 files, 960 archive views and 1,832 distinct internal targets. The Cloudflare Worker dry run succeeded with the assets and orbital data bindings.
+- At 320, 390, 768, 1024 and 1440 CSS pixels in Chromium, all 18 rockets shared the tower’s baseline. Rendered heights matched the ratio to the 96 m tower to within half a CSS pixel. Both paging directions, keyboard focus updates, provider search and the five replay chapter controls passed at each width.
+- The default, Starship and SaxaVord comparisons loaded at 390 and 1440 pixels. The Starship day and night switch worked on both. The 16 layout checks recorded no horizontal overflow, browser exceptions or HTTP error responses.
+- Six axe scans covered the scale chart, Black Arrow and Starship at 390 and 1440 pixels. No violations were reported for the WCAG 2.0 and 2.1 A and AA tags. These checks do not establish full accessibility conformance.
+- The illustrations convey relative size and flight stages. The scenery, service arm motion and trajectory are illustrative. Updated release stills and videos are in the launch kit.
+
+### Automated design review
+
+The rocket directory finished its third review with **14 open findings and 7 warnings**. No waivers were applied. The checker treats the directory as a promotional landing page. The chart and searchable list share the page so readers can compare rockets and open records directly.
+
+| Open checks | Count | Observation |
+| --- | ---: | --- |
+| cta, moment-none | 2 | No hero call to action or preset animation section. |
+| off-grid | 1 | Navigation and list metadata use their own alignment. |
+| hero-screen, section-height, one-section | 4 | The scrolling archive and footer do not fill exact viewport multiples. |
+| one-heading | 1 | The directory contains a page heading and a subheading for the searchable list. |
+| container-edges | 5 | The archive wrapper, navigation and centred tower labels differ from the expected promotional grid. |
+| no-visual | 1 | At 390 pixels, the checker measures the inline artwork at 11% of the whole directory, below its 25% target. |
+
+---
+
+## Prior release · 2.1.0
+
+Tested locally on 18 December 2026. The site is prepared for publication. There was no production deployment, account change, public post or push to the original repository.
+
+## Checks completed
+
+| Check | Result |
+| --- | --- |
+| Node tests | 54 passed. Includes propagation, pass timing, shadows, UK filters, launch records, maps, tools, damaged files, a long-running offline tab and Worker cache behaviour. |
+| Release inventory | 38 files, 960 archive detail views and 1,831 distinct internal targets checked. External editorial links were not exhaustively revalidated in this run. |
+| Reproducibility | Clean installation from the lock file and a second independent build produced identical public files. The temporary test origin check in 2.0 verified sitemap generation. The release has no hard-coded deployment host. |
+| Browser layouts | 27 page states at 1440, 1024, 820, 768, 390 and 320 CSS pixels in Chromium, WebKit and Firefox. All 486 combinations passed the heading, overflow, off-screen control, console and HTTP checks. |
+| Interaction tests | Passed in all three engines. Included calendar export, flyover playback, time scrubbing, city change, satellite selection, globe movement, zoom, filtering, orbit updates with the selected spacecraft preserved, launch-to-satellite navigation, rocket comparison, provider maps, stories, calculator validation, mobile menu, missing pages and failed feeds. |
+| Accessibility | Zero axe violations in the 54 Chromium scans using WCAG 2.0 and 2.1 A and AA tags at 1440 and 390 pixels. The reduced-motion setting starts the globe paused. These automated tests do not establish full conformance. Physical-device testing and a human screen-reader session remain useful. |
+| Performance | On the tools page the local performance check reported no failures, zero layout shift, no long tasks and one warning about the intrinsic width of the vector star field on mobile. Compressed scripts totalled 248,357 bytes across all routes. The separate orbit feed is 2.52 MB before compression. These are local measurements. |
+| Packages | The 2.1 build retains the dependency versions of 2.0. A clean local installation from the lock file used the offline npm cache. |
+| Cloudflare | Wrangler dry run bundled the script and recognised ASSETS and ORBITS. The 2.1 local runtime passed with empty KV. The tests also simulate updates, corrupt downloads and upstream failure. Confirmed HTTP status codes, headers, absolute share metadata, hashed script caching, orbit retrieval, explicit backup and the 404 page. The scheduled job was tested using fixture downloads. Its first real execution in the target Cloudflare account is still to be verified. |
+
+## Specific checks in 2.1
+
+- Exercised Black Arrow from staging to orbit, the restart control, timeline scrubbing, day and night, keyboard zoom, the London skyline and rocket search by vehicle and provider. The archive review also rendered 4,896 ordered lineups in isolation and checked zoom labels for each vehicle.
+- Played or stepped through the OneWeb story, restored a saved flight after reload, reset it and followed the mission link. The orbital player was checked at 400 km and near a geostationary orbit.
+- Tested changing a Starship target, moving to another vehicle and restoring the choice, downloading the capacity CSV, importing a small Sun-synchronous load for pricing, validating an invalid budget and preserving the quantity of 49 through the fit tool. Checked cutaway projection, rotation, cross-section and three face orientations.
+- For a 150 kg payload repeated 40 times with 250 kg of hardware per flight, the 1,300 kg RFA ONE reference permits seven items per batch by mass. The regression test expects six flights with five items in the last flight, making 7,500 kg across the campaign.
+- Checked each vehicle’s capacity reference or absence of a verified figure. Blue Origin and Rocket Lab blocked some automated requests to their websites with HTTP 403. Their public pages were available through web search. A successful response from every external site cannot be guaranteed.
+
+## First-visit review
+
+Two additional AI reviewers evaluated the revised screens from a phone visitor’s and a space enthusiast’s perspectives. The reviews used local screenshots, source and model checks. Independent browser tests exercised their findings. Human usability testing remains outstanding.
+
+- The selected vehicle now appears next to its OneWeb flight count. Black Arrow has a changing caption inside the player. The phone version of the mass and fit calculators shows the answer beside the controls.
+- Distinguishing current mass from cumulative campaign mass, showing the hardware in amber and remembering configurations resolved the main comparison problems. The filter and export test each reference in its own right.
+- A visitor can now test all three orientations of one box. The first sample button offers a wider load. A suborbital mission has its own playable experiment. SSO pricing is a separate example unless the imported payload is eligible.
+- The original launch review also clarified replay clocks, scope of the global satellite count, motion preferences and navigation focus. These interactions remain in the browser regression suite.
+
+## Design checker
+
+**The tools page finished with 20 open findings and 10 warnings after three rounds. No waivers were applied.** The first run had 27 findings. Changes included visible range and filter labels, stronger text contrast and keyboard focus feedback. The remaining findings describe design decisions outside the automated browser checks.
+
+| Open rule | Count | Area to review |
+| --- | ---: | --- |
+| heading-scale | 2 | The question and calculated mass are larger than the page title. |
+| off-grid | 2 | The comparison rows are inset, and the preset controls have widths that adapt to the phone. |
+| tilt | 1 | The launch vehicle points along its illustrated ascent. |
+| moment-none | 1 | The checker does not recognise the custom launch and payload interaction as one of its preset effects. |
+| hero-screen, section-height, one-section | 5 | The calculator, list and footer flow vertically with their content and the available screen. |
+| one-heading | 1 | The tools title, active calculator question and comparison heading share the page. |
+| container-edges, row-lines, split-pair, edge-left | 8 | A form and a wider drawing share a row. Their captions, result table and controls follow local column boundaries. |
+
+The first release’s homepage check recorded 27 open design findings and 13 warnings. The 2.1 design pass focused on the updated tools. Retaining the hero and globe was an explicit design choice.
+
+## After publication
+
+1. Open the HTTPS origin in a clean phone browser. Check the city selector, one pass, the globe, a launch record and one calculator.
+2. Check the social preview from the public host and verify the share image resolves. If the Pages upload is being used, set SITE_URL and rebuild before relying on link previews.
+3. Compare current and backup timestamps after a scheduled run. Check the Worker logs and upstream availability if they do not diverge. Avoid a manual fetch loop.
+4. Keep the bundled file recent across releases. The Worker cache updates the globe. The 18 December 2026 archive remains an explicitly dated edition until reviewed.
