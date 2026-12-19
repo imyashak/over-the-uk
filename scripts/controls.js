@@ -33,10 +33,17 @@ export async function controls({browser,watch,origin,shots,light}){
    assert.equal(await el('#menu-toggle').isVisible(),false);
    await p.setViewportSize({width:521,height:754});
    await go('/#black-arrow');
+   // Keep the replay in the same type system as the globe, with the date in the introduction.
+   assert.equal(await el('.ba-intro h2').textContent(),'Black Arrow R3');
+   assert.equal(await el('.ba-intro p time').getAttribute('datetime'),'1971-10-28');
+   const type=selector=>el(selector).evaluate(n=>getComputedStyle(n).fontFamily);
+   assert.equal(await type('.ba-intro h2'),await type('.geo-heading h2'));
    await el('.ba-screen').evaluate(n=>n.scrollIntoView({block:'center'}));
+   const startY=(await el('.ba-window').boundingBox()).y;
    for(let i=0;i<6;i++){
      await el('[data-scene="'+i+'"]').click();
      assert.equal(await value('#ba-seek'),i*200);
+     assert.ok(Math.abs((await el('.ba-window').boundingBox()).y-startY)<2,'Chapter changes must leave the scene in place');
      assert.equal(await el('[data-scene="'+i+'"]').getAttribute('aria-pressed'),'true');
    }
    await el('#ba-play').click();await advance('#ba-seek',0);

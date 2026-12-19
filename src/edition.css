@@ -3,7 +3,7 @@
 @font-face{font-family:Source;src:url(/fonts/source-serif-4.woff2) format("woff2");font-weight:200 900;font-display:swap}
 @font-face{font-family:Plex;src:url(/fonts/ibm-plex-mono.woff2) format("woff2");font-weight:400;font-display:swap}
 :root{--reading:Source,Georgia,serif;--technical:Plex,"Courier New",monospace;--ui:Instrument,Arial,sans-serif;--frost:#a4e5ff;--slate:#07101c}
-body:not([data-page=home]) main,#black-arrow{--display:var(--ui);--sans:var(--ui);font-family:var(--ui);font-weight:450}
+body:not([data-page=home]) main{--display:var(--ui);--sans:var(--ui);font-family:var(--ui);font-weight:450}
 body:not([data-page=home]) .nav{color:#fff;border-bottom:1px solid #ffffff1c}
 body:not([data-page=home]){background:#030811}
 :is([data-page=about],[data-page=missing]) main{background:linear-gradient(155deg,#0a1b30,#050c16 700px);--ink:#f5f8fb;--muted:#bacad8;--blue:var(--frost);--line:#273446;color:var(--ink)}

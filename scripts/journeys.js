@@ -89,7 +89,7 @@ export async function journeys({browser,watch,origin,shots}){
   await go('/#black-arrow');
   await active('[data-scene="2"]');await active('[data-scene="4"]');
   assert.match(await text('#ba-name'),/third stage/);
-  assert.match(await text('#ba-duration'),/^Replay · 00:14 \/ 00:18$/i);
+  assert.equal(await text('#ba-duration'),'0:14 / 0:18');
   await get('#ba-seek').fill('1000');assert.match(await text('#ba-play'),/Replay/);
   await click('#ba-rewind');assert.equal(await get('#ba-seek').inputValue(),'0');
   await click('#ba-play');assert.match(await text('#ba-play'),/Pause/);await click('#ba-play');

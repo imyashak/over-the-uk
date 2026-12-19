@@ -1,4 +1,15 @@
-# Release checks · Over the UK 2.4.0
+# Release checks · Over the UK 2.4.1
+
+## Black Arrow replay · 19 December 2026
+
+- The title uses the same typeface as the Satellite globe heading. The launch date is part of the introduction. One description changes with each of the six chapters. On landscape phones the buttons and timeline move beside the scene.
+- `scripts/controls.js` checks the heading, date, shared typeface and screen position across all six chapter selections. The journey test checks the elapsed and total replay time at the Waxwing chapter.
+- Chromium touch emulation at 320×568, 390×844, 560×320, 667×375, 844×390, 932×430 and 1440×900 kept the scene, slider and all buttons visible during six chapter selections after centring the player.
+- `npm run verify` passed all 67 tests and checked 53 build files, 960 record views and 1,858 internal targets. The local Vercel build passed, including the heading, fallback CSV and absence of a static file at the live orbit endpoint.
+- Chromium and WebKit passed 648 layout checks across both themes, six widths and 27 views. The 108 Chromium axe scans found no violations under the selected rules. The replay interaction tests passed in both themes. The full navigation journeys ran in dark mode.
+- Physical devices, screen readers, Firefox and the hosted site remain unverified for this revision.
+
+## Previous checks · Over the UK 2.4.0
 
 ## Site-wide light mode · 19 December 2026
 

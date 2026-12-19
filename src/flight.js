@@ -3,12 +3,12 @@ import {landscape,clouds} from './woomera.js';
 import {drawings} from './archive-art.js';
 import {arrow} from './ui.js';
 const stages=[
- ['Pad','Woomera, South Australia','At just 13 metres tall, Black Arrow carried a single 66 kg satellite in its red nose cone.'],
- ['Lift-off','Black Arrow lifts off','The first stage carries the upper stages, their propellant and the spacecraft away from the Australian desert.'],
- ['Staging','Leaving the first stage behind','The spent first stage falls away. With less weight to carry, the second stage accelerates towards space.'],
- ['Fairing','Uncovering Prospero','Above the thickest air, the two halves of the nose cone split apart. The satellite no longer needs its protective shell.'],
- ['Waxwing','The third stage ignites','After roughly five minutes of coasting, the solid-fuel Waxwing motor fires. It gives Prospero the final push into orbit.'],
- ['Orbit','Prospero flies free','Prospero separates and begins testing how different surfaces withstand conditions in space. This was Black Arrow’s last flight.']
+ ['Pad','Woomera, Australia','The programme had already been cancelled. On its fourth and final flight, Black Arrow carried Prospero, a 66 kg satellite built in Farnborough.'],
+ ['Lift-off','Clear of the pad','The service arms swing away. Eight combustion chambers fire together to lift the 13-metre rocket above the Australian desert.'],
+ ['Staging','The first stage falls away','With its fuel spent, the first stage drops away. The second stage ignites and carries Prospero higher.'],
+ ['Fairing','Prospero comes into view','The air is thin enough for Prospero to travel without its protective shell. The two halves of the nose cone split apart.'],
+ ['Waxwing','The third stage ignites','After roughly five minutes of coasting, the Waxwing motor fires. It gives Prospero the final push into orbit.'],
+ ['Orbit','Prospero flies free','Prospero separates and begins testing how different surfaces withstand conditions in space. Black Arrow never flew again.']
 ];
 const nose='<path d="M-23 -212V-262Q-23 -300 0 -324Q23 -300 23 -262V-212Z" fill="url(#ba-red)" stroke="#852f28"/>';
 const body=(offset,h,y)=>`<svg x="-64" y="${y}" width="128" height="${h*3.2}" viewBox="44 ${offset} 40 ${h}" overflow="hidden"><use href="#drawing-black-arrow"/></svg>`;
@@ -19,48 +19,46 @@ const spacecraft=`<g id="ba-sat"><path d="M-9 -9L-14 -32M12 6L25 28M-11 7L-34 20
 export const feature=`<section id="black-arrow" aria-label="Black Arrow flight replay">
 <div class="wrap ba-layout">
   <div class="ba-intro">
-   <p class="ba-dateline">28 October 1971 <span>/</span> Woomera, Australia</p>
-   <h2>Britain’s first orbital rocket</h2>
-   <p>The programme had already been cancelled when Black Arrow got one last flight. Its fourth launch carried Prospero, a satellite built in Farnborough, into orbit.</p>
-
+    <h2>Black Arrow <span>R3</span></h2>
+    <p>On <time datetime="1971-10-28">28 October 1971</time>, Prospero became the first satellite to reach orbit on a British rocket.</p>
   </div>
-  <div class="ba-screen">
-   <div class="ba-window" aria-hidden="true">
-    <span class="ba-mark">Black Arrow R3</span>
-    ${drawings}
-    <div class="ba-stars"></div><div class="ba-earth"></div>
-    <svg viewBox="0 0 640 520" preserveAspectRatio="xMidYMax meet" class="ba-scene">
-    <defs>
-      <radialGradient id="ba-fog"><stop stop-color="#fff2e8" stop-opacity=".85"/><stop offset=".45" stop-color="#d0c5b9" stop-opacity=".55"/><stop offset="1" stop-color="#baa391" stop-opacity="0"/></radialGradient>
-      <linearGradient id="ba-fire" x2="0" y2="1"><stop stop-color="#fbf8e4"/><stop offset=".38" stop-color="#ffe5ac" stop-opacity=".94"/><stop offset="1" stop-color="#f1c078" stop-opacity="0"/></linearGradient>
-      <linearGradient id="ba-exhaust" x2="0" y2="1"><stop stop-color="#fffdf3"/><stop offset=".29" stop-color="#ffecd1" stop-opacity=".72"/><stop offset="1" stop-color="#fff0d7" stop-opacity="0"/></linearGradient>
-      <clipPath id="ba-half"><rect x="-40" y="-330" width="40" height="132"/></clipPath>
-    </defs>
-    ${landscape}
-    <g id="ba-haze" opacity="0">${clouds}</g>
-    <g id="ba-stack" transform="translate(322 301) scale(.865)">
-      <g id="ba-bottom">${body(67,63,-110)}
-      <g id="ba-jet" opacity="0" fill="url(#ba-exhaust)"><path d="M-28 90H26L34 294H-31Z" opacity=".18"/>
-      ${[-19,-9,4,17].map((x,i)=>`<path d="M${x-3} 90h6l3 ${115+i%3*20}h-12Z"/>`).join('')}</g></g>
-      <g id="ba-middle">${body(34,33,-215.6)}<path id="ba-jet2" opacity="0" d="M-14 -110H14L0 36Z" fill="url(#ba-fire)"/></g>
-      <g id="ba-last"><path d="M-16 -214L-17 -245 0 -252 17 -245 16 -214Z" fill="url(#oGrey)"/><path d="M-8 -214H8L13 -206H-13Z" fill="#3e475a"/><path id="ba-jet3" opacity="0" d="M-11 -206H11L0 -143Z" fill="url(#ba-fire)"/></g>
-      <g id="ba-prospero" transform="translate(0 -264) scale(.55)">${spacecraft}</g>
-      <g id="ba-left"><g clip-path="url(#ba-half)">${nose}</g></g>
-      <g id="ba-right"><g transform="scale(-1 1)" clip-path="url(#ba-half)">${nose}</g></g>
-    </g></svg>
+  <div class="ba-screen" role="group" aria-label="Black Arrow playback">
+   <div class="ba-window">
+    <div class="ba-film" aria-hidden="true">
+     ${drawings}
+     <div class="ba-stars"></div><div class="ba-earth"></div>
+     <svg viewBox="0 0 640 520" preserveAspectRatio="xMidYMax meet" class="ba-scene">
+     <defs>
+       <radialGradient id="ba-fog"><stop stop-color="#fff2e8" stop-opacity=".85"/><stop offset=".45" stop-color="#d0c5b9" stop-opacity=".55"/><stop offset="1" stop-color="#baa391" stop-opacity="0"/></radialGradient>
+       <linearGradient id="ba-fire" x2="0" y2="1"><stop stop-color="#fbf8e4"/><stop offset=".38" stop-color="#ffe5ac" stop-opacity=".94"/><stop offset="1" stop-color="#f1c078" stop-opacity="0"/></linearGradient>
+       <linearGradient id="ba-exhaust" x2="0" y2="1"><stop stop-color="#fffdf3"/><stop offset=".29" stop-color="#ffecd1" stop-opacity=".72"/><stop offset="1" stop-color="#fff0d7" stop-opacity="0"/></linearGradient>
+       <clipPath id="ba-half"><rect x="-40" y="-330" width="40" height="132"/></clipPath>
+     </defs>
+     ${landscape}
+     <g id="ba-haze" opacity="0">${clouds}</g>
+     <g id="ba-stack" transform="translate(322 301) scale(.865)">
+       <g id="ba-bottom">${body(67,63,-110)}
+       <g id="ba-jet" opacity="0" fill="url(#ba-exhaust)"><path d="M-28 90H26L34 294H-31Z" opacity=".18"/>
+       ${[-19,-9,4,17].map((x,i)=>`<path d="M${x-3} 90h6l3 ${115+i%3*20}h-12Z"/>`).join('')}</g></g>
+       <g id="ba-middle">${body(34,33,-215.6)}<path id="ba-jet2" opacity="0" d="M-14 -110H14L0 36Z" fill="url(#ba-fire)"/></g>
+       <g id="ba-last"><path d="M-16 -214L-17 -245 0 -252 17 -245 16 -214Z" fill="url(#oGrey)"/><path d="M-8 -214H8L13 -206H-13Z" fill="#3e475a"/><path id="ba-jet3" opacity="0" d="M-11 -206H11L0 -143Z" fill="url(#ba-fire)"/></g>
+       <g id="ba-prospero" transform="translate(0 -264) scale(.55)">${spacecraft}</g>
+       <g id="ba-left"><g clip-path="url(#ba-half)">${nose}</g></g>
+       <g id="ba-right"><g transform="scale(-1 1)" clip-path="url(#ba-half)">${nose}</g></g>
+     </g></svg>
+    </div>
+    <div class="ba-actions">
+     <button id="ba-play" class="btn" type="button"><svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M1 1L13 8L1 15Z" fill="currentColor"/></svg><span>Play flight</span></button>
+     <button type="button" id="ba-rewind" aria-label="Reset flight" title="Reset flight"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M4 4v6h6M4 10a8 8 0 1 1 0 5"/></svg></button>
+     <span id="ba-duration" title="Elapsed and total replay time">0:00 / 0:18</span>
+    </div>
    </div>
-   <div class="ba-track" role="group" aria-label="Black Arrow playback">
-    <div class="ba-actions"><button id="ba-play" class="btn" type="button"><svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M1 1L13 8L1 15Z" fill="currentColor"/></svg><span>Play flight</span></button>
-   <button type="button" id="ba-rewind" aria-label="Reset flight" title="Reset flight"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M4 4v6h6M4 10a8 8 0 1 1 0 5"/></svg></button>
-    <time id="ba-duration">Replay · 00:00 / 00:18</time></div>
-    <div class="ba-strip">
+   <div class="ba-strip">
       <input type="range" min="0" max="1000" value="0" id="ba-seek" aria-label="Flight replay progress">
       <div class="ba-index" role="group" aria-label="Flight chapters">${stages.map(([title],i)=>`<button type="button" data-scene="${i}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
-    </div>
-    <div id="ba-caption">Black Arrow waits on the launch pad.</div>
    </div>
   </div>
-  <div class="ba-info"><div role="status" aria-atomic="true"><span id="ba-count">01 / 06</span><h3 id="ba-name">${stages[0][1]}</h3><p id="ba-line">${stages[0][2]}</p></div>
+  <div class="ba-info"><div role="status" aria-atomic="true"><h3 id="ba-name">${stages[0][1]}</h3><p id="ba-line">${stages[0][2]}</p></div>
     <div><a href="/archive/?mission=prospero">Mission record ${arrow}</a><a href="/archive/">Compare rockets ${arrow}</a></div>
   </div>
 </div></section>`;
@@ -81,8 +79,6 @@ export function setupFlight(){
   const changed=idx!==current;
   if(changed){
     current=idx;
-    $('caption').textContent=['Black Arrow waits on the launch pad.','The service arms swing clear as Black Arrow rises.','The empty first stage falls away.','The nose cone opens to reveal Prospero.','Waxwing fires after a long coast.','Prospero separates and orbits Earth.'][idx];
-    $('count').textContent='0'+(idx+1)+' / 06';
     $('name').textContent=stages[idx][1];$('line').textContent=stages[idx][2];
     stepButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));
   }
@@ -91,7 +87,7 @@ export function setupFlight(){
   paintRange(slider);
   if(elapsed!==lastSecond||changed){
     lastSecond=elapsed;
-    $('duration').textContent='Replay · 00:'+String(elapsed).padStart(2,'0')+' / 00:18';
+    $('duration').textContent='0:'+String(elapsed).padStart(2,'0')+' / 0:18';
     slider.setAttribute('aria-valuetext',stages[idx][0]+', '+elapsed+' of 18 seconds');
   }
   // With reduced motion the clock still advances. Only the illustration steps.
