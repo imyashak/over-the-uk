@@ -1,5 +1,4 @@
 import {arrow,escape,iconPath,x} from './ui.js';
-import {feature} from './flight.js';
 import {brandLink,siteName} from './brand.js';
 const brand=brandLink();
 export const pages={
@@ -32,7 +31,7 @@ function header(page){
 }
 const links=[
  ['Archive',['Rocket comparison','/archive/'],['Launch map','/archive/?tab=missions&view=map'],['Satellites','/archive/?tab=satellites'],['Spaceports','/archive/?tab=sites']],
- ['Stories',['OneWeb flights','/stories/#map'],['Space history','/stories/#history'],['Satellite factories','/stories/#factories'],['UK launch plans','/stories/#future']],
+ ['Stories',['OneWeb flights','/stories/#map'],['Space history','/stories/#history'],['Black Arrow','/stories/#black-arrow'],['Satellite factories','/stories/#factories'],['UK launch plans','/stories/#future']],
  ['Tools',['Payload capacity','/tools/#capacity'],['Launch cost','/tools/#cost'],['Fairing fit','/tools/#fit'],['Orbit calculator','/tools/#orbit']]
 ];
 const footer=`<footer class="closing"><div class="wrap">
@@ -74,7 +73,6 @@ ${header(page)}
 <main id="main">
 ${page!=='missing'&&page!=='about'?'<noscript><p>Enable JavaScript for interactive tracking, records and calculations. <a href="/about/">Read the data guide</a>.</p></noscript>':''}
 ${html}
-${home?feature:''}
 </main>
 ${footer}
 </body>

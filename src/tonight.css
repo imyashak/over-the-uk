@@ -1,0 +1,82 @@
+#tonight{
+ --sub:#b5cbe2;--line:#30465e;
+ position:relative;isolation:isolate;display:grid;align-items:center;
+ min-height:calc(100svh - var(--nav));padding-block:clamp(40px,7vh,88px);
+ background:linear-gradient(#071425,#030811);color:white;
+}
+#tonight:before{content:'';position:absolute;inset:0;background:url(/art/stars.svg);opacity:.42;z-index:-1}
+[data-theme=light] #tonight{--sub:#405b74;--line:#c2d5e5;--sky:#075aaa;background:linear-gradient(#eef5fb,#fff);color:var(--navy)}
+[data-theme=light] #tonight:before{display:none}
+.night-heading,.night-name,.night-place,.night-ends,.night-reading,.night-links,.night-links button,#night-list button{display:flex;align-items:center;gap:12px}
+.night-heading,.night-name,.night-ends{justify-content:space-between}
+.night-heading{border-bottom:1px solid var(--line);padding-bottom:24px}
+
+#night-date,#night-guide-text{color:var(--sub);font-size:17px;margin-top:12px}
+.night-place{color:var(--sky);position:relative;gap:7px;font-weight:700}
+.night-place select{appearance:none;background:transparent;border:0;min-height:44px;font-size:16px;padding:0 28px 0 0;field-sizing:content}
+.night-place select option{color:#10213a;background:#fff}
+.night-place svg:last-child{position:absolute;right:0;pointer-events:none}
+#night-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,34%);gap:8%;padding-block:clamp(28px,5vh,56px)}
+.night-focus{min-width:0}
+.night-name{flex-wrap:wrap;gap:6px 12px}
+#night-object{font-size:clamp(28px,3vw,44px);letter-spacing:-.055em;overflow-wrap:anywhere}
+#night-countdown{font-size:clamp(19px,2.1vw,30px);font-weight:650;color:var(--sky);letter-spacing:-.04em}
+#tonight :is(time,output,#night-countdown,.night-ends){font-variant-numeric:tabular-nums}
+.night-axis{display:block;margin-top:18px;font-size:14px;color:var(--sub)}
+.night-plot{position:relative;isolation:isolate;color:var(--sky);margin:20px 0 6px;height:clamp(140px,22vh,260px)}
+.night-sky{position:absolute;inset:0 12px 0 44px;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 33.333%;border-bottom:1px solid var(--line)}
+.sky-scale{position:absolute;inset:-9px auto -9px 0;color:var(--sub);font-size:13px;line-height:18px;display:flex;flex-direction:column;justify-content:space-between;text-align:right}
+.night-sky svg{width:100%;height:100%;overflow:visible}
+#night-point{position:absolute;width:15px;height:15px;transform:translate(-50%,50%);border:3px solid var(--sky);background:var(--navy,#11253d);box-shadow:0 0 0 6px #72caff21,0 0 22px #56c2ff;border-radius:100%}
+[data-theme=light] #night-point{background:white}
+#night-scrub{position:absolute;inset:-12px 0 auto 32px;height:calc(100% + 24px);width:calc(100% - 32px);margin:0;padding:0;cursor:ew-resize;appearance:none;background:none;color:transparent;border:none;touch-action:pan-y}
+#night-scrub::-webkit-slider-thumb{appearance:none;width:24px;height:24px;background:none}
+#night-scrub::-moz-range-thumb{width:24px;height:24px;background:none;border:none}
+#night-scrub:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+.night-ends{margin-left:44px;color:var(--sub);font-size:14px;padding-top:6px}
+.night-reading{margin:20px 0 12px;font-weight:650;letter-spacing:-.02em;font-size:18px}
+#night-play{background:var(--sky);color:#061522;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;flex:none}
+[data-theme=light] #night-play{color:white}
+#night-play svg{fill:currentColor}
+.night-links{flex-wrap:wrap;gap:2px 28px}
+.night-links button{min-height:44px;color:var(--sky);font-size:15px;font-weight:700;gap:6px}
+#tonight button{transition:transform .18s}
+.night-links button:hover,#night-play:hover{transform:translateY(-2px)}
+#tonight button:active{transform:translateY(1px)}
+.night-agenda h3{font-size:23px;letter-spacing:-.04em;margin:6px 0 18px}
+#night-list{padding:0;list-style:none;max-height:420px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#night-list button{position:relative;font-size:16px;text-align:left;min-height:80px;width:100%;gap:18px}
+#night-list button:before{content:'';position:absolute;left:5px;inset-block:0;border-left:1px solid var(--line)}
+#night-list li:first-child button:before{top:50%}
+#night-list li:last-child button:before{bottom:50%}
+#night-list button:after{content:'';position:absolute;left:1px;width:9px;height:9px;border-radius:50%;background:var(--line)}
+#night-list button:is(:hover,[aria-pressed=true]){color:var(--sky)}
+#night-list button[aria-pressed=true]:after{background:var(--sky)}
+#night-list time{font-size:17px;margin-left:25px;font-weight:650}
+#night-list small{display:block;color:var(--sub);font-size:14px}
+#night-list svg{margin-left:auto;flex:none;transition:transform .2s;transform:rotate(180deg)}
+#night-list button[aria-pressed=false]:not(:hover) svg{opacity:0}
+#night-list button:focus-visible{outline-offset:-3px}
+#night-empty{margin:42px 0;font-size:21px;max-width:50ch}
+.night-note{border-top:1px solid var(--line);padding-top:22px;color:var(--sub);font-size:14px}
+.night-note a{color:var(--sky);display:inline-block}
+#tonight :focus-visible{outline-color:var(--sky)}
+@media(max-width:1000px){#night-body{gap:4%}}
+@media(max-width:850px){
+ .night-note a{display:inline-flex;align-items:center;min-height:44px}
+ #night-body{grid-template-columns:minmax(0,1fr);gap:30px}
+ #night-list{max-height:none}
+ #night-list button{min-height:72px}
+ #night-list svg{transform:rotate(-90deg)}
+}
+@media(max-width:630px){
+ .night-heading{flex-wrap:wrap;gap:4px;padding-bottom:10px}
+ .night-links{gap:0 18px}.night-links button{font-size:14px}
+ #night-date,#night-guide-text,.night-reading{font-size:15px}
+ .night-plot{height:150px}
+ .night-ends{font-size:13px}
+ #night-list button{gap:12px;font-size:15px}
+ #night-list time{font-size:15px;margin-left:20px}
+ #night-list small{font-size:13px}
+ #night-object{scroll-margin-top:12px}
+}

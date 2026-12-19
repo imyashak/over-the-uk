@@ -49,7 +49,7 @@ try{
    await get('#scrubber').fill('740');assert.equal(await get('#scrubber').inputValue(),'740');
   }
   await click('.hero a[href="#globe"]');
-  await p.waitForSelector('#world.ready');await p.waitForSelector('[data-cat]');
+  await p.waitForSelector('#world.ready');await p.waitForSelector('[data-cat]',{state:'attached'});
   await p.waitForTimeout(250);
   const theme=get('#globe-theme');
   assert.equal(await theme.getAttribute('aria-pressed'),'false');
@@ -65,8 +65,9 @@ try{
   await get('#world-city').selectOption('belfast');
   await click('#filter-btn');await get('#uk-link').selectOption('built');await shot('Filters');await click('#apply');
   await get('#search-sat').fill('43619');await click('[data-cat="43619"]');
+  if(width<=850)await click('#panel-selection');
   await p.waitForSelector('#next-prediction');await shot('Details');
-  await p.reload();await p.waitForSelector('#selected #copy-link');
+  await p.reload();if(width<=850)await click('#panel-selection');await p.waitForSelector('#selected #copy-link');
   assert.equal(await theme.getAttribute('aria-pressed'),'true');
   assert.equal(await get('#place').inputValue(),'belfast');
   assert.match(await get('#selected').textContent(),/novasar/i);

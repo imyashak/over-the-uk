@@ -16,11 +16,11 @@ const spacecraft=`<g id="ba-sat"><path d="M-9 -9L-14 -32M12 6L25 28M-11 7L-34 20
  <path d="M0 -17 16 -10 18 7 6 16 -10 13 -18 -2 -12 -13Z" fill="#171f32" stroke="#e5bf85" stroke-width="1.5"/>
  <path d="M-12 -13 3 -5 0 -17M16 -10 3 -5 6 16M3 -5 -11 13M-18 -2 3 -5 18 7" fill="none" stroke="#dab070" stroke-width=".9"/>
  <path d="M-11 -12 0 -16 14 -10 3 -6Z" fill="#536a98"/><circle r="2" fill="#fff"/></g>`;
-export const feature=`<section id="black-arrow" aria-label="Black Arrow flight replay">
-<div class="wrap ba-layout">
+export const feature=`<article class="st-chapter" id="black-arrow" aria-labelledby="st-black-arrow" hidden>
+<div class="ba-layout">
   <div class="ba-intro">
-    <h2>Black Arrow <span>R3</span></h2>
-    <p>On <time datetime="1971-10-28">28 October 1971</time>, Prospero became the first satellite to reach orbit on a British rocket.</p>
+    <h2 id="st-black-arrow" tabindex="-1">How Britain launched its own satellite</h2>
+    <p>On <time datetime="1971-10-28">28 October 1971</time>, Black Arrow R3 lifted off from Woomera, Australia. It carried Prospero, the first satellite to reach orbit on a British rocket.</p>
   </div>
   <div class="ba-screen" role="group" aria-label="Black Arrow playback">
    <div class="ba-window">
@@ -58,10 +58,10 @@ export const feature=`<section id="black-arrow" aria-label="Black Arrow flight r
       <div class="ba-index" role="group" aria-label="Flight chapters">${stages.map(([title],i)=>`<button type="button" data-scene="${i}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
    </div>
   </div>
-  <div class="ba-info"><div role="status" aria-atomic="true"><h3 id="ba-name">${stages[0][1]}</h3><p id="ba-line">${stages[0][2]}</p></div>
-    <div><a href="/archive/?mission=prospero">Mission record ${arrow}</a><a href="/archive/">Compare rockets ${arrow}</a></div>
+  <div class="ba-info"><div role="status" aria-atomic="true"><h2 id="ba-name">${stages[0][1]}</h2><p id="ba-line">${stages[0][2]}</p></div>
+    <div><a href="/archive/?mission=prospero">Mission record ${arrow}</a><a href="/archive/?vehicle=black-arrow">Explore Black Arrow ${arrow}</a></div>
   </div>
-</div></section>`;
+</div></article>`;
 export function setupFlight(){
  const $=id=>document.getElementById('ba-'+id);
  const stepButtons=Array.from(document.querySelectorAll('[data-scene]'));
@@ -146,4 +146,5 @@ export function setupFlight(){
  document.getElementById('menu-toggle').addEventListener('click',stop);
  new IntersectionObserver(([e])=>{if(!e.isIntersecting)stop()}).observe(screen);
  seek(0);
+ return stop;
 }

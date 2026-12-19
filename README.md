@@ -1,4 +1,4 @@
-# Orbit Watch · 2.4.5
+# Orbit Watch · 2.5.0
 
 Track spacecraft from 21 UK locations or your device position and follow them back to the launches, vehicles, companies and sites that put them in orbit. This version keeps the globe and moves research, comparisons and calculators onto their own pages.
 
@@ -78,11 +78,25 @@ Use HTTPS or loopback for device positioning. Both hosting configurations permit
 
 The site loads one static map file on first local use. To regenerate it, save [GeoNames GB.zip](https://download.geonames.org/export/dump/GB.zip) and the [Natural Earth 1:10m GeoJSON layers](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson) in one source directory. Keep GB.zip intact. Remove the ne_10m_ prefix from land, urban_areas, lakes, rivers_lake_centerlines and roads, retaining the .geojson extensions. Run `python3 scripts/local-map.py /path/to/source-directory` from the repository root. UK place labels are filtered and rounded from GeoNames under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the attribution in About and the build notices.
 
+## Tonight above you
+
+Scroll past the globe to plan a sighting. Tonight uses your selected city or the device location you shared with the tracker. Changing the city updates Flyover, the globe and Tonight. Changing the globe simulation speed leaves the observing plan on UK time.
+
+The orbit worker checks two days of passes for 12 featured spacecraft. It groups the sunlit intervals in darkness from noon to noon in Europe/London, including the morning after midnight. Once the last morning window ends, the guide offers the coming evening. It favours windows of at least one minute. The 14-second preview follows the predicted elevation and compass bearing. Drag across the plot or use the arrow keys for a particular time. Calendar entries use the predicted start and end of that interval. The dated replay has no live countdown or calendar export.
+
+## Tracking on a phone
+
+Scroll from Flyover to the globe or choose Explore Earth. The page settles near the tracker and lets you scroll on to Tonight. Reduced motion disables scroll snapping and the relative movement of the stars and Earth. Search, filters and the satellite list open from the bottom. Choose a result to see it on Earth, then tap its name to reopen details. On short landscape displays the controls occupy the lower right beside the map.
+
+The mobile suite checks changes in available space, including the [iPhone Duo sizes published by WebKit](https://webkit.org/blog/18486/). It uses simulated location and browser viewports. Test a real keyboard, Safari toolbar changes and folding on a physical device before public release.
+
 ## Quick tour
 
 | Path | Activity |
 | --- | --- |
-| `/#black-arrow` | Launch, pause, scrub and jump to the deployment of Prospero |
+| `/#globe` | Track a satellite, use a local map or search the catalogue |
+| `/#tonight` | Preview possible sightings and save a pass to your calendar |
+| `/stories/#black-arrow` | Follow Black Arrow R3 from Woomera to Prospero’s release. The old `/#black-arrow` link redirects here |
 | `/archive/?tab=vehicles` | Compare rocket heights with Elizabeth Tower and search by rocket or provider |
 | `/archive/?compare=electron,starship,falcon-9&select=starship` | Compare heights and switch between night and day |
 | `/archive/?vehicle=starship` | Inspect Starship and Super Heavy separately |
@@ -99,6 +113,7 @@ The site loads one static map file on first local use. To regenerate it, save [G
 | Location | Purpose |
 | --- | --- |
 | `src/home.js`, `flyover.js`, `tracker.js`, `globe.js` | Home, pass player and interactive Earth |
+| `src/tonight.js`, `night-model.js`, `mobile.js` | Night guide, chart sampling and mobile tracker behaviour |
 | `src/compute.js`, `engine.js`, `orbits.js`, `feeds.js` | Worker messages, prediction, propagation and feed validation |
 | `src/archive*.js`, `skyline.js`, `westminster.js`, `flight-map.js`, `content/` | Search, rocket drawings, regional map, profile records and provenance |
 | `src/stories*.js`, `flight.js`, `woomera.js`, `about.js` | Story maps, Black Arrow and source notes |
@@ -114,6 +129,8 @@ The site loads one static map file on first local use. To regenerate it, save [G
 npm run verify
 npx playwright install chromium webkit firefox
 npm run test:tracker
+npm run test:mobile
+BROWSER=webkit npm run test:mobile
 npm run test:local
 BROWSER=webkit npm run test:local
 npm run test:browser

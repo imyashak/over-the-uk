@@ -1,4 +1,4 @@
-import {setupFlight} from './flight.js';
+import {nightSection} from './tonight.js';
 import {cities} from './cities.js';
 import {arrow,down,iconPath,x} from './ui.js';
 import {icon} from './illustrations.js';
@@ -57,7 +57,7 @@ export const html=`
 <section id="globe" aria-labelledby="globe-title">
  <div class="wrap tracker">
   <div class="geo-heading">
-    <div><div class="globe-heading-line"><h2 id="globe-title">Satellite globe</h2>
+    <div><div class="globe-heading-line"><h2 id="globe-title" tabindex="-1">Satellite globe</h2>
       <button type="button" id="globe-theme" aria-label="Light mode for the globe" aria-pressed="false" title="Switch to light mode">
         ${iconPath('M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 1V3M12 21V23M1 12H3M21 12H23M4.2 4.2L5.7 5.7M18.3 18.3L19.8 19.8M4.2 19.8L5.7 18.3M18.3 5.7L19.8 4.2')}
         ${iconPath('M21 14A9 9 0 1 1 10 3A9 9 0 0 0 21 14Z')}
@@ -111,7 +111,8 @@ export const html=`
     <div id="explore-list">
       <div class="search-rail">
        <label>${iconPath('M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5M16 16 21 21')}<input id="search-sat" type="search" placeholder="Name or catalogue ID"  aria-label="Find a satellite by name, NORAD or launch designation" autocomplete="off" maxlength="90"></label>
-       <button id="filter-btn" type="button" aria-expanded="false" aria-controls="filters">${iconPath('M3 7H8M13 7H21M11 4A3 3 0 1 0 11 10A3 3 0 1 0 11 4M3 17H12M18 17H21M15 14A3 3 0 1 0 15 20A3 3 0 1 0 15 14')}<span>Filters</span></button>
+       <button id="filter-btn" aria-label="Filters" type="button" aria-expanded="false" aria-controls="filters">${iconPath('M3 7H8M13 7H21M11 4A3 3 0 1 0 11 10A3 3 0 1 0 11 4M3 17H12M18 17H21M15 14A3 3 0 1 0 15 20A3 3 0 1 0 15 14')}<span>Filters</span></button>
+       <button type="button" id="panel-toggle" aria-expanded="false" aria-controls="matches filters" aria-label="Open satellite list" title="Open satellite list">${iconPath('M8 6H20M8 12H20M8 18H20M3.5 6H4M3.5 12H4M3.5 18H4')}${x}</button>
       </div>
       <div id="filters" hidden>
        <label>UK connection<select id="uk-link"><option value="">Any</option><option value="built">Built in the UK</option><option value="operator">UK owner / operator on record</option><option value="registered">UK register</option><option value="ukCode">UK catalogue code</option></select></label>
@@ -127,6 +128,10 @@ export const html=`
         <div class="pager"><button id="previous" aria-label="Previous satellites">${arrow}</button><span id="page-number" aria-live="polite"></span><button id="following" aria-label="Next satellites">${arrow}</button></div>
       </div>
     </div>
+    <div id="panel-current" hidden>
+      <button id="panel-selection" type="button" aria-controls="selected" aria-expanded="false"><strong></strong> ${down}</button>
+      <button id="panel-reset" type="button" aria-label="Clear satellite selection">${x}</button>
+    </div>
     <div id="selected" hidden></div>
    </div>
   </div>
@@ -136,5 +141,15 @@ export const html=`
   </div>
   <p id="error-notice" role="alert" hidden></p>
  </div>
-</section>`;
-export function mount(){startTracker();setupFlight()}
+</section>
+${nightSection(locations)}`;
+export function mount(){
+  // Keep old replay bookmarks working after moving the film into Stories.
+  function legacyFlight(){
+    if(location.hash!=='#black-arrow')return false;
+    location.replace('/stories/#black-arrow');return true;
+  }
+  if(legacyFlight())return;
+  window.addEventListener('hashchange',legacyFlight);
+  startTracker();
+}

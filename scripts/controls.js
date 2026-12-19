@@ -32,17 +32,20 @@ export async function controls({browser,watch,origin,shots,light}){
    await p.waitForFunction(()=>!document.querySelector('main').inert);
    assert.equal(await el('#menu-toggle').isVisible(),false);
    await p.setViewportSize({width:521,height:754});
-   await go('/#black-arrow');
+   await go('/');
    // Keep the replay and globe in the same type system as Flyover, with the date in the introduction.
-   assert.equal(await el('.ba-intro h2').textContent(),'Black Arrow R3');
-   assert.equal(await el('.ba-intro p time').getAttribute('datetime'),'1971-10-28');
+
    const type=selector=>el(selector).evaluate(n=>{
      const s=getComputedStyle(n);
      return [s.fontFamily,s.fontWeight,s.letterSpacing,s.fontSize,s.lineHeight];
    });
    const hero=await type('.hero h1');
-   assert.deepEqual(await type('.ba-intro h2'),await type('.geo-heading h2'));
-   assert.deepEqual((await type('.ba-intro h2')).slice(0,2),hero.slice(0,2));
+   const globe=await type('.geo-heading h2');
+   await go('/stories/#black-arrow');
+   assert.equal(await el('.ba-intro h1').textContent(),'How Britain launched its own satellite');
+   assert.equal(await el('.ba-intro p time').getAttribute('datetime'),'1971-10-28');
+   assert.deepEqual(await type('.ba-intro h1'),globe);
+   assert.deepEqual(globe.slice(0,2),hero.slice(0,2));
    await el('.ba-screen').evaluate(n=>n.scrollIntoView({block:'center'}));
    const startY=(await el('.ba-window').boundingBox()).y;
    for(let i=0;i<6;i++){

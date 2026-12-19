@@ -192,6 +192,7 @@ function search(tab,params){
 }
 
 const profile=v=>`<div class="ar-profile-model"><div aria-hidden="true"><b>${v.height} m</b></div>${rocket(v)}</div>`;
+const replayLink=action('/stories/#black-arrow','Watch the Black Arrow launch');
 function missionDetail(m){
   const org=find('provider',m.provider);
   const count=m.payloads.length;
@@ -207,7 +208,7 @@ function missionDetail(m){
       ${m.flightOrg!==m.provider?fact('Flight organisation',link('provider',m.flightOrg)):''}
       ${m.provider==='isro'?fact('Commercial contract','Antrix'):''}
       ${m.launchId?fact('Launch ID',esc(m.launchId)):''}
-    </dl></div>${profile(find('vehicle',m.vehicle))}</div>
+    </dl>${m.id==='prospero'?replayLink:''}</div>${profile(find('vehicle',m.vehicle))}</div>
     <h2>${m.lost?'Payloads lost':m.num?'OneWeb satellites':'Payloads'}</h2><p class="ar-copy">${esc(payloadText)}</p>
     ${count?rows(m.payloads,satelliteRow):''}
     ${m.lost?`<ul class="ar-lost">${m.lost.map(name=>`<li>${esc(name)}</li>`).join('')}</ul>`:''}
@@ -227,7 +228,7 @@ function vehicleDetail(v){
         ${v.id==='lvm3'?fact('Flight organisation',link('provider','isro')):''}${siteInfo}
         ${v.id==='black-arrow'?fact('1971 payload',link('sat',5580,'Prospero')):fact(v.id==='soyuz'?'Example payload':'Reference payload',esc(v.capacity))}
       </dl>
-      <div class="ar-cta">${action(compareLink,'Compare height')}${action(launchCapacity(v.id),'Check capacity')}${v.tool?action('/tools/#'+v.tool,v.tool==='fit'?'Check payload fit':'Estimate launch cost'):''}</div>
+      <div class="ar-cta">${v.id==='black-arrow'?replayLink:''}${action(compareLink,'Compare height')}${action(launchCapacity(v.id),'Check capacity')}${v.tool?action('/tools/#'+v.tool,v.tool==='fit'?'Check payload fit':'Estimate launch cost'):''}</div>
     </div>
     ${inspect(v)}
   </div>
@@ -360,6 +361,7 @@ function satelliteDetail(s){
   return `<div class="ar-feature${s.orbit?'':' ar-solo'}">
     <div>
       ${heading(s.name,`NORAD ${s.norad} · ${s.international_id}`,satelliteIntro(s,m))}
+      ${s.norad===5580?replayLink:''}
       ${s.in_active_csv?action('/?sat='+s.norad+'#globe','Find on the globe'):''}
       <dl class="ar-data">
         ${fact('Launch date',pretty(s.launch_date))}${fact('Launch site',link('site',s.site))}

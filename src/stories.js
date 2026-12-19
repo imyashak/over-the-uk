@@ -1,3 +1,4 @@
+import {feature,setupFlight} from './flight.js';
 import {siteName} from './brand.js';
 import { arrow, down, fmt } from './ui.js';
 import { topics, readRoute, sites, flights, position, extent, costs, annual } from './stories-model.js';
@@ -275,7 +276,7 @@ export const html = `<div class="space-stories">
       </nav>
 
     </div>
-    ${launchMap}${history}${manufacturing}${costsStory}${future}
+    ${launchMap}${history}${feature}${manufacturing}${costsStory}${future}
   </div>
 </div>`;
 
@@ -287,6 +288,7 @@ export function mount(){
   const setPressed=(key,index)=>{
     all(`[data-st-group="${key}"] button`).forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.index)===index));
   };
+  const pauseFlight=setupFlight();
   let place = 0;
   const player=connectReplay(one,all,(step,changed)=>{
     const {site,flight}=step;
@@ -322,7 +324,7 @@ export function mount(){
     const live=one('#'+topic);
     for(const chapter of all('.st-chapter')){
       chapter.hidden=chapter!==live;
-      const heading=chapter.querySelector('.st-lead :is(h1,h2)');
+      const heading=chapter.querySelector(':is(.st-lead,.ba-intro) :is(h1,h2)');
       const level=chapter===live?'h1':'h2';
       if(heading.localName!==level){
         const next=document.createElement(level);
@@ -335,6 +337,7 @@ export function mount(){
       if(a.hash==='#'+topic)a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
+    if(topic!=='black-arrow')pauseFlight();
     if(topic==='map') player.restore(window.location.hash,site);
     else player.pause();
     if(focus) {

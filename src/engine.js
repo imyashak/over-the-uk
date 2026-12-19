@@ -35,6 +35,7 @@ export function positions(db,city,t){
   return {buffer,light,up,uk,valid};
 }
 export function lookup(db,id,city,t,kind){
+  if(kind==='night')return nightForecast(db,city,t);
   if(kind==='nearby')return nearby(db,id,city,t);
   const sat=db.byId.get(id),obs=observer(city);
   if(!sat||Math.abs(sat.epoch-t)>14*DAY)return {};
@@ -56,6 +57,26 @@ export function lookup(db,id,city,t,kind){
 // Keep the interactive forecast bounded. The full catalogue is still used for
 // positions, so choosing any of those spacecraft can request its own forecast.
 const featured=[25544,48274,20580,27424,37849,39084,39634,40697,41335,42063,43437,43619];
+// This plan follows the actual observing night, independently of globe playback.
+// Two days cover the rest of this morning and a full evening across UK clock changes.
+export function nightForecast(db,city,t){
+  const obs=observer(city),events=[];
+  for(const id of featured){
+    const sat=db.byId.get(id);
+    if(!sat)continue;
+    for(const pass of predict(sat,obs,t,{days:2,visible:true,max:24})){
+      for(const w of pass.windows||[]){
+        if(w.finish<=t)continue;
+        const samples=Array.from({length:65},(_,i)=>{
+          const point=state(sat,obs,new Date(w.start+(w.finish-w.start)*i/64));
+          return point&&[point[3],point[4]];
+        });
+        if(samples.every(Boolean))events.push({id,...w,samples});
+      }
+    }
+  }
+  return {events:events.sort((a,b)=>a.start-b.start)};
+}
 export function nearby(db,selected,city,t){
   const obs=observer(city),events=[],other=[];
   for(const id of selected?[selected]:featured){

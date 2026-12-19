@@ -61,7 +61,7 @@
 .data-row label{display:flex;align-items:center;gap:6px;color:var(--sky)}
 #world-city{border:0;min-height:44px;background:transparent;color:var(--sky);color-scheme:dark;font-weight:700}
 #world-city option{background:#112238}
-.data-row a{display:flex;align-items:center;min-height:44px;text-decoration:underline;text-decoration-color:#6a7b92}
+.data-row a{display:block;align-content:center;min-height:44px;text-decoration:underline;text-decoration-color:#6a7b92}
 #filters{display:grid;gap:11px;margin-top:18px;color:var(--pale);font-size:13px}
 #filters label{display:grid;gap:5px}
 #filters select{height:44px;font-size:15px;width:100%;min-width:0;border-radius:7px;background:#0d1b2c;padding:0 10px;color:white;border:1px solid #425971}
@@ -114,12 +114,12 @@
 .daylight #world::before{background:#afcde8;box-shadow:0 0 1px 1px #5a9bcb,0 8px 28px #326da533,0 25px 70px #69a7e448}
 .daylight :is(#counts,.cell-alt,#selected .categories,#targets .no-matches){color:#324e68}
 .daylight :is(.map-key,.scope button,.speeds button){color:#354e67}
-.daylight :is(.map-buttons button,#recentre,.search-rail label,#filter-btn,#world-city option,#filters select,#globe-theme){background:white;border-color:var(--rule);color:#132842}
+.daylight :is(.map-buttons button,#recentre,.search-rail label,#filter-btn,#panel-toggle,#world-city option,#filters select,#globe-theme){background:white;border-color:var(--rule);color:#132842}
 .daylight :is(.scope,.speeds){background:#e4eef6;border-color:var(--rule)}
 .daylight #search-sat,.daylight #world-city{color-scheme:light}
 .daylight #search-sat::placeholder{color:#566d83}
 .daylight :is(#search-sat,#selected){color:#0e2339}
-.daylight #globe-theme:hover,.daylight :is(.map-buttons button,#recentre,.scope button,.speeds button,.pager button:enabled):hover,.daylight #filter-btn[aria-expanded=true]{background:#d0e1f0;color:#14263c}
+.daylight #globe-theme:hover,.daylight :is(.map-buttons button,#recentre,.scope button,.speeds button,.pager button:enabled):hover,.daylight :is(#filter-btn,#panel-toggle)[aria-expanded=true]{background:#d0e1f0;color:#14263c}
 .daylight :is(.scope,.speeds) button[aria-pressed=true],.daylight #apply{color:white;background:#123866}
 .daylight .map-key span:nth-child(1) i{background:#0057bf}
 .daylight .map-key span:nth-child(2) i{background:#203349}

@@ -72,6 +72,7 @@ export function position([lon,lat],box) {
 export const topics = {
   map:'Launch map',
   history:'Space history',
+  'black-arrow':'Black Arrow',
   factories:'Manufacturing',
   costs:'Launch costs',
   future:'UK plans'

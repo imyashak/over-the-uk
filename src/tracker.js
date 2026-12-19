@@ -1,4 +1,6 @@
 import {$,iconPath,onChange,remember,stored,param,escape,stamp,day,hms,hm,dir,sightingLabel,fmt,arrow,x} from './ui.js';
+import {mobileTracker} from './mobile.js';
+import {tonight} from './tonight.js';
 import {flyover} from './flyover.js';
 import {globe} from './globe.js';
 import {localView} from './local-view.js';
@@ -14,7 +16,20 @@ export function startTracker(){
   let site=city,gpsRequest=0;
   const viewer=globe($('world'),select,findMe),hero=flyover();
   const local=localView(select,()=>leaveLocal(true),findMe);
-  // Only the globe receives a device fix. The static flyover uses the chosen UK city.
+  const mobile=mobileTracker(close,toggleFilters);
+  const night=tonight(setCity,m=>{
+    leaveLocal();setSpeed(1);reset('all');select(m,true);viewer.focus(m);
+    $('globe').scrollIntoView({block:'start'});
+    $('globe-title').focus({preventScroll:true});
+  });
+  let nightToken=0,nextNight=Infinity;
+  function loadNight(){
+    night.loading(site);
+    if(!ready)return;
+    nextNight=Date.now()+3600000;
+    worker.postMessage({kind:'night',token:++nightToken,at:now(),...observerMessage()});
+  }
+  // The globe and night guide receive a device fix. The static flyover uses the chosen UK city.
   function observerMessage(){
     const msg={city:site.id};
     if(site.id==='device')msg.site={latitude:site.lat,longitude:site.lon};
@@ -54,7 +69,7 @@ export function startTracker(){
       $('next-prediction').textContent='Checking passes…';
       focusData();
     }
-    requestFrame(true);
+    requestFrame(true);loadNight();
   }
   function findMe(){
     const token=++gpsRequest;
@@ -65,7 +80,8 @@ export function startTracker(){
     if(!active){reset('above');toggleFilters(false)}
     else render();
     $('local-points').focus({preventScroll:true});
-    $('world').scrollIntoView({block:'nearest'});
+    if(mobile.compact)$('globe').scrollIntoView({block:'start'});
+    else $('world').scrollIntoView({block:'nearest'});
     function finish(fix,reason){
       if(token!==gpsRequest||!local.open)return;
       const point=fix&&deviceSite(fix.coords);
@@ -166,7 +182,10 @@ export function startTracker(){
   }
   function filters(){
     for(const [name,id] of Object.entries(control))filter[name]=$(id).value;
-    $('filter-btn').querySelector('span').textContent='Filters'+(more()?' ('+more()+')':'');
+    const filterLabel=$('filter-btn').querySelector('span');
+    filterLabel.textContent='Filters'+(more()?' ('+more()+')':'');
+    filterLabel.toggleAttribute('data-active',!!more());
+    $('filter-btn').setAttribute('aria-label',filterLabel.textContent);
     page=0;render();
     const count=sub.length;
     $('apply').textContent='Show '+fmt(count)+' result'+(count===1?'':'s');
@@ -182,7 +201,7 @@ export function startTracker(){
   for(const id of Object.values(control))onChange(id,filters);
   for(const b of document.querySelectorAll('[data-area]'))b.onclick=()=>{
     if(b.dataset.area!=='above')leaveLocal();
-    if(active)close();
+    if(active)close(false);
     setArea(b.dataset.area);page=0;toggleFilters(false);render();
   };
   for(const b of document.querySelectorAll('[data-speed]'))b.onclick=()=>setSpeed(+b.dataset.speed);
@@ -228,7 +247,7 @@ export function startTracker(){
     const where=site.id==='device'?'you':site.name;
     const horizon=site.id==='device'?'your horizon':where+'’s horizon';
     $('counts').textContent=fmt(frame.up)+' at least 10° above '+horizon+' · '+fmt(frame.uk)+' directly over UK land';
-    $('world-time').textContent=(mode.replay?'Replay · ':speed===0?'Paused · ':speed!==1?'Simulation · ':'')+day(time)+' · '+hms(time)+' UK';
+    $('world-time').innerHTML=(mode.replay?'Replay · ':speed===0?'Paused · ':speed!==1?'Simulation · ':'')+'<span>'+day(time)+' · </span>'+hms(time)+' UK';
     if(local.open){
       localForecast();
       local.render(frame.buffer,sub,active,frame.light);
@@ -254,9 +273,12 @@ export function startTracker(){
     lastLine=time;
     worker.postMessage({kind:'focus',id:active.id,at:time,...observerMessage(),token:++focusReq});
   }
-  function close(){
+  function close(returnToList=true){
     const m=active;active=null;pending=0;focusReq++;viewer.focus(null);
     $('selected').hidden=true;$('explore-list').hidden=false;param('sat',null);render();
+    mobile.selection(null);
+    if(returnToList&&mobile.compact)mobile.expand();
+    if(!returnToList)return;
     ($('targets').querySelector('[data-cat="'+m?.id+'"]')||$('search-sat')).focus({preventScroll:true});
   }
   function select(m,fromLink=false){
@@ -274,23 +296,25 @@ export function startTracker(){
       ${m.agency?`<p>Provider or agency · ${escape(m.agency)}</p>`:''}
       <p>Orbit epoch · ${stamp(m.epoch)}, ${hm(m.epoch)} UK</p>
       <div class="sat-links">${m.linked?`<a href="/archive/?sat=${m.id}">Archive record ${arrow}</a>`:''}<button id="copy-link">Copy link</button></div>`;
-    $('back-list').onclick=close;
-    $('recentre').onclick=()=>{leaveLocal();viewer.focus(m);focusData()};
+    $('back-list').onclick=()=>close();
+    $('recentre').onclick=()=>{mobile.dismiss();leaveLocal();viewer.focus(m);focusData()};
     $('copy-link').onclick=async e=>{
       const b=e.currentTarget;
       try{await navigator.clipboard.writeText(location.href);b.textContent='Link copied'}
       catch{b.textContent='Use the address bar'}
     };
     viewer.focus(m,[],!local.open);focusData();render();
-    if(!fromLink)$('back-list').focus({preventScroll:true});
-    if(!fromLink&&matchMedia('(max-width:850px)').matches){
-      if(local.open)$('world').scrollIntoView({block:'start'});
-      else $('selected').scrollIntoView({block:'nearest'});
+    mobile.selection(m);
+    if(!fromLink){
+      if(mobile.compact){
+        mobile.dismiss();$('globe').scrollIntoView({block:'start'});
+      }else $('back-list').focus({preventScroll:true});
     }
   }
   function fail(){
     ready=false;busy=false;worker?.terminate();clearInterval(timer);
     if(local.open)local.setForecast({failed:true});
+    night.fail();
     hero.clear('The orbit file could not be loaded. The archive, stories and tools are still available.');
     $('counts').textContent='Orbit estimates unavailable';
     $('data-state').textContent='How orbit data works';
@@ -302,6 +326,7 @@ export function startTracker(){
     if(msg.kind==='failed'){
       if(msg.command==='init')fail();
       else if(msg.command==='frame'){busy=false;showMessage('Position calculation failed. Reload the page to retry.')}
+      else if(msg.command==='night'&&msg.token===nightToken)night.fail();
       else if(msg.command==='nearby'&&msg.token===forecastToken){
         forecastFor.until=time+60000;local.setForecast({failed:true});
       }
@@ -313,7 +338,7 @@ export function startTracker(){
       invalidateForecast();
       const replacing=ready;
       if(replacing){
-        pending=active?.id||pending;active=null;focusReq++;viewer.focus(null);
+        mobile.selection(null);pending=active?.id||pending;active=null;focusReq++;viewer.focus(null);
         $('selected').hidden=true;$('explore-list').hidden=false;
         busy=false;frame=null;lastList='';lastLine=0;time=0;
       }
@@ -330,10 +355,13 @@ export function startTracker(){
       }
       for(const o of $('target').options)o.disabled=!ids.has(+o.value);
       if($('target').selectedOptions[0]?.disabled||!ids.has(+$('target').value))$('target').value='25544';
-      $('data-state').textContent=(mode.replay?'Dated replay · ':'')+'CelesTrak · '+stamp(Date.parse(msg.stamp))+' at '+hm(Date.parse(msg.stamp))+' UK';
+      const asOf=Date.parse(msg.stamp);
+      $('data-state').classList.toggle('replay',mode.replay);
+      $('data-state').innerHTML=(mode.replay?'Dated replay':'CelesTrak')+' · <span>'+stamp(asOf)+' at </span>'+hm(asOf)+' UK';
+      $('data-state').title='Orbit data from '+stamp(asOf)+' at '+hm(asOf)+' UK';
       document.querySelector('[data-speed="1"]').textContent=mode.replay?'Reset':'Now';
       setArea(filter.area);
-      setSpeed(replacing?(speed===0?0:1):(reduced.matches?0:1));passes();return;
+      setSpeed(replacing?(speed===0?0:1):(reduced.matches?0:1));passes();loadNight();return;
     }
     if(msg.kind==='frame'){
       busy=false;
@@ -349,6 +377,8 @@ export function startTracker(){
         }
         pending=0;
       }
+    }else if(msg.kind==='night'&&msg.token===nightToken){
+      night.receive(msg.events.map(e=>({...e,sat:ids.get(e.id)})),mode);
     }else if(msg.kind==='nearby'&&msg.token===forecastToken&&local.open){
       const events=(msg.events||[]).map(e=>({...e,sat:ids.get(e.id)}));
       forecastFor.until=Math.min(msg.at+3600000,events.at(-1)?.finish??Infinity);
@@ -384,6 +414,8 @@ export function startTracker(){
       }
       if(Date.now()-lastRequest>=(speed>1?350:1500))requestFrame();
       if(local.open&&frame)tickLocal();
+      if(Date.now()>=nextNight)loadNight();
+      else night.tick();
       if(hero.tick()&&Date.now()-lastPass>30000)passes();
     },250);
   }catch{fail()}

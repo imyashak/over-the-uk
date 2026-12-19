@@ -48,10 +48,10 @@ window.addEventListener('pageshow',()=>setMenu(false));
 const sky=document.getElementById('globe');
 if(sky){
   const fly=document.getElementById('nav-fly'),globe=document.getElementById('nav-earth');
-  const replay=document.getElementById('black-arrow');
+  const tonight=document.getElementById('tonight');
   function indicateSection(){
     const centre=innerHeight*.5;
-    const watching=replay&&replay.getBoundingClientRect().top<=centre;
+    const watching=tonight&&tonight.getBoundingClientRect().top<=centre;
     const onGlobe=sky.getBoundingClientRect().top<=centre;
     for(const link of [fly,globe]){
       if(!watching&&link===(onGlobe?globe:fly))link.setAttribute('aria-current','location');

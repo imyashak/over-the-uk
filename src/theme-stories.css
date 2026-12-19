@@ -32,3 +32,14 @@
 [data-theme=light] .space-stories .st-transport :focus-visible{outline-color:var(--action)}
 [data-theme=light] .space-stories .st-transport #st-reset{color:var(--active);background:var(--wash)}
 [data-theme=light] .space-stories .st-transport #st-reset:hover{background:#d5e6fa}
+
+[data-theme=light] #black-arrow{
+ --sky:var(--action);--story-text:var(--copy);--detail:var(--copy);--rule:var(--edge);--rail-colour:#b4c9df;
+ background:linear-gradient(#fff,var(--canvas));border-top:1px solid var(--hairline);color:var(--navy)
+}
+[data-theme=light] #ba-play{background:white;color:#0b3363}
+[data-theme=light] #ba-play:hover{background:#e3f1ff}
+[data-theme=light] #black-arrow #ba-seek{--ring:0 0 0 3px white;--handle:linear-gradient(white,white) center/2px 12px no-repeat var(--accent)}
+[data-theme=light] #black-arrow #ba-seek:focus-visible{--ring:0 0 0 3px white,0 0 0 5px var(--sky)}
+[data-theme=light] .space-stories:has(#black-arrow:not([hidden])){background:var(--canvas)}
+[data-theme=light] #black-arrow{background:transparent;border:0}

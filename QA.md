@@ -1,4 +1,14 @@
-# Release checks · Orbit Watch 2.4.5
+# Release checks · Orbit Watch 2.5.0
+
+## Tonight and the mobile tracker · 19 December 2026
+
+- The build, all 80 tests, 960 record views and 1,858 distinct internal link targets passed verification. New tests cover UK clock changes, overnight grouping, short windows, orbital sampling, bearings across north and the location of the Black Arrow player.
+- Both Chromium themes passed across 28 routes at widths of 320, 390, 768, 820, 1024 and 1440 pixels. The automated axe checks at 390 and 1440 reported no violations. WebKit passed the shorter route sweep in both themes. The existing map and tracker suites passed in both engines.
+- Run `npm run test:mobile` and `BROWSER=webkit npm run test:mobile` after building. These tests resize a touch-enabled window while preserving a selected satellite, then repeat with a simulated device location. The ten [iPhone Duo viewports](https://webkit.org/blog/18486/) cover the short and tall variants of the outer and inner screens in both orientations and the split window. The tests also cover four conventional phone and tablet sizes, search, filters, direct taps, pass selection, playback, calendar export and three links from Archive to the replay. A Chromium wheel test checks that scrolling settles on the globe and can carry on to Tonight.
+- The general design checker still flags hero composition, copy and layout conventions, including desktop column offsets and sections taller than the viewport. The layout scan had no findings at 390, 768 and 820 pixels. The original desktop globe and hero composition are intentional.
+- These are emulation and automated checks. Physical folding, dynamic toolbar and keyboard changes on Safari, real GPS accuracy and observed visibility still need field testing. No deployment was performed.
+
+## Previous checks · Orbit Watch 2.4.5
 
 ## Identity and local pass countdown · 19 December 2026
 

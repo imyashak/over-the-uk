@@ -30,9 +30,10 @@ const theme=await bundle('theme','js',"import './src/theme-init.js';");
 const engine=await bundle('compute','js',"import './src/compute.js';");
 for(const page of Object.keys(pages)){
   const {html}=await import('../src/'+page+'.js');
-  const styles=page==='home'?['site','home','tracker','feature']:page==='missing'?['site']:page==='archive'?['site','archive','flight-map','skyline']:page==='tools'?['site','tools','payload','lab']:['site',page];
+  const styles=page==='home'?['site','home','tracker','tonight','mobile']:page==='missing'?['site']:page==='archive'?['site','archive','flight-map','skyline']:page==='tools'?['site','tools','payload','lab']:['site',page];
   styles.push('brand','edition');
-  if(['home','stories','tools'].includes(page))styles.push('controls');
+  if(page==='stories')styles.push('feature');
+  if(['stories','tools'].includes(page))styles.push('controls');
   styles.push('theme');
   if(['home','stories','archive','tools'].includes(page))styles.push('theme-'+page);
   const css=await bundle(page,'css',styles.map(name=>'@import "./src/'+name+'.css";').join('\n'));

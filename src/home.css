@@ -151,7 +151,7 @@
 @media(max-width:630px){#play{min-width:149px}}
 @media(max-width:380px){#play{min-width:132px}}
 @media(forced-colors:none){
- #scrubber:focus-visible{outline:none}
+ #scrubber:focus-visible{outline:2px solid var(--sky);outline-offset:1px;border-radius:8px}
  #scrubber:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #071322,0 0 0 5px var(--sky)}
  #scrubber:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px #071322,0 0 0 5px var(--sky)}
 }

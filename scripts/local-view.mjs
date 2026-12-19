@@ -39,14 +39,14 @@ for(const [width,height] of [[1440,900],[390,844],[320,740],[820,1024]]){
     }
   };
   await p.goto(host+'/?city=belfast&sat=54128#globe');
-  await p.waitForSelector('#world.ready');await p.waitForSelector('#next-prediction');
+  await p.waitForSelector('#world.ready');await p.waitForSelector('#next-prediction',{state:'attached'});
   assert.ok(!requests.some(s=>s.includes('uk-map.json')));
   await click('[data-speed="0"]');
   const loaded=p.waitForResponse(r=>r.url().endsWith('uk-map.json'));
   if(width===820)await get('.objects').press('Home');else await click('[data-zoom=home]');
   assert.equal((await loaded).status(),200);
   await p.waitForFunction(()=>!document.getElementById('local-status').innerText.includes('Finding'));
-  await p.waitForSelector('#measurements dd');
+  await p.waitForSelector('#measurements dd',{state:'attached'});
   const waitForPass=()=>p.waitForFunction(()=>document.getElementById('pass-clock').textContent.length>0);
   await waitForPass();
   const status=await get('#local-status').textContent();
@@ -61,19 +61,24 @@ for(const [width,height] of [[1440,900],[390,844],[320,740],[820,1024]]){
   assert.equal(await get('#place').inputValue(),'belfast');
   assert.match(await get('#local-points').getAttribute('aria-label'),/24 km/);
   await click('#nearer');assert.match(await get('#local-points').getAttribute('aria-label'),/12 km/);
-  await click('#farther');await click('#back-list');await click('[data-area=above]');
-  await p.waitForSelector('[data-cat]');
+  await click('#farther');
+  const clearSelected=async()=>click(width<=850?'#panel-reset':'#back-list');
+  await clearSelected();
+  if(await get('[data-area=above]').isVisible())await click('[data-area=above]');
+  else await click('#panel-toggle');
+  await p.waitForSelector('[data-cat]',{state:'attached'});
   await waitForPass();
   assert.match(await get('#pass-kind').textContent(),/Possible sighting/);
   assert.match(await get('#local-hint').textContent(),/Sunlit/);
   assert.equal(await get('#farther').getAttribute('aria-label'),'Zoom out to globe');
   await shot('area');
+  if(width<=850&&!await get('#targets [data-cat]').isVisible())await click('#panel-toggle');
   await click('#targets [data-cat]');
-  await p.waitForSelector('#measurements dd');
+  await p.waitForSelector('#measurements dd',{state:'attached'});
   await waitForPass();
   assert.match(await get('#pass-look').textContent(),/° up/);
   await shot('bearing');
-  await click('#back-list');
+  await clearSelected();
   await waitForPass();
   await click('#globe-theme');await shot('light');
   // Set the clock just before a real window, then move through it.

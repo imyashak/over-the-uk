@@ -88,6 +88,7 @@ export async function journeys({browser,watch,origin,shots}){
   await click('#back-list');assert.ok(!p.url().includes('sat='));
   console.log('Flyover, calendar, city, timeline, globe, filters, deep links passed');
   await go('/#black-arrow');
+  await p.waitForURL('**/stories/#black-arrow');
   await active('[data-scene="2"]');await active('[data-scene="4"]');
   assert.match(await text('#ba-name'),/third stage/);
   assert.equal(await text('#ba-duration'),'0:14 / 0:18');
@@ -204,6 +205,9 @@ export async function journeys({browser,watch,origin,shots}){
   await setTime(m,Date.parse(bundled)+7*DAY);
   await m.goto(origin+'/');await m.waitForSelector('#timeline.on');
   assert.match(await m.innerText('#data-state'),/replay/i);
+  await m.waitForSelector('#night-list button, #night-empty:visible');
+  assert.match(await m.innerText('#night-date'),/dated replay/i);
+  assert.equal(await m.locator('#night-calendar').isVisible(),false);
   await m.tap('#more-times');assert.equal(await m.locator('[data-save]').count(),0);await m.tap('#close-schedule');
   await m.tap('#menu-toggle');await m.tap('#navigation a[href="/tools/"]');await m.waitForSelector('#pc-unit');
   await m.tap('[data-example="0"]');await m.tap('#pc-play');assert.equal(await m.locator('#pc-particles i').count(),1);
@@ -220,7 +224,7 @@ export async function journeys({browser,watch,origin,shots}){
     assert.equal(await m.locator('.ar-row').count(),count);
   }
   await m.goto(origin+'/stories/');
-  assert.equal(await m.locator('.st-nav nav a:visible').count(),5);
+  assert.equal(await m.locator('.st-nav nav a:visible').count(),6);
   await m.tap('.st-nav a[href="#history"]');await m.waitForSelector('#history h1');
   await m.goto(origin+'/tools/');assert.ok(await m.locator('.pc-form>p').first().isVisible());
   await m.tap('.tool-nav a[href="#fit"]');await m.waitForSelector('#fit .tool-intro');
@@ -232,6 +236,8 @@ export async function journeys({browser,watch,origin,shots}){
   await failure.route('**/api/orbits.csv*',r=>r.fulfill({status:503,body:'unavailable'}));
   await failure.reload();await failure.waitForSelector('#error-notice a[href="/archive/"]',{state:'attached'});
   assert.equal(await failure.isDisabled('#play'),true);
+  assert.match(await failure.innerText('#night-date'),/unavailable/i);
+  assert.equal(await failure.locator('#night-body').isVisible(),false);
   await failure.click('#error-notice a[href="/archive/"]');await failure.waitForSelector('[data-rocket]');
   await failure.close();console.log('Touch menu, dated replay, damaged data fallback and outage passed');
 }

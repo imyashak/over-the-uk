@@ -12,7 +12,7 @@ const shots=process.env.QA_DIR||'qa';
 const quick=!!process.env.QUICK,light=process.env.THEME==='light';
 await fs.mkdir(shots,{recursive:true});
 const views=quick?[[1440,900],[390,844]]:[[1440,900],[1024,768],[820,1180],[768,1024],[390,844],[320,740]];
-const routes={blackarrow:'/#black-arrow',starfit:'/tools/?vehicle=starship#fit',home:'/',globe:'/#globe',archive:'/archive/',map:'/stories/',capacity:'/tools/',cost:'/tools/#cost',starship:'/archive/?vehicle=starship',lineup:'/archive/?compare=electron,starship,falcon-9&select=starship',factories:'/stories/#factories',ports:'/stories/#future',history:'/stories/#history',trends:'/stories/#costs',fit:'/tools/#fit',orbit:'/tools/#orbit',missions:'/archive/?tab=missions',launchmap:'/archive/?tab=missions&view=map',satellite:'/archive/?sat=43619',launch:'/archive/?mission=c42',profile:'/archive/?vehicle=black-arrow',site:'/archive/?site=cornwall',agency:'/archive/?provider=spacex',sites:'/archive/?tab=sites',satellites:'/archive/?tab=satellites',vehicles:'/archive/?tab=vehicles',about:'/about/'};
+const routes={blackarrow:'/stories/#black-arrow',tonight:'/#tonight',starfit:'/tools/?vehicle=starship#fit',home:'/',globe:'/#globe',archive:'/archive/',map:'/stories/',capacity:'/tools/',cost:'/tools/#cost',starship:'/archive/?vehicle=starship',lineup:'/archive/?compare=electron,starship,falcon-9&select=starship',factories:'/stories/#factories',ports:'/stories/#future',history:'/stories/#history',trends:'/stories/#costs',fit:'/tools/#fit',orbit:'/tools/#orbit',missions:'/archive/?tab=missions',launchmap:'/archive/?tab=missions&view=map',satellite:'/archive/?sat=43619',launch:'/archive/?mission=c42',profile:'/archive/?vehicle=black-arrow',site:'/archive/?site=cornwall',agency:'/archive/?provider=spacex',sites:'/archive/?tab=sites',satellites:'/archive/?tab=satellites',vehicles:'/archive/?tab=vehicles',about:'/about/'};
 function watch(page){
  page.setDefaultTimeout(10500);
  page.on('pageerror',e=>errors.push([page.url(),e.message]));
@@ -65,12 +65,13 @@ for(const [width,height] of (process.env.JOURNEYS_ONLY||process.env.CONTROLS_ONL
  if(light)await context.addInitScript(()=>localStorage.setItem('otuk-theme','light'));
  const page=await context.newPage();watch(page);
  for(const [key,path] of Object.entries(routes)){
-  if(quick&&width===390&&!['home','globe','archive','map','capacity','lineup','starship','cost','fit','satellite','ports','history','launchmap'].includes(key))continue;
+  if(quick&&width===390&&!['blackarrow','tonight','home','globe','archive','map','capacity','lineup','starship','cost','fit','satellite','ports','history','launchmap'].includes(key))continue;
   await page.goto(origin+path);
   if(key==='archive')await page.waitForSelector('[data-rocket]');
+  if(key==='tonight')await page.waitForSelector('#night-body:visible, #night-empty:visible');
   if(key==='home'||key==='globe'){
     await page.locator('#timeline.on').waitFor({state:'attached'});
-    if(key==='globe'){await page.locator('#world.ready').waitFor({state:'attached'});await page.waitForSelector('[data-cat]')}
+    if(key==='globe'){await page.locator('#world.ready').waitFor({state:'attached'});await page.waitForSelector('[data-cat]',{state:'attached'})}
   }
   await page.waitForSelector('#site-theme');
   assert.equal(await page.locator('html').getAttribute('data-theme'),light?'light':'dark');

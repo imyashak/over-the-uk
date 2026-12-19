@@ -17,13 +17,15 @@ svg,img{display:block}
 /* The main headings share Flyover’s weight, spacing and line height.
    Each layout sizes its title for the available width. */
 :root{--title-leading:1.1;--phone-title:clamp(42px,10.6vw,56px)}
-h1,.geo-heading h2,.ba-intro h2,.space-stories .st-lead :is(h1,h2),.space-tools .tool-entry h2,#pc-title{
+h1,#night-title,.geo-heading h2,.ba-intro :is(h1,h2),.space-stories .st-lead :is(h1,h2),.space-tools .tool-entry h2,#pc-title{
  font-weight:650;letter-spacing:-.063em;line-height:var(--title-leading);
 }
-.geo-heading h2,.ba-intro h2{font-size:clamp(40px,4.3vw,64px)}
+#night-title,.geo-heading h2,.ba-intro :is(h1,h2){font-size:clamp(40px,4.3vw,64px)}
 @media(max-width:630px){
  :root{--title-leading:1.06}
- .geo-heading h2,.ba-intro h2{font-size:min(11vw,var(--phone-title),44px)}
+}
+@media(max-width:850px){
+ .geo-heading h2,.ba-intro :is(h1,h2),#night-title{font-size:clamp(28px,7.7vw,40px)}
 }
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 :is(.hero,#globe,.darknav,.closing) :focus-visible{outline-color:var(--sky)}

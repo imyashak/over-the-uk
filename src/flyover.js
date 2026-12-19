@@ -3,19 +3,14 @@ import {$,day,stamp,hm,watchTime,nearestSecond,sightingLabel,words,countDown,dir
 import {bindScrub,revealPlayer} from './transport.js';
 import {icon} from './illustrations.js';
 import {project} from './orbits.js';
-// A UK observing night runs from local noon to the next local noon.
-// Shift calendar labels, not UTC timestamps, across daylight-saving changes.
+import {nightOf} from './night-model.js';
+export {nightOf};
 const localHour=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',hourCycle:'h23'});
-export function nightOf(t){
-  const hour=+localHour.format(t);
-  // Anchor in the afternoon of the appropriate date, away from clock changes.
-  return stamp(t+(hour<12?-9-hour:15-hour)*3600000);
-}
 const direction=w=>dir(w.az1)+' to '+dir(w.az2);
 const look=w=>'Look '+words(w.az1)+' at '+Math.round(w.el1)+'°';
 export function eventText(object,city,p,now){
   const stampUTC=t=>new Date(nearestSecond(t)).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
-  const station=object.id===25544,w=station&&p.sighting,slot=w||p;
+  const station=object.id===25544,w=p.sighting,slot=w||p;
   const title=station?'ISS':object.name.replace(/[^\w -]/g,'');
   const note=w?`Possible in clear skies. ${look(w)}. Ends ${words(w.az2)} at ${Math.round(w.el2)}°. Times are estimates.`:
     (station?'Unlikely to be visible. ':'May be too faint to see. ')+`Above 10 degrees from ${direction(p)}. Peak ${Math.round(p.peak)} degrees.`;
@@ -24,6 +19,11 @@ export function eventText(object,city,p,now){
     'DTEND:'+stampUTC(slot.finish),'SUMMARY:'+title+' pass over '+city.name,'DESCRIPTION:'+note,
     'END:VEVENT','END:VCALENDAR',''];
   return lines.map(line=>line.replace(/(.{65})(?=.)/gu,'$1\r\n ')).join('\r\n');
+}
+export function savePass(object,city,p){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([eventText(object,city,p,Date.now())],{type:'text/calendar;charset=utf-8'}));
+  a.download='pass-'+object.id+'-'+city.id+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
 export function flyover(){
   const play=$('play'),slider=$('scrubber'),ship=$('ship'),schedule=$('schedule');
@@ -90,10 +90,6 @@ export function flyover(){
     for(const id of ['track-line','track-under'])$(id).removeAttribute('d');
     $('timeline').classList.remove('on');
   }
-  function calendar(p){
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([eventText(object,city,p,Date.now())],{type:'text/calendar;charset=utf-8'}));
-    a.download='pass-'+object.id+'-'+city.id+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
-  }
   $('more-times').onclick=()=>{
     stop();
     const station=object.id===25544;
@@ -135,7 +131,7 @@ export function flyover(){
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.save!=null){
       const p=passes[+b.dataset.save];
-      if((p.sighting||p).finish>Date.now())calendar(p);
+      if((p.sighting||p).finish>Date.now())savePass(object,city,p);
       else b.textContent='Ended';
     }
     if(b.dataset.show!=null){show(+b.dataset.show);tick();schedule.close()}

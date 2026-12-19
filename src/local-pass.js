@@ -3,6 +3,7 @@ import {viewHint} from './local-geometry.js';
 
 const commonNames=new Map([[25544,'ISS'],[48274,'Tiangong'],[20580,'Hubble'],[27424,'Aqua'],[37849,'Suomi NPP']]);
 
+export const shortName=(sat,id=sat.id)=>commonNames.get(id)||sat.display;
 export function remaining(ms){
   const seconds=Math.max(0,Math.ceil(ms/1000));
   const hours=Math.floor(seconds/3600),minutes=Math.floor(seconds/60)%60;
@@ -33,6 +34,6 @@ export function passGuide(forecast,now,scene,clockLabel){
     'Unlikely to be visible. The arrow shows the direction from your location.';
   const kind=live?(clockLabel?'Pass in progress':'Passing now'):e.possible?'Possible sighting':'Next pass';
   return {kind:e.possible?kind:kind+' · '+(current?viewHint(el,scene.light?.[idx]):e.shadow?'In shadow':'Bright sky'),
-    name:commonNames.get(e.id)||e.sat.display,az,time,when,look,hint,
+    name:shortName(e.sat,e.id),az,time,when,look,hint,
     clock:live?remaining(time-now)+' left':'In '+remaining(time-now)};
 }
