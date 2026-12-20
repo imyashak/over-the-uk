@@ -26,7 +26,10 @@ export const html=`
     </h1>
     <div class="pass-info">
       <p id="pass-text" role="status">Finding the next pass above your horizon…</p>
-      <button type="button" class="more-times" id="more-times" disabled aria-haspopup="dialog">${iconPath('M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5ZM7 3V7M17 3V7M3 10H21M8 14H10M14 14H16M8 17H10')} <span id="schedule-label">Pass schedule</span> ${arrow}</button>
+      <div class="hero-guide">
+       <a class="more-times" href="#tonight">What can I see tonight? ${arrow}</a>
+       <button type="button" class="more-times" id="more-times" disabled aria-haspopup="dialog"><span id="schedule-label">Pass schedule</span></button>
+      </div>
     </div>
     <div class="hero-actions">
       <button class="btn btn--primary" id="play" disabled type="button"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 1 15 8 2 15Z"/></svg><span>Play flyover</span></button>
@@ -74,6 +77,7 @@ export const html=`
     <div class="scope" role="group" aria-label="Satellite group">
      <button data-area="uk" aria-pressed="true">UK-linked</button><button data-area="above" aria-pressed="false">Above me</button><button data-area="land" aria-pressed="false">Over UK land</button><button data-area="all" aria-pressed="false">All</button>
     </div>
+    <a id="chosen-pass" href="#tonight" hidden><span></span><span>Back to Tonight ${arrow}</span></a>
     <p id="scope-help"></p>
     <p id="local-status" role="status" hidden></p>
     <div id="world">
@@ -123,6 +127,14 @@ export const html=`
        <div><button type="button" id="clear-filters">Reset</button><button type="button" id="apply">Show results</button></div>
       </div>
       <div id="matches">
+        <div id="sky-choices" hidden>
+         <label>Above me<select id="sky-filter" aria-label="Visibility above me">
+          <option value="">All above 10°</option>
+          <option value="sunlit">Sunlit in a dark sky</option>
+          <option value="bright">Likely visible · ISS</option>
+         </select></label>
+         <p id="sky-hint"></p><span id="sky-short"></span><a href="#tonight"><span>Plan a sighting tonight</span><b>Tonight</b> ${arrow}</a>
+        </div>
         <div class="results-label"><label for="search-sat" id="results-total">Satellite list</label><button id="list-reset" type="button" hidden>Reset</button></div>
         <div id="targets"></div>
         <div class="pager"><button id="previous" aria-label="Previous satellites">${arrow}</button><span id="page-number" aria-live="polite"></span><button id="following" aria-label="Next satellites">${arrow}</button></div>

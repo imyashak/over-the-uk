@@ -52,7 +52,7 @@ export function nightPass(sat,obs,t){
   return !!v?.position&&lit(v.position,s);
 }
 // Find partial sightings, including shadow exit after culmination. Work in UTC.
-// Bracket both edges at one second, then refine to the same precision as AOS/LOS.
+// Bracket shadow and twilight edges at one second, then refine within 125 ms.
 export function viewingWindows(sat,obs,start,finish){
   const result=[];
   const eligible=t=>nightPass(sat,obs,t);
@@ -89,8 +89,10 @@ export function predict(sat,obs,now,{days=2,visible=false,max=1,checkLight=false
     return ecfToLookAngles(obs,eciToEcf(v.position,gstime(date))).elevation/rad;
   }
   function cross(a,b,rising){
-    while(b-a>250){const m=(a+b)/2;if((at(m)>=10)===rising)b=m;else a=m}
-    return Math.round((a+b)/2);
+    // Keep the boundary inside the elevation mask so the chart, globe and
+    // observing list all include the satellite at the same instant.
+    while(b-a>1){const m=Math.floor((a+b)/2);if((at(m)>=10)===rising)b=m;else a=m}
+    return rising?b:a;
   }
   let t=now;
   if(at(t)>=10){

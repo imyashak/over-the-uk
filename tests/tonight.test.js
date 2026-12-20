@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {nightPlan,nightOf,samplePass} from '../src/night-model.js';
+import {nightPlan,nightOf,samplePass,rankedPasses,overlaps,skyHeight,brighterPass,passKey,savedPass,maxHeight} from '../src/night-model.js';
 import {nightForecast,locate} from '../src/engine.js';
 import {observer,nightPass,init,state} from '../src/orbits.js';
 import {readOrbit,bundled} from '../src/feeds.js';
@@ -47,7 +47,7 @@ test('Night paths follow the orbit in the sunlit part of a dark-sky pass',()=>{
   assert.deepEqual(nightForecast({byId},site,now).events,[]);
   for(const line of readFileSync('public/api/orbits.csv','utf8').trim().split('\n').slice(1)){
     const row=readOrbit(line);
-    if([25544,27424,39634,48274].includes(row?.NORAD_CAT_ID))byId.set(row.NORAD_CAT_ID,init(row));
+    if([25544,27424,39634,48274,49260].includes(row?.NORAD_CAT_ID))byId.set(row.NORAD_CAT_ID,init(row));
   }
   const {events}=nightForecast({byId},site,now);
   assert.ok(events.length);
@@ -56,10 +56,57 @@ test('Night paths follow the orbit in the sunlit part of a dark-sky pass',()=>{
     if(i)assert.ok(e.start>=events[i-1].start);
     const sat=byId.get(e.id);
     assert.equal(e.samples.length,65);
+    assert.ok(e.el1>=10&&e.el2>=10);
+    const peak=samplePass(e,(e.peakAt-e.start)/(e.finish-e.start));
+    const max=state(sat,obs,new Date(e.peakAt));
+    assert.ok(Math.abs(peak.elevation-max[3])<.0001);
+    assert.ok(Math.abs(maxHeight(e)-max[3])<.0001);
+    assert.ok(e.samples.every(([el])=>el<=e.peak+.001));
     const mid=samplePass(e,.5);
     assert.ok(nightPass(sat,obs,mid.at));
     const pt=state(sat,obs,new Date(mid.at));
     assert.ok(Math.abs(mid.elevation-pt[3])<.001&&Math.abs(mid.bearing-pt[4])<.001);
     assert.ok(mid.elevation>=10);
+    assert.deepEqual(e.samples[32].slice(2),Array.from(pt.slice(0,3)));
   }
+});
+
+test('A high pass need not be bright and touching windows do not overlap',()=>{
+  const early={id:43619,start:10,finish:50,samples:[[15],[80]]};
+  const station={id:25544,start:20,finish:40,samples:[[15],[30]]};
+  const later={id:49260,start:40,finish:90,samples:[[29],[63]]};
+  const all=[early,station,later];
+  assert.deepEqual(rankedPasses(all,'height'),[early,later,station]);
+  assert.deepEqual(rankedPasses(all,'bright'),[station]);
+  assert.deepEqual(rankedPasses(all,'time'),[early,station,later]);
+  assert.deepEqual(overlaps(station,all),[early]);
+  assert.deepEqual(overlaps(early,all),[station,later]);
+  assert.match(skyHeight(14),/low/);
+  assert.match(skyHeight(85),/overhead/);
+});
+
+test('An overlapping ISS pass takes priority over an earlier unrelated pass',()=>{
+  const first={id:25544,start:1,finish:5},second={id:25544,start:22,finish:40};
+  const nova={id:43619,start:21,finish:32};
+  const all=[first,nova,second];
+  assert.equal(brighterPass(nova,all),second);
+  assert.equal(brighterPass(second,all),undefined);
+  assert.equal(brighterPass(nova,[first,nova]),first);
+});
+
+test('Saved city passes survive slight ephemeris updates but never switch orbits silently',()=>{
+  const old={id:25544,start:1000000},chosen={id:25544,start:7000230},other={id:48274,start:7000230};
+  const key=passKey(chosen);
+  assert.equal(savedPass([old,other,chosen],key),chosen);
+  assert.equal(savedPass([old,other],key),undefined);
+  assert.equal(savedPass([{...chosen,start:7010000}],key).id,25544);
+  assert.equal(savedPass([old,chosen],'25544-NaN'),undefined);
+});
+
+test('A near-zenith peak between animation samples appears in the chart and ranking',()=>{
+  const e={start:0,finish:1000,peakAt:420,peak:87.56,peakBearing:25,samples:[[80,350],[86.36,72],[72,90]]};
+  assert.equal(Math.round(maxHeight(e)),88);
+  assert.equal(samplePass(e,.42).elevation,87.56);
+  assert.equal(samplePass(e,.42).bearing,25);
+  assert.equal(samplePass(e,.5).elevation,86.36);
 });

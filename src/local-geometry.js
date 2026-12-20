@@ -13,11 +13,11 @@ export function mapScale(site,width,height,extent){
   const y=pixels*111.2,x=y*Math.cos(site.lat*Math.PI/180);
   return {pixels,xy:(lon,lat)=>[width/2+x*(lon-site.lon),height/2-y*(lat-site.lat)]};
 }
-export function viewHint(elevation,light){
+export function viewHint(elevation,light,id){
   if(elevation<0)return 'Below your horizon';
   if(elevation<10)return 'Low on your horizon';
   if(light===1)return 'Sky too bright';
   if(light===2)return 'In Earth’s shadow';
-  if(light===3)return 'Sunlit in a dark sky · may be faint';
+  if(light===3)return id===25544?'Sunlit in darkness · look for a bright moving light':'Sunlit in darkness · brightness unknown, may be faint';
   return 'Above your horizon';
 }

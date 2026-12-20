@@ -52,6 +52,15 @@ export async function journeys({browser,watch,origin,shots}){
   for(const area of ['land','above','uk','all'])await active('[data-area="'+area+'"]');
   assert.match(await text('#counts'),/at least 10°/);
   await click('#following');await click('#previous');
+  await active('[data-area="above"]');
+  await get('#sky-filter').selectOption('bright');
+  assert.match(await text('#sky-hint'),/Only the ISS/);
+  assert.ok(await get('#targets [data-cat]').count()<=1);
+  await active('[data-area="all"]');
+  for(const [q,id] of [['Hubble','20580'],['Tiangong','48274']]){
+    await get('#search-sat').fill(q);
+    assert.equal(await get('#targets [data-cat]').first().getAttribute('data-cat'),id);
+  }
   for(const q of ['International Space Station','ISS']){
     await get('#search-sat').fill(q);
     assert.equal(await get('#targets [data-cat]').first().getAttribute('data-cat'),'25544');
@@ -86,6 +95,31 @@ export async function journeys({browser,watch,origin,shots}){
   await click('main a[href*="sat=43619"][href*="globe"]');
   await p.waitForSelector('#selected .sat-links a');
   await click('#back-list');assert.ok(!p.url().includes('sat='));
+  await go('/?city=manchester#tonight');
+  await p.waitForSelector('#night-list button');
+  await active('[data-order="height"]');
+  const last=get('#night-list button').last();
+  await last.click();
+  const selectedTime=(await text('#night-rise')).split(' · ')[0];
+  await click('#night-track-sat');
+  await p.waitForSelector('#chosen-pass');
+  assert.ok(p.url().includes('pass='));
+  await p.reload();await p.waitForSelector('#chosen-pass');
+  assert.ok((await text('#chosen-pass')).includes(selectedTime));
+  await click('#chosen-pass');await p.waitForURL('**#tonight');
+  await p.reload();await p.waitForSelector('#night-list button');
+  assert.equal(new URL(p.url()).hash,'#tonight');
+  assert.ok((await text('#night-rise')).includes(selectedTime));
+  assert.equal(await get('#chosen-pass').isVisible(),false);
+  await go('/?city=cardiff#tonight');
+  await p.waitForSelector('#night-list button');
+  await active('[data-order="height"]');await click('#night-track-sat');
+  await p.waitForSelector('#measurements dd');
+  const angle=(await text('#next-prediction')).match(/at (\d+°)/)[1];
+  assert.equal((await text('#measurements div:nth-child(3) dd')).split(' ')[0],angle);
+  await go('/?city=manchester&pass=25544-1#tonight');
+  await p.waitForSelector('#night-expired');
+  assert.ok(!p.url().includes('pass='));
   console.log('Flyover, calendar, city, timeline, globe, filters, deep links passed');
   await go('/#black-arrow');
   await p.waitForURL('**/stories/#black-arrow');
@@ -93,6 +127,8 @@ export async function journeys({browser,watch,origin,shots}){
   assert.match(await text('#ba-name'),/third stage/);
   assert.equal(await text('#ba-duration'),'0:14 / 0:18');
   await get('#ba-seek').fill('1000');assert.match(await text('#ba-play'),/Replay/);
+  await get('#ba-pace').selectOption('3');
+  assert.equal(await text('#ba-duration'),'0:54 / 0:54');
   await click('#ba-rewind');assert.equal(await get('#ba-seek').inputValue(),'0');
   await click('#ba-play');assert.match(await text('#ba-play'),/Pause/);await click('#ba-play');
   await go('/archive/?tab=vehicles');
@@ -131,8 +167,8 @@ export async function journeys({browser,watch,origin,shots}){
   await click('.ar-locations [data-region=vandenberg]');assert.equal(await get('.ar-row').count(),8);
   await p.reload();assert.equal(await get('.ar-row').count(),8);
   await go('/stories/');
-  assert.equal(await get('#st-pace').inputValue(),'12000');
-  await get('#st-pace').selectOption('6000');
+  assert.equal(await get('#st-pace').inputValue(),'6000');
+  await get('#st-pace').selectOption('12000');
   const firstHref=await get('#st-flight').getAttribute('href');
   await get('#st-scrub').fill('3');
   assert.match(await text('#st-fact'),/21 Mar 2020/);
@@ -150,6 +186,15 @@ export async function journeys({browser,watch,origin,shots}){
     await active('[data-st-group="'+group+'"] [data-index="1"]');
   }
   console.log('Archive comparison, linked mission, map, stories passed');
+  await go('/tools/?vehicle=starship&orbit=leo&unit=100001&units=1&hardware=0#capacity');
+  assert.match(await text('#pc-reading'),/above stated minimum/i);
+  assert.match(await text('#pc-reading'),/>100%/);
+  assert.ok(await get('#pc-try').isHidden());
+  await get('#pc-unit').fill('85');
+  assert.match(await text('#pc-suggestion'),/Electron/);
+  assert.match(await text('#pc-reason'),/operational/);
+  assert.match(await text('#pc-suggestion'),/215 kg/);
+  await click('#pc-try');assert.equal(await get('#pc-vehicle').inputValue(),'electron');
   await go('/tools/');assert.equal(await get('#pc-vehicle').inputValue(),'starship');
   await get('#pc-config').selectOption('1');assert.match(await text('#pc-reading'),/200,000/);
   await click('#pc-play');assert.equal(await get('#pc-particles i').count(),40);
@@ -212,6 +257,10 @@ export async function journeys({browser,watch,origin,shots}){
   await m.tap('#menu-toggle');await m.tap('#navigation a[href="/tools/"]');await m.waitForSelector('#pc-unit');
   await m.tap('[data-example="0"]');await m.tap('#pc-play');assert.equal(await m.locator('#pc-particles i').count(),1);
   await m.tap('[data-fairing]');await m.waitForSelector('#lab-angle');await m.tap('[data-view="section"]');
+  await m.goto(origin+'/archive/?tab=satellites&q=Prospero');await m.waitForSelector('.ar-row');
+  assert.match(await m.locator('.ar-row').first().innerText(),/Prospero/i);
+  assert.ok(await m.locator('#ar-options').isHidden());
+  await m.tap('#ar-filters');assert.equal(await m.locator('#ar-filters').getAttribute('aria-expanded'),'true');
   await m.goto(origin+'/archive/?tab=vehicles');await m.waitForSelector('#ld-rack a');
   assert.equal(await m.locator('#ld-rack a').count(),3);
   await m.tap('[data-shift="-1"]');assert.match(await m.innerText('#ld-range'),/16–18/);

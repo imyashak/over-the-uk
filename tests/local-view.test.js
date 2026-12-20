@@ -37,6 +37,8 @@ test('Map directions run clockwise from north, independent of ground positions',
   assert.match(viewHint(10,1),/bright/);
   assert.match(viewHint(35,2),/shadow/);
   assert.match(viewHint(60,3),/faint/);
+  assert.match(viewHint(60,3,25544),/bright moving light/);
+  assert.match(viewHint(60,3,43619),/brightness unknown/);
 });
 test('Local light estimates agree with the ISS sighting calculation',()=>{
   const row=readFileSync('public/api/orbits.csv','utf8').split('\n').find(line=>line.includes(',25544,'));

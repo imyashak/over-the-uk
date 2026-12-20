@@ -82,7 +82,7 @@ for(const [width,height] of (process.env.JOURNEYS_ONLY||process.env.CONTROLS_ONL
     await page.locator('#menu-toggle').click();
     const menu=await page.locator('#navigation').boundingBox();
     assert.deepEqual(menu,{x:0,y:66,width,height:height-66},'Menu must cover the entire page below the header');
-    assert.equal(await page.locator('#navigation a:visible').count(),6);
+    assert.equal(await page.locator('#navigation a:visible').count(),7);
     assert.ok(await page.locator('main').evaluate(el=>el.inert));
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#navigation').isVisible(),false);

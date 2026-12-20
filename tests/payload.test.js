@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,loadPlan,calculateLoad,reportCSV,compare,byID,destinations} from '../src/payload-model.js';
+import {defaults,loadPlan,calculateLoad,reportCSV,compare,recommend,byID,destinations} from '../src/payload-model.js';
 import {defaults as prices,affordableMass,estimate,diameterAt,checkFit,profiles} from '../src/tools-model.js';
 import {cutaway} from '../src/lab.js';
 
@@ -122,4 +122,21 @@ test('Try all three box orientations and respect dimensions exceeding the turn l
   const options=orientations({width:600,depth:1000,height:450,profile:'standard'});
   assert.deepEqual(options.filter(x=>x.status==='within').map(x=>x.box.height),[1000]);
   assert.equal(orientations({width:500,depth:1000,height:13500,profile:'starship'}).length,1);
+});
+
+test('Starship V3 stays a lower design bound in the calculator and exported data',()=>{
+  const plan={...defaults,unit:100001,units:1,hardware:0};
+  const {f,stats}=resolve(plan);
+  assert.equal(f.kg,100000);
+  assert.equal(f.bound,'minimum');
+  assert.equal(stats.verdict,'threshold');
+  assert.equal(stats.flights,undefined);
+  assert.match(reportCSV(plan),/"At least · Design target","100000".*"threshold"/);
+  assert.equal(recommend(plan),undefined);
+});
+test('Mass suggestions favour fewer launches then the smallest operational published option',()=>{
+  const small={...defaults,unit:85,units:1,hardware:0};
+  assert.equal(recommend(small).m.id,'electron');
+  assert.equal(recommend(defaults).m.id,'lvm3');
+  assert.notEqual(recommend({...small,hardware:240}).m.id,'electron');
 });

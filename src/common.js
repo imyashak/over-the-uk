@@ -53,8 +53,9 @@ if(sky){
     const centre=innerHeight*.5;
     const watching=tonight&&tonight.getBoundingClientRect().top<=centre;
     const onGlobe=sky.getBoundingClientRect().top<=centre;
-    for(const link of [fly,globe]){
-      if(!watching&&link===(onGlobe?globe:fly))link.setAttribute('aria-current','location');
+    const nightLink=document.getElementById('nav-tonight');
+    for(const link of [fly,globe,nightLink]){
+      if(link===(watching?nightLink:onGlobe?globe:fly))link.setAttribute('aria-current','location');
       else link.removeAttribute('aria-current');
     }
   }

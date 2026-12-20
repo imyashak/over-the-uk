@@ -99,3 +99,10 @@
  .space-tools .pc-actions button{font-size:13px}.pc-actions{gap:8px 12px}.pc-actions a{font-size:13px;padding-inline:12px}
  .space-tools .tool-nav nav a{line-height:1.25}
 }
+
+#pc-pick{margin-top:14px;border-left:2px solid var(--blue);padding-left:14px;color:var(--muted);font-size:15px;line-height:1.5;max-width:52ch}
+#pc-pick button{color:var(--blue);min-height:44px;font-weight:750}
+#pc-pick button:hover{text-decoration:underline;text-underline-offset:4px}
+
+#pc-pick{margin-bottom:10px}
+#pc-reason{display:block;color:var(--ink);margin-bottom:4px}

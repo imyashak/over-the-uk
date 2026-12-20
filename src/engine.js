@@ -16,23 +16,32 @@ export function prepare(text,stamp,now){
     sats.push(sat);byId.set(sat.id,sat);
   }
   if(!byId.has(25544)||sats.length<13000)throw Error('No complete catalogue');
+  // Modules and visiting vehicles can share a station's complete element set.
+  // Re-evaluate each feed, never group by proximity, name or a permanent ID list.
+  const stations=[byId.get(25544),byId.get(48274)].filter(Boolean);
+  const fields=['no','ecco','inclo','nodeo','argpo','mo','bstar','ndot','nddot'];
+  for(const [i,sat] of sats.entries()){
+    const host=stations.find(s=>s!==sat&&s.epoch===sat.epoch&&
+      fields.every(k=>Number.isFinite(s.rec[k])&&s.rec[k]===sat.rec[k]));
+    if(host){sat.station=host.id;names[i].push(host.id)}
+  }
   return {mode,sats,byId,names,stamp};
 }
 export function positions(db,city,t){
   const n=db.sats.length,obs=observer(city),date=new Date(t),gm=gstime(date);
   const buffer=new Float32Array(n*8),light=new Uint8Array(n),s=darkSun(obs,t,gm);
-  let up=0,uk=0,valid=0;
+  let up=0,uk=0,valid=0,grouped=0;
   for(let i=0;i<n;i++){
     const sat=db.sats[i],j=8*i;
     if(Math.abs(sat.epoch-t)>14*DAY)continue;
     const row=state(sat,obs,date,gm,s,light,i);
     if(!row)continue;
     valid++;
-    if(row[3]>=10)up++;
+    if(row[3]>=10){up++;if(sat.station)grouped++}
     if(isUK(row[0],row[1])){uk++;buffer[j+7]=1}
     buffer.set(row,j);
   }
-  return {buffer,light,up,uk,valid};
+  return {buffer,light,up,uk,valid,grouped};
 }
 export function lookup(db,id,city,t,kind){
   if(kind==='night')return nightForecast(db,city,t);
@@ -41,9 +50,10 @@ export function lookup(db,id,city,t,kind){
   if(!sat||Math.abs(sat.epoch-t)>14*DAY)return {};
   if(kind==='focus'){
     const period=Math.min(sat.period,1440)*60000;
-    const pass=predict(sat,obs,t,{days:2})[0];
+    const lightingChecked=sat.period<600;
+    const pass=predict(sat,obs,t,{days:2,checkLight:lightingChecked})[0];
     const sighting=id===25544?(pass?.sighting||predict(sat,obs,t,{days:7,visible:true})[0]?.sighting):undefined;
-    return {pass,sighting,points:path(sat,obs,t-.15*period,t+.85*period,192),period:sat.period};
+    return {pass,sighting,lightingChecked,points:path(sat,obs,t-.15*period,t+.85*period,192),period:sat.period};
   }
   const next=predict(sat,obs,t,{days:3,max:4}).filter(p=>!p.continuous);
   const windows=id===25544?predict(sat,obs,t,{visible:true,days:7,max:6}):[];
@@ -56,7 +66,7 @@ export function lookup(db,id,city,t,kind){
 }
 // Keep the interactive forecast bounded. The full catalogue is still used for
 // positions, so choosing any of those spacecraft can request its own forecast.
-const featured=[25544,48274,20580,27424,37849,39084,39634,40697,41335,42063,43437,43619];
+const featured=[25544,48274,49260,27424,37849,39084,39634,40697,41335,42063,43437,43619];
 // This plan follows the actual observing night, independently of globe playback.
 // Two days cover the rest of this morning and a full evening across UK clock changes.
 export function nightForecast(db,city,t){
@@ -69,9 +79,14 @@ export function nightForecast(db,city,t){
         if(w.finish<=t)continue;
         const samples=Array.from({length:65},(_,i)=>{
           const point=state(sat,obs,new Date(w.start+(w.finish-w.start)*i/64));
-          return point&&[point[3],point[4]];
+          return point&&[point[3],point[4],point[0],point[1],point[2]];
         });
-        if(samples.every(Boolean))events.push({id,...w,samples});
+        if(!samples.every(Boolean))continue;
+        // A near-zenith peak can fall between animation samples. Constrain
+        // culmination to the lit interval rather than using the whole pass.
+        const peakAt=Math.max(w.start,Math.min(w.finish,pass.best));
+        const top=state(sat,obs,new Date(peakAt));
+        if(top)events.push({id,...w,samples,peakAt,peak:top[3],peakBearing:top[4]});
       }
     }
   }

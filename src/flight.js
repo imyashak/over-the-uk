@@ -8,7 +8,7 @@ const stages=[
  ['Staging','The first stage falls away','With its fuel spent, the first stage drops away. The second stage ignites and carries Prospero higher.'],
  ['Fairing','Prospero comes into view','The air is thin enough for Prospero to travel without its protective shell. The two halves of the nose cone split apart.'],
  ['Waxwing','The third stage ignites','After roughly five minutes of coasting, the Waxwing motor fires. It gives Prospero the final push into orbit.'],
- ['Orbit','Prospero flies free','Prospero separates and begins testing how different surfaces withstand conditions in space. Black Arrow never flew again.']
+ ['Orbit','Prospero flies free','After release, Waxwing struck Prospero and knocked off an antenna. The satellite still reached orbit. Black Arrow never flew again.']
 ];
 const nose='<path d="M-23 -212V-262Q-23 -300 0 -324Q23 -300 23 -262V-212Z" fill="url(#ba-red)" stroke="#852f28"/>';
 const body=(offset,h,y)=>`<svg x="-64" y="${y}" width="128" height="${h*3.2}" viewBox="44 ${offset} 40 ${h}" overflow="hidden"><use href="#drawing-black-arrow"/></svg>`;
@@ -57,9 +57,14 @@ export const feature=`<article class="st-chapter" id="black-arrow" aria-labelled
       <input type="range" min="0" max="1000" value="0" id="ba-seek" aria-label="Flight replay progress">
       <div class="ba-index" role="group" aria-label="Flight chapters">${stages.map(([title],i)=>`<button type="button" data-scene="${i}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
    </div>
+   <div class="ba-pace"><span>Time compressed</span>
+    <label><select id="ba-pace" aria-label="Flight playback speed">
+      <option value="1">Normal · 18s</option><option value="3">Read along · 54s</option>
+    </select></label>
+   </div>
   </div>
   <div class="ba-info"><div role="status" aria-atomic="true"><h2 id="ba-name">${stages[0][1]}</h2><p id="ba-line">${stages[0][2]}</p></div>
-    <div><a href="/archive/?mission=prospero">Mission record ${arrow}</a><a href="/archive/?vehicle=black-arrow">Explore Black Arrow ${arrow}</a></div>
+    <div><a href="/archive/?mission=prospero">Mission record ${arrow}</a><a href="/archive/?vehicle=black-arrow">Explore Black Arrow ${arrow}</a><a href="https://www.spacecentre.co.uk/collections/categories/rockets/waxwing-motor/" target="_blank" rel="noopener">Waxwing history ↗</a></div>
   </div>
 </div></article>`;
 export function setupFlight(){
@@ -82,13 +87,13 @@ export function setupFlight(){
     $('name').textContent=stages[idx][1];$('line').textContent=stages[idx][2];
     stepButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));
   }
-  const elapsed=Math.floor(position*duration/1000);
+  const total=duration*Number($('pace').value)/1000,elapsed=Math.floor(position*total);
   slider.value=Math.round(position*1000);
   paintRange(slider);
   if(elapsed!==lastSecond||changed){
     lastSecond=elapsed;
-    $('duration').textContent='0:'+String(elapsed).padStart(2,'0')+' / 0:18';
-    slider.setAttribute('aria-valuetext',stages[idx][0]+', '+elapsed+' of 18 seconds');
+    $('duration').textContent='0:'+String(elapsed).padStart(2,'0')+' / 0:'+total;
+    slider.setAttribute('aria-valuetext',stages[idx][0]+', '+elapsed+' of '+total+' seconds');
   }
   // With reduced motion the clock still advances. Only the illustration steps.
   const still=reduce.matches&&raf;
@@ -128,16 +133,24 @@ export function setupFlight(){
  function seek(f){stop();show(f);buttons()}
  function play(){
   if(position>=1)show(0);
-  const start=performance.now()-position*duration;
+  const span=duration*Number($('pace').value);
+  const start=performance.now()-position*span;
   function tick(now){
-    show(Math.max(position,(now-start)/duration));
+    show(Math.max(position,(now-start)/span));
     if(position>=1)stop();else raf=requestAnimationFrame(tick);
   }
   raf=requestAnimationFrame(tick);buttons();
  }
+ function frameFlight(){
+   const caption=$('line');
+   const stacked=caption.getBoundingClientRect().top>=screen.getBoundingClientRect().bottom;
+   const readAlong=$('pace').value==='3';
+   revealPlayer(screen,readAlong&&stacked&&innerHeight>520?caption:screen);
+ }
+ $('pace').onchange=()=>{lastSecond=-1;show(position);if(raf){stop();frameFlight();play()}};
  $('play').onclick=()=>{
    if(raf)return stop();
-   revealPlayer(screen);play();
+   frameFlight();play();
  };
  stepButtons.forEach((b,i)=>b.onclick=()=>{seek(jump(i));revealPlayer(screen)});
  bindScrub(slider,{playing:()=>!!raf,pause:stop,seek:value=>seek(value/1000),resume:play});

@@ -77,6 +77,15 @@ try{
  await click('.hero a[href="#globe"]');
  await page.waitForTimeout(350);
  await bounds(390,844,'anchor');
+ const dateLabel=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'Europe/London'}).format(Date.parse(bundled));
+ assert.ok((await item('#data-state').innerText()).includes(dateLabel));
+ await page.setViewportSize({width:594,height:368});await page.waitForTimeout(350);
+ await click('[data-area=above]');await tap('#panel-toggle');
+ await page.waitForSelector('#targets button[data-cat]');await page.waitForTimeout(300);
+ const topResult=await item('#targets button[data-cat]').first().boundingBox(),sheet=await item('#matches').boundingBox();
+ assert.ok(topResult.y>=sheet.y&&topResult.y+topResult.height<=sheet.y+sheet.height,'First satellite fully visible on cover screen');
+ await tap('#panel-toggle');await click('[data-area=uk]');
+ await page.setViewportSize({width:390,height:844});await page.waitForTimeout(350);
  await click('#search-sat');
  await item('#search-sat').fill('ISS');
  await click('[data-cat="25544"]');
@@ -114,6 +123,15 @@ try{
  await shoot('light');
  await block('tonight');
  assert.ok((await item('.night-note a').boundingBox()).height>=44);
+ if(await item('[data-order=bright]').isEnabled())assert.equal(await item('#night-object').innerText(),'ISS');
+ assert.ok((await item('#night-start').innerText()).includes((await item('#night-rise').innerText()).split(' · ')[0]));
+ await click('[data-order=height]');
+ assert.equal(await item('[data-order=height]').getAttribute('aria-pressed'),'true');
+ if(await item('[data-order=bright]').isEnabled()){
+   await click('[data-order=bright]');
+   assert.equal(await item('#night-list .night-good').count(),await item('#night-list button').count());
+ }
+ await click('[data-order=time]');
  await click('#night-list li:nth-child(2) button');
  assert.equal(await item('#night-object').innerText(),await item('#night-list li:nth-child(2) strong').innerText());
  await click('#night-play');await page.waitForFunction(()=>document.getElementById('night-scrub').valueAsNumber>0);
@@ -127,9 +145,17 @@ try{
  const ics=await readFile(await (await file).path(),'utf8');
  assert.match(ics,/SUMMARY:.+ pass over Your location/);
  assert.doesNotMatch(ics,/51\.482|-0\.01/);
+ const picked=(await item('#night-rise').innerText()).split(' · ')[0];
  await click('#night-track-sat');await page.waitForTimeout(350);
  await bounds(390,844,'from Tonight');
  assert.ok(await item('#panel-selection').isVisible());
+ await page.waitForFunction(t=>document.getElementById('world-time').textContent.includes(t),picked);
+ assert.ok((await item('#chosen-pass').innerText()).includes(picked));
+ assert.ok(!page.url().includes('pass='),'Device pass times stay out of links');
+ await click('#panel-selection');
+ assert.ok((await item('#next-prediction').innerText()).includes(picked));
+ await press('#panel-selection','Escape');
+ await click('#chosen-pass');
  await block('tonight');
  await item('#night-city').selectOption('belfast');
  await page.waitForSelector('#night-list button');
@@ -145,7 +171,11 @@ try{
    await page.goto(host+'/archive/'+source);
    await click('main a[href="/stories/#black-arrow"]');
    await page.waitForSelector('#ba-play');
-   await click('#ba-play');await click('.st-nav a[href="#history"]');
+   await item('#ba-pace').selectOption('3');
+   await click('#ba-play');await page.waitForTimeout(400);
+   const caption=await item('#ba-line').boundingBox(),film=await item('.ba-window').boundingBox();
+   assert.ok(caption.y+caption.height<=844&&film.y>=0,'Caption and animation visible together');
+   await click('.st-nav a[href="#history"]');
    await click('.st-nav a[href="#black-arrow"]');
    assert.doesNotMatch(await item('#ba-play').innerText(),/Pause/);
  }

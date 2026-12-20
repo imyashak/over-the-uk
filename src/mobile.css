@@ -205,3 +205,27 @@
  #pass-orbit b:last-child:before{content:'';display:block}
  .ticks{font-size:11px}
 }
+
+@media(max-width:850px),(max-width:1024px) and (pointer:coarse) and (max-height:700px){
+ #chosen-pass{order:4;gap:2px 8px;justify-content:center;line-height:1.35;font-size:13px;min-height:48px;flex:none;text-align:center}
+ #chosen-pass span+span{font-size:13px}
+ #globe .map-shell:has(#chosen-pass:not([hidden])) .scope{display:none}
+ #sky-choices label{font-size:13px}
+ #sky-filter{max-width:69%}
+ #scope-help.observing:not(:has(+ #local-status:not([hidden]))){display:block;flex:none;margin:0;font-size:12px}
+}
+@media(min-width:550px) and (max-height:540px),(min-width:851px) and (max-width:1024px) and (pointer:coarse) and (max-height:700px){
+ #chosen-pass{grid-column:2;grid-row:4;order:0}
+ #globe #scope-help.observing{display:none}
+}
+
+/* Keep the first observing result in reach on a landscape cover screen. */
+@media(min-width:550px) and (max-width:1024px) and (max-height:480px){
+ #globe #sky-choices:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;padding:0;font-size:13px}
+ #sky-choices label{grid-column:1/-1}
+ #sky-choices #sky-filter{font-size:14px}
+ #globe #sky-hint,#globe #sky-choices a span{display:none}
+ #globe #sky-short,#globe #sky-choices a b{display:inline}
+ #globe #matches .results-label{min-height:44px}
+ #globe #matches #targets button[data-cat]{min-height:57px}
+}

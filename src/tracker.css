@@ -168,3 +168,16 @@
 
 #local-visibility:empty{display:none}
 #selected #local-visibility{margin:0 0 6px;font-size:14px;color:inherit;font-weight:650}
+
+#chosen-pass{display:flex;align-items:center;justify-content:space-between;gap:6px 18px;flex-wrap:wrap;color:var(--sky);font-weight:700;min-height:48px;font-size:15px;line-height:1.45;text-decoration:none}
+#chosen-pass span+span,#sky-choices a{display:inline-flex;align-items:center;gap:4px}
+.map-shell:has(#chosen-pass:not([hidden])) :is(.scope,#scope-help,.map-key){display:none}
+#sky-choices{padding:10px 0 0;font-size:14px;color:var(--pale)}
+#sky-choices label{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--sky);font-weight:700}
+#sky-filter{min-width:0;max-width:68%;height:44px;background:transparent;border:none;font-size:16px;cursor:pointer}
+#sky-filter option{background:white;color:#14263c}
+#sky-choices a{color:var(--sky);min-height:44px;text-underline-offset:4px}
+#sky-choices p{margin-top:4px}
+#scope-help.observing a{display:inline-flex;align-items:center;min-height:44px;color:var(--sky);font-weight:650}
+
+#sky-short,#sky-choices a b{display:none}

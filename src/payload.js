@@ -2,7 +2,7 @@ import {paintRange,bindScrub,revealPlayer} from './transport.js';
 import {drawings,rocket} from './archive-art.js';
 import {vehicles} from './archive-model.js';
 import {capacities} from './capacities.js';
-import {compare,defaults,destinations,examples,experiment,filterResults,remember,selectedConfig,inputSpec,kinds,loadPlan,byID,reportCSV,valid} from './payload-model.js';
+import {compare,recommend,defaults,destinations,examples,experiment,filterResults,remember,selectedConfig,inputSpec,kinds,loadPlan,byID,reportCSV,valid} from './payload-model.js';
 import {arrow,escape as esc,fmt,iconPath,down} from './ui.js';
 const count=capacities.length;
 const list=[...capacities].sort((a,b)=>a.name.localeCompare(b.name));
@@ -28,7 +28,7 @@ function detail({stats:r,f}){
  if(!f)return 'There is no verified figure for this destination.';
  switch(r.verdict){
   case 'flown':return 'A historical payload gives context, but cannot establish a limit.';
-  case 'threshold':return 'The stated minimum is below your load. The upper limit is unknown.';
+  case 'threshold':return f.kind==='target'?'Above the minimum design target. The upper limit and flight count are unknown.':'The stated minimum is below your load. The upper limit is unknown.';
   case 'over':return 'A single payload with its hardware exceeds this figure.';
   case 'split':return `${fmt(r.perFlight)} per flight by mass. The last flight carries ${fmt(r.units%r.perFlight||r.perFlight)}.`;
   case 'within':return `${f.bound==='minimum'?'At least ':''}${mass(r.difference)} to spare by mass alone.`;
@@ -37,11 +37,17 @@ function detail({stats:r,f}){
 const reference=f=>f?(f.bound==='minimum'?'≥ ':'')+mass(f.kg):'Unlisted';
 const tag=f=>f?(f.bound==='minimum'?(f.kind==='target'?'Target minimum':'Published minimum'):kinds[f.kind]):'No reference';
 const art=m=>rocket(vehicles.find(v=>v.id===m.id));
+function percent(ratio){
+ if(ratio>0&&ratio<.001)return '&lt;0.1';
+ const value=Math.round(ratio*1000)/10;
+ if(value===100&&ratio!==1)return ratio>1?'&gt;100':'&lt;100';
+ return fmt(value);
+}
 function summary(row){
  const {stats:s,f}=row;
  return `<p class="pc-evidence">${tag(f)} · ${reference(f)}</p>
  <div class="pc-mass-label">${s.hardware?'Your load with flight hardware':'Your payload mass'}</div>
- <p class="pc-load">${mass(s.load)}</p><p class="pc-summary">${verdict(s)}${s.ratio!=null?' · '+(s.ratio>0&&s.ratio<.001?'&lt;0.1':fmt(Math.round(s.ratio*1000)/10))+'% of reference':''}</p>
+ <p class="pc-load">${mass(s.load)}</p><p class="pc-summary">${verdict(s)}${s.ratio!=null?' · '+percent(s.ratio)+'% of reference':''}</p>
  <div class="pc-meter" aria-hidden="true"><span style="width:${Math.min(100,(s.ratio||0)*100)}%"></span></div>
  <p class="pc-hint">${detail(row)}</p>`;
 }
@@ -98,6 +104,10 @@ export const capacityPanel=`<section id="capacity" class="tool-panel" aria-label
     <details id="pc-extra"><summary>Hardware per flight · 250 kg</summary>${number('hardware','kg')}<p>Include the adapter or dispenser that travels with each batch. Set zero to leave it out.</p></details>
     <p id="pc-adjust" role="status" hidden></p><p id="pc-error" role="alert" hidden></p>
    </form>
+   <div id="pc-pick" hidden>
+    <strong id="pc-reason"></strong><p id="pc-suggestion"></p>
+    <button type="button" id="pc-try"></button>
+   </div>
    <div id="pc-quick" aria-hidden="true"></div>
    <div class="pc-actions"><a href="#pc-compare" id="pc-see">Compare launchers ${down}</a><button type="button" id="pc-copy">${iconPath('M10 13A5 5 0 0 0 17 14L21 10A5 5 0 0 0 14 3L12 5M14 11A5 5 0 0 0 7 10L3 14A5 5 0 0 0 10 21L12 19')}<span>Copy link</span></button></div>
   </div>
@@ -127,7 +137,7 @@ export const capacityPanel=`<section id="capacity" class="tool-panel" aria-label
  </div>
  <div class="tool-bottom"><details><summary>How to read these results</summary>
   <p>We multiply item mass by quantity and add the hardware for one flight. To find the number of flights we subtract that hardware from the selected capacity, divide by item mass and round down to whole items. Each flight carries its own hardware.</p>
-  <p>All examples are illustrative. Launchers target different altitudes and inclinations and vary by recovery strategy. Use each vehicle’s reference selector for the assumptions. The overview remembers a configuration for each vehicle and destination. Filters check every configuration. The CSV includes all configurations for this destination.</p>
+  <p>The suggestion checks operational vehicles with published figures. It favours fewer flights, then the smallest stated capacity. All examples are illustrative. Launchers target different altitudes and inclinations and vary by recovery strategy. Use each vehicle’s reference selector for the assumptions. The overview remembers a configuration for each vehicle and destination. Filters check every configuration. The CSV includes all configurations for this destination.</p>
   <p>A design target is an aspiration. A flown example records one mission and gives no upper bound. A published minimum cannot exclude heavier loads. Retired vehicles are included for historical comparisons.</p>
   <p>Mass alone cannot establish whether a flight is possible. Check usable volume, separation, structural loads, destination and availability with the provider. Figures checked 18 December 2026.</p>
  </details><div class="tool-links"><a href="#cost" id="pc-cost">SSO rideshare example ${arrow}</a><a href="#fit" id="pc-fit">Check fairing fit ${arrow}</a></div></div>
@@ -228,7 +238,7 @@ export function wirePayload(){
   validPlan=errors.length===0;
   $('batches').hidden=$('cost').hidden=$('fit').hidden=!validPlan;$('error').textContent=errors.join(' ');$('error').hidden=validPlan;
   $('export').disabled=$('copy').disabled=!validPlan;
-  $('see').hidden=$('quick').hidden=!validPlan;
+  $('pick').hidden=$('see').hidden=$('quick').hidden=!validPlan;
   $('compare').hidden=!validPlan;
   if(!validPlan){
    $('reading').textContent='Check the values to see your result.';timeline.hidden=$('play').disabled=true;$('notes').hidden=true;return;
@@ -244,8 +254,23 @@ export function wirePayload(){
     el.textContent=label;el.setAttribute('aria-pressed',plan.unit===u&&plan.units===n&&plan.hardware===h);
   });
   const data=compare(plan),row=data.find(r=>r.m.id===plan.vehicle),{m,f,variants}=row;
+  const pick=recommend(plan,data);
+  const pickButton=$('try');
+  pickButton.hidden=!pick;
+  $('reason').textContent=pick?.stats.flights===1?'Smallest operational option for one flight':'Operational options by mass';
+  if(pick){
+    const {m:choice,f:rating,stats}=pick;
+    const selected=choice.id===plan.vehicle&&pick.index===plan.config;
+    $('suggestion').textContent=choice.name+' · '+reference(rating)+' to '+destinations[plan.orbit][1]+' · '+rating.condition+'. '+(stats.flights===1?(rating.bound==='minimum'?'At least ':'')+mass(stats.difference)+' spare by mass.':fmt(stats.flights)+' flights by mass, the fewest in this list.')+' Check fit and orbit separately.';
+    pickButton.textContent=selected?'View selected rocket →':'Try '+choice.name+' →';
+    pickButton.onclick=()=>{
+      if(!selected)vehicle(choice.id,false,pick.index);
+      $('vehicle').focus({preventScroll:true});
+      scene.scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'});
+    };
+  }else $('suggestion').textContent='No operational rocket here has a published capacity that confirms this load for the selected destination.';
   $('provider').textContent=m.provider+' · '+destinations[plan.orbit][1];
-  $('quick').textContent=m.name+' · '+mass(row.stats.load)+' load · '+verdict(row.stats)+(f?' · '+tag(f)+' '+reference(f):'');
+  $('quick').textContent='Currently viewing '+m.name+' · '+mass(row.stats.load)+' load · '+verdict(row.stats)+(f?' · '+tag(f)+' '+reference(f):'');
   $('vehicle').value=plan.vehicle;$('orbit').value=plan.orbit;
   if(old!==m.id){
     $('art').innerHTML=art(m);
@@ -262,7 +287,7 @@ export function wirePayload(){
   if(serial!==key){
     $('vehicle').style.fontSize=m.name.length>10?'clamp(19px, 5vw, 32px)':'';
     $('config').parentElement.hidden=variants.length<2;
-    $('config').replaceChildren(...variants.map((v,i)=>new Option(mass(v.kg)+' · '+v.condition,i)));
+    $('config').replaceChildren(...variants.map((v,i)=>new Option(reference(v)+' · '+v.condition,i)));
     $('config').value=String(plan.config);
     $('notes').innerHTML=notes(row);
 

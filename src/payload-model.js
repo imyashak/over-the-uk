@@ -91,3 +91,10 @@ export function reportCSV(plan){
  }
  return out.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
 }
+
+// Use published operational configurations, including alternatives to the current
+// selection. Prefer fewer flights and then the smallest stated reference.
+export function recommend(plan,rows=compare(plan)){
+ return filterResults(rows,plan,'rated').filter(r=>r.stats.flights)
+   .sort((a,b)=>a.stats.flights-b.stats.flights||a.f.kg-b.f.kg)[0];
+}

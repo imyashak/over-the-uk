@@ -25,6 +25,7 @@ function header(page){
   <nav id="navigation" aria-label="Main">
     <a href="${home?'#flyover':'/'}" id="nav-fly" ${home?'aria-current="location"':''}>Flyover</a>
     <a href="${home?'#globe':'/#globe'}" id="nav-earth">Globe</a>
+    <a href="${home?'#tonight':'/#tonight'}" id="nav-tonight">Tonight</a>
     ${['archive','stories','tools','about'].map(label=>`<a href="/${label}/" ${page===label?'aria-current="page"':''}>${label[0].toUpperCase()+label.slice(1)}</a>`).join('')}
   </nav>
  </div></header>`;

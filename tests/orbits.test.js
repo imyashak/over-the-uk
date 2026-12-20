@@ -50,7 +50,11 @@ test('Known ISS regression. Rise, peak, set, twilight and an in-progress pass',(
   assert.equal(first.possible,false);assert.equal(hm(first.start),'04:02');
   assert.equal(hm(p.start),'05:37');assert.equal(hm(p.best),'05:40');assert.equal(hm(p.finish),'05:43');
   assert.ok(Math.abs(50.77-p.peak)<.1);assert.equal(dir(p.az1),'SW');
-  for (const time of [p.start,p.finish])assert.ok(Math.abs(state(sat,obs,new Date(time))[3]-10)<.08);
+  for(const time of [p.start,p.finish]){
+    const elevation=state(sat,obs,new Date(time))[3];
+    assert.ok(elevation>=10&&elevation<10.001);
+  }
+  for(const time of [p.start-1,p.finish+1])assert.ok(state(sat,obs,new Date(time))[3]<10);
   const next=predict(sat,obs,p.best)[0];
   assert.ok(Math.abs(p.start-next.start)<400&&next.best<next.finish);
   assert.deepEqual(predict(sat,obs,start+15*DAY),[]);
@@ -70,10 +74,10 @@ test('UK geometry includes the selected cities, excludes Ireland, France and the
 test('Filter totals reconcile with a full SGP4 frame. Positions and tracks stay finite',()=>{
   assert.ok(db.sats.length>13000&&db.byId.has(25544));
   assert.ok(db.sats.some(s=>s.id>99999));
-  const {valid,up,uk,buffer}=positions(db,city,t);
+  const {valid,up,uk,buffer,grouped}=positions(db,city,t);
   assert.ok(valid>13000&&up>0&&up<valid&&buffer.every(Number.isFinite));
   const index=db.names.map(metadata);
-  for(const [area,count] of [['all',valid],['above',up],['land',uk]])assert.equal(filterSats(index,buffer,{area,q:''}).length,count);
+  for(const [area,count] of [['all',valid],['above',up-grouped],['land',uk]])assert.equal(filterSats(index,buffer,{area,q:''}).length,count);
   const selected=filterSats(index,buffer,{area:'all',q:'25544'});
   assert.ok(selected.some(m=>m.id===25544));
   const focus=lookup(db,25544,city,t,'focus');assert.equal(focus.points.length,193);
@@ -133,4 +137,32 @@ test('Globe search matches the public names and ranks a station ahead of inciden
   for(const q of ['ISS','International Space Station','iss zarya','25544','I.S.S.'])assert.equal(first(q),25544);
   assert.equal(first('NovaSAR-1'),43619);assert.equal(first('oneweb 1001'),101605);
   assert.equal(first('!!!!'),undefined);
+});
+
+test('Group exact station matches for observers without hiding raw records or independent spacecraft',()=>{
+  const rows=[[25544,'ISS'],[90002,'Visitor',25544],[90003,'Other'],[90004,'Dark']].map(([id,name,host],i)=>metadata([id,name,'',0,host],i));
+  const data=rows.flatMap((_,i)=>[52,-1,400,20+i,0,0,0,0]),light=[3,3,3,1];
+  const ids=(area,sky='',q='')=>filterSats(rows,data,{area,sky,q},light).map(m=>m.id);
+  assert.deepEqual(ids('all'),[25544,90002,90003,90004]);
+  assert.deepEqual(ids('above'),[90004,90003,25544]);
+  assert.deepEqual(ids('above','sunlit'),[90003,25544]);
+  assert.deepEqual(ids('above','bright'),[25544]);
+  assert.deepEqual(ids('above','','Visitor'),[90002]);
+  for(const sat of db.sats.filter(s=>s.station)){
+    const host=db.byId.get(sat.station);
+    assert.equal(host.epoch,sat.epoch);
+    assert.deepEqual(state(sat,observer(city),new Date(t)),state(host,observer(city),new Date(t)));
+  }
+});
+test('Common names find the space telescope and Tiangong ahead of partial matches',()=>{
+  const rows=[[90001,'HUBBLE 6'],[20580,'HST'],[48274,'CSS (TIANHE)']].map(([id,name],i)=>metadata([id,name,'',0],i));
+  const first=q=>filterSats(rows,Array(24).fill(50),{q,area:'all'})[0].id;
+  for(const q of ['Hubble','HST','Hubble Space Telescope'])assert.equal(first(q),20580);
+  for(const q of ['Tiangong','Tianhe','Chinese space station'])assert.equal(first(q),48274);
+});
+
+test('Long-period objects distinguish unchecked illumination from failed visibility',()=>{
+  const distant=db.sats.find(s=>s.period>=600);
+  assert.equal(lookup(db,distant.id,city,t,'focus').lightingChecked,false);
+  assert.equal(lookup(db,25544,city,t,'focus').lightingChecked,true);
 });

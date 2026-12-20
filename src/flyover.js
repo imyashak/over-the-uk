@@ -70,7 +70,7 @@ export function flyover(){
       `Peak ${Math.round(pass.peak)}° at ${hm(pass.best)}. ${station?'Unlikely to be visible.':'It may be too faint to see by eye.'}`;
     const when=w?`${sightingLabel(w)} UK`:`${day(pass.start)} · Starts ${hm(pass.start)} UK`;
     $('pass-text').innerHTML=`<strong>${prefix}${when}</strong> <span id="wait-time"></span><br>${desc}`;
-    $('schedule-label').textContent=station&&!clock.replay?'What can I see tonight?':'Pass schedule';
+    $('schedule-label').textContent=station?'More ISS passes':'Pass schedule';
     const bar=$('sighting-bar');
     bar.hidden=!w;
     if(w){

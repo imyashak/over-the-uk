@@ -115,7 +115,7 @@ export const capacities = [
     note: 'Both masses are design targets. On its first orbital flight in September 2026, Starship deployed 26 Starlink V3 satellites.',
     source: spacexFleet, noteSource: 'https://www.spacex.com/launches/starship-flight-14/',
     figures: [
-      figure('leo', 100000, 'V3 reusable · design target', spacexFleet, 'SpaceX · 2026 investor presentation', 'target'),
+      figure('leo', 100000, 'V3 reusable · design target', spacexFleet, 'SpaceX · 2026 investor presentation', 'target', 'minimum'),
       figure('leo', 200000, 'Future reusable · as early as V4', spacexFleet, 'SpaceX · 2026 investor presentation', 'target')
     ]
   },

@@ -216,6 +216,13 @@ export function globe(root,pick,local){
       if(m&&data&&data[m.index*8+2]&&centre)animate(data[m.index*8],data[m.index*8+1],Math.max(1.2,zoom));
       else plot()
     },
+    showPass(location,satellite,samples){
+      city=location;active=satellite;
+      track=samples.map(([, ,lat,lon,alt])=>[lat,lon,alt]);
+      // The last frame may show the opposite hemisphere. Wait for the pinned one.
+      data=null;points=[];
+      animate(city.lat,city.lon,1.6);
+    },
     reset(location,fromLocal=false){
       if(location)city=location;
       if(fromLocal&&city&&!noMotion.matches){

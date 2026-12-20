@@ -1,4 +1,22 @@
-# Release checks · Orbit Watch 2.5.0
+# Release checks · Orbit Watch 2.6.0
+
+## Observing and launch tools · 20 December 2026
+
+- `npm run verify` passed all 89 tests, 960 record views and 1,858 distinct internal targets. Regression tests include station grouping, aliases, overlap selection, elevation crossings, peaks between plot samples, saved city passes, unknown flight limits and operational suggestions.
+- With the bundled catalogue and London at 05:41 UTC on 20 December, 584 records above the elevation threshold produced 573 targets. Eleven entries shared the ISS orbit. Raw catalogue records stayed searchable.
+- The London NovaSAR-1 pass at 07:13:56 led to the overlapping ISS at 07:14:07. The Manchester 07:13:46 pass retained its times in a calendar export and across named-city reloads in Tonight and on the globe. The Cardiff ISS window peaked at 87.56°, shown as 88°.
+- An 85 kg LEO example suggested Electron with 215 kg remaining by mass. A 24,000 kg case suggested Vulcan VC6 at 407 km and 51.6°. A V3 load of 100,001 kg reported an unknown upper limit and flight count. Inspect the destination and configuration before comparing mass figures.
+- Chromium passed the full browser checks in both themes at 320, 390, 768, 820, 1024 and 1440 px. The sampled axe runs at 390 and 1440 px reported no violations. Both engines passed the mobile, local position and tracker checks. WebKit also passed the shorter route sweep in both themes. The mobile runs include the ten Duo sizes described below.
+
+### Optional check with a second orbital implementation
+
+Use an isolated Python environment with `skyfield==1.53`, `sgp4==2.25`, `numpy==1.26.4` and `skyfield-data==7.0.0`. After `npm ci`, run `python3 scripts/check-sky.py` from the repository root. It uses the package’s DE421 ephemeris and Skyfield’s built-in time tables. It needs no network once installed.
+
+For the night beginning 19 December, the test checked 6,732 directions across 102 windows for four spacecraft at 21 locations. Maximum angular separation was 0.00607°. The two implementations agreed on sunlight and local darkness at every midpoint. Both use the same orbital elements. This checks the supplied times and directions. It cannot identify missed passes, verify every shadow transition or establish actual sky visibility.
+
+Physical devices, real GPS and calendar import, screen-reader testing, field observations and seasonal comparisons remain outside these checks. No deployment was run.
+
+## Previous checks · Orbit Watch 2.5.0
 
 ## Tonight and the mobile tracker · 19 December 2026
 

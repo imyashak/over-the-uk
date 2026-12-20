@@ -57,7 +57,7 @@ export const controls=`<div class="st-player" role="group" aria-label="OneWeb la
       <input type="range" min="1" max="${nr}" step="1" value="1" id="st-scrub"
         aria-label="OneWeb flight" aria-valuetext="${scrubLabel(campaign[0])}">
     </div>
-    <select id="st-pace" aria-label="Time per flight"><option value="12000">12s each</option><option value="6000">6s each</option><option value="2000">2s each</option></select>
+    <select id="st-pace" aria-label="Time per flight"><option value="12000">12s each</option><option value="6000" selected>6s each</option><option value="2000">2s each</option></select>
     <button type="button" id="st-reset" aria-label="Reset to the first flight" title="Reset to the first flight">${resetIcon}</button>
   </div>
 </div>`;

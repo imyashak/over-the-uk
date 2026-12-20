@@ -1,6 +1,6 @@
 {
   "name": "orbit-watch",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "An interactive guide to spacecraft over Britain and the UK launch record.",
   "private": true,
   "type": "module",
